@@ -76,3 +76,25 @@ wuzhi-invest-skill/
 ## 授權
 
 僅供個人學習與投資思考輔助使用，不构成任何投資建議。
+
+## WUZHI Review Committee V1（五智框架審查）
+
+`committee/` 會讓巴菲特、葛拉漢、達利歐、馬克斯與塔勒布五個公開投資框架，針對相同的 Evidence Set 與 Decision Brief 各自檢查證據是否足夠。缺少估值、總經、情緒或尾部風險資料時，系統會明確保留判斷，不會把未證實的推論包裝成共識。
+
+```powershell
+python scripts/build_committee_report.py examples/2330_evidence_set.json examples/2330_decision_brief.json --output examples/2330_committee_report.json
+```
+
+規格請見 [docs/WUZHI-Review-Committee.md](docs/WUZHI-Review-Committee.md)。
+
+## Evidence Engine V2（委員會資料補齊）
+
+新增 `valuation`、`macro`、`sentiment`、`risk` 四種離線紀錄，讓葛拉漢、達利歐、馬克斯與塔勒布的審查不再因資料域完全缺失而只能保留。欄位規格、設定驅動門檻與範例請見 [docs/Evidence-Engine-V2.md](docs/Evidence-Engine-V2.md)。
+
+## Decision Engine V2（多維研究姿態）
+
+Decision Engine 現已將基本面、技術動能、法人籌碼、估值、總經、情緒與風險共七個維度納入可解釋的 Composite Score。過熱情緒、昂貴估值與槓桿風險會降低分數，不能被單一正面訊號掩蓋；規格與權重說明請見 [docs/Decision-Engine-V2.md](docs/Decision-Engine-V2.md)。
+
+## Report System V1（盤前研究晨報）
+
+`reports/` 會把 Evidence、Decision 與 WUZHI Committee 的已驗證輸出，整理為固定格式的 Markdown 晨報；每一項重點都保留來源與限制，不自行新增推論。使用方式與格式說明請見 [docs/Report-System-V1.md](docs/Report-System-V1.md)。

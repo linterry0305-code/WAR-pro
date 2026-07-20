@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/knowledge/validation-report/1.0",
+  "title": "WAR Pro Knowledge Validation Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "validation_timestamp",
+    "target_knowledge_id",
+    "target_knowledge_version",
+    "source_registry_id",
+    "knowledge_contract_version",
+    "source_contract_version",
+    "validation_version",
+    "stages",
+    "overall_status",
+    "findings"
+  ],
+  "properties": {
+    "validation_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "target_knowledge_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_knowledge_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_registry_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "knowledge_contract_version": {
+      "const": "war-pro/knowledge/knowledge-record/1.0"
+    },
+    "source_contract_version": {
+      "const": "war-pro/knowledge/source-registry-entry/1.0"
+    },
+    "validation_version": {
+      "const": "war-pro/knowledge/validation-report/1.0"
+    },
+    "overall_status": {
+      "enum": [
+        "valid",
+        "incomplete",
+        "invalid",
+        "contract_violation",
+        "reference_violation",
+        "citation_violation",
+        "coverage_violation",
+        "gap_violation",
+        "version_incompatible",
+        "source_registry_violation"
+      ]
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "$ref": "#/$defs/stage"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "stage",
+        "path",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "status",
+        "findings"
+      ],
+      "properties": {
+        "stage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finding"
+          }
+        }
+      }
+    }
+  },
+  "schema_version": "1.0.0",
+  "compatibility": "new-contract",
+  "stability": "evolving",
+  "introduced_in": "ET-020",
+  "deprecated_in": null
+}

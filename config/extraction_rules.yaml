@@ -1,0 +1,9 @@
+{
+  "technical": {"volume_multiple_threshold": 1.5},
+  "institutional_flow": {"foreign_streak_days": 3},
+  "fundamental": {"high_gross_margin_pct": 40},
+  "valuation": {"pe_high_threshold": 30, "pe_low_threshold": 15, "pb_high_threshold": 4, "fcf_yield_min_pct": 3},
+  "macro": {"rate_cut_bps": -25, "rate_hike_bps": 25, "pmi_expansion_threshold": 50},
+  "sentiment": {"euphoria_score": 70, "fear_score": -70, "crowded_position_pct": 70},
+  "risk": {"debt_to_equity_max": 1.5, "top_customer_revenue_max_pct": 35, "current_ratio_min": 1}
+}

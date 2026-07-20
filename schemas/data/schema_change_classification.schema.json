@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/data/schema-change-classification/0.1",
+  "title": "WAR Pro Schema Change Classification Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["report_version", "generation_timestamp", "target_schema", "compared_schema_version", "current_schema_version", "changes"],
+  "properties": {
+    "report_version": {"type": "string", "minLength": 1},
+    "generation_timestamp": {"type": "string", "format": "date-time"},
+    "target_schema": {"type": "string", "minLength": 1},
+    "compared_schema_version": {"type": ["string", "null"]},
+    "current_schema_version": {"type": "string", "minLength": 1},
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["change_type", "target_path", "previous_value", "current_value", "severity", "compatibility_hint"],
+        "properties": {
+          "change_type": {"enum": ["addition", "removal", "rename", "type_change", "constraint_change", "metadata_change", "deprecation", "documentation_change", "unknown"]},
+          "target_path": {"type": "string", "minLength": 1},
+          "previous_value": {},
+          "current_value": {},
+          "severity": {"enum": ["info", "warning", "error", "critical"]},
+          "compatibility_hint": {"enum": ["compatible", "incompatible", "not_provided"]}
+        }
+      }
+    }
+  },
+  "schema_version": "0.1.0",
+  "compatibility": "initial-contract",
+  "stability": "experimental",
+  "introduced_in": "ET-011",
+  "deprecated_in": null
+}

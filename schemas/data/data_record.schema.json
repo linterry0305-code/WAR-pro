@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/data/data-record/0.1",
+  "title": "WAR Pro Data Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record_id", "snapshot_id", "source_id", "record_type", "observed_at", "payload"],
+  "properties": {
+    "record_id": {"type": "string", "minLength": 1},
+    "snapshot_id": {"type": "string", "minLength": 1},
+    "source_id": {"type": "string", "minLength": 1},
+    "record_type": {"type": "string", "minLength": 1},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "payload": {"type": "object"}
+  },
+  "schema_version": "0.2.0",
+  "compatibility": "backward-compatible-with-0.1",
+  "stability": "experimental",
+  "introduced_in": "ET-006",
+  "deprecated_in": null
+}

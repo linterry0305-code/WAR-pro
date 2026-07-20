@@ -1,0 +1,224 @@
+"""Read-only, deterministic Knowledge reference-graph aggregation for WAR Pro v1.1."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import dataclass
+from datetime import datetime
+from hashlib import sha256
+import json
+import re
+from typing import Any, Mapping, Sequence
+
+from war_pro.platform import ContractError, ValidationError
+
+from .validation import KnowledgeValidationPipeline, KnowledgeValidationReport, KnowledgeValidationStatus
+
+
+AGGREGATION_CONTRACT_VERSION = "war-pro/knowledge/aggregated-knowledge/1.0"
+AGGREGATION_VALIDATION_VERSION = "war-pro/knowledge/aggregation-validation/1.0"
+_SEMVER = re.compile(r"^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$")
+_HASH = re.compile(r"^[a-f0-9]{64}$")
+
+
+@dataclass(frozen=True, slots=True)
+class AggregationInput:
+    """One pre-existing Knowledge Record and its Source Registry entry."""
+
+    knowledge_record: Mapping[str, Any]
+    source_registry_entry: Mapping[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
+class AggregationValidationReport:
+    status: str
+    validation_version: str
+    findings: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class AggregatedKnowledgeArtifact:
+    aggregation_record: dict[str, Any]
+    constituent_validation_reports: tuple[KnowledgeValidationReport, ...]
+    aggregation_validation: AggregationValidationReport
+
+
+class AggregatedKnowledgeValidator:
+    """Validate only the Aggregation Contract and provenance graph, not source meaning."""
+
+    def validate(self, aggregation_record: Mapping[str, Any]) -> AggregationValidationReport:
+        findings: list[str] = []
+        required = (
+            "aggregation_id", "version", "generated_at", "contract_version", "content_hash",
+            "knowledge_references", "source_registry_references", "citation_references",
+            "coverage_declarations", "gap_declarations", "provenance",
+        )
+        for field in required:
+            if field not in aggregation_record:
+                findings.append(f"{field}: required")
+        if aggregation_record.get("contract_version") != AGGREGATION_CONTRACT_VERSION:
+            findings.append("contract_version: incompatible")
+        if not isinstance(aggregation_record.get("version"), str) or not _SEMVER.fullmatch(aggregation_record["version"]):
+            findings.append("version: must be semantic version")
+        if not isinstance(aggregation_record.get("content_hash"), str) or not _HASH.fullmatch(aggregation_record["content_hash"]):
+            findings.append("content_hash: must be a SHA-256 hexadecimal hash")
+        references = aggregation_record.get("knowledge_references")
+        sources = aggregation_record.get("source_registry_references")
+        if not isinstance(references, list) or len(references) < 2:
+            findings.append("knowledge_references: requires at least two independent references")
+        if not isinstance(sources, list) or len(sources) != len(references or []):
+            findings.append("source_registry_references: one source reference is required for each Knowledge reference")
+        if isinstance(references, list) and isinstance(sources, list) and len(references) == len(sources):
+            for index, (record, source) in enumerate(zip(references, sources, strict=True)):
+                if not isinstance(record, Mapping) or not isinstance(source, Mapping):
+                    findings.append(f"reference[{index}]: must be an object")
+                    continue
+                if record.get("source_registry_id") != source.get("source_id"):
+                    findings.append(f"reference[{index}]: source_registry_id mismatch")
+                if record.get("source_registry_version") != source.get("version"):
+                    findings.append(f"reference[{index}]: source_registry_version mismatch")
+        expected_hash = _hash(_hash_material(aggregation_record))
+        if aggregation_record.get("content_hash") != expected_hash:
+            findings.append("content_hash: does not match canonical reference graph")
+        return AggregationValidationReport(
+            status="valid" if not findings else "invalid",
+            validation_version=AGGREGATION_VALIDATION_VERSION,
+            findings=tuple(sorted(findings)),
+        )
+
+
+class KnowledgeAggregationEngine:
+    """Build a reference graph; it never merges or interprets source Knowledge content."""
+
+    def __init__(
+        self,
+        validator: KnowledgeValidationPipeline | None = None,
+        aggregation_validator: AggregatedKnowledgeValidator | None = None,
+    ) -> None:
+        self._validator = validator or KnowledgeValidationPipeline()
+        self._aggregation_validator = aggregation_validator or AggregatedKnowledgeValidator()
+
+    def aggregate(
+        self,
+        inputs: Sequence[AggregationInput],
+        generated_at: datetime,
+        *,
+        version: str = "1.0.0",
+    ) -> AggregatedKnowledgeArtifact:
+        if not isinstance(generated_at, datetime) or generated_at.tzinfo is None:
+            raise ValidationError("generated_at must be a timezone-aware datetime")
+        if not isinstance(inputs, Sequence) or isinstance(inputs, (str, bytes)) or len(inputs) < 2:
+            raise ValidationError("aggregation requires at least two caller-provided Knowledge inputs")
+        if not _SEMVER.fullmatch(version):
+            raise ValidationError("version must be a semantic version")
+
+        validated: list[tuple[AggregationInput, KnowledgeValidationReport]] = []
+        for index, item in enumerate(inputs):
+            if not isinstance(item, AggregationInput):
+                raise ValidationError(f"inputs[{index}] must be AggregationInput")
+            report = self._validator.validate(item.knowledge_record, item.source_registry_entry, generated_at)
+            if report.overall_status is not KnowledgeValidationStatus.VALID:
+                raise ContractError(f"inputs[{index}] failed ET-020 Knowledge Validation")
+            validated.append((item, report))
+
+        ordered = tuple(sorted(validated, key=lambda pair: _input_key(pair[0])))
+        record = self._record(ordered, generated_at, version)
+        report = self._aggregation_validator.validate(record)
+        if report.status != "valid":
+            raise ContractError("aggregation record failed Aggregation Contract validation")
+        return AggregatedKnowledgeArtifact(record, tuple(item[1] for item in ordered), report)
+
+    @staticmethod
+    def _record(
+        ordered: Sequence[tuple[AggregationInput, KnowledgeValidationReport]],
+        generated_at: datetime,
+        version: str,
+    ) -> dict[str, Any]:
+        knowledge_references: list[dict[str, Any]] = []
+        source_references: list[dict[str, Any]] = []
+        citation_references: list[dict[str, Any]] = []
+        coverage_declarations: list[dict[str, Any]] = []
+        gap_declarations: list[dict[str, Any]] = []
+        validation_evidence: list[dict[str, Any]] = []
+
+        for aggregation_input, validation in ordered:
+            knowledge = aggregation_input.knowledge_record
+            source = aggregation_input.source_registry_entry
+            knowledge_id = str(knowledge["knowledge_id"])
+            knowledge_references.append({
+                "knowledge_id": knowledge_id,
+                "knowledge_version": str(knowledge["version"]),
+                "knowledge_content_hash": str(knowledge["content_hash"]),
+                "source_registry_id": str(source["source_id"]),
+                "source_registry_version": str(source["version"]),
+                "knowledge_contract_version": str(knowledge["contract_version"]),
+            })
+            source_references.append({
+                "source_id": str(source["source_id"]),
+                "version": str(source["version"]),
+                "canonical_locator": str(source["canonical_locator"]),
+                "terms_reference": str(source["terms_reference"]),
+                "source_metadata_hash": str(source["source_metadata_hash"]),
+                "contract_version": str(source["contract_version"]),
+            })
+            citation_references.append({
+                "knowledge_id": knowledge_id,
+                "citations": deepcopy(list(knowledge["references"])),
+            })
+            coverage_declarations.append({"knowledge_id": knowledge_id, "coverage": deepcopy(list(knowledge["coverage"]))})
+            gap_declarations.append({"knowledge_id": knowledge_id, "gaps": deepcopy(list(knowledge["gaps"]))})
+            validation_evidence.append({
+                "knowledge_id": knowledge_id,
+                "source_registry_id": str(source["source_id"]),
+                "validation_version": validation.validation_version,
+                "overall_status": validation.overall_status.value,
+            })
+
+        record: dict[str, Any] = {
+            "aggregation_id": "pending",
+            "version": version,
+            "generated_at": generated_at.isoformat(),
+            "contract_version": AGGREGATION_CONTRACT_VERSION,
+            "content_hash": "0" * 64,
+            "knowledge_references": knowledge_references,
+            "source_registry_references": source_references,
+            "citation_references": citation_references,
+            "coverage_declarations": coverage_declarations,
+            "gap_declarations": gap_declarations,
+            "provenance": {
+                "aggregation_mode": "reference_graph_only",
+                "content_modified": False,
+                "duplicates_removed": False,
+                "conflicts_resolved": False,
+                "trust_decision_made": False,
+                "constituent_validation": validation_evidence,
+            },
+        }
+        digest = _hash(_hash_material(record))
+        record["content_hash"] = digest
+        record["aggregation_id"] = f"agg-knowledge-{digest[:20]}"
+        return record
+
+
+def _input_key(item: AggregationInput) -> tuple[str, str, str, str, str]:
+    knowledge = item.knowledge_record
+    source = item.source_registry_entry
+    return (
+        str(knowledge.get("knowledge_id", "")),
+        str(knowledge.get("version", "")),
+        str(knowledge.get("content_hash", "")),
+        str(source.get("source_id", "")),
+        str(source.get("version", "")),
+    )
+
+
+def _hash_material(record: Mapping[str, Any]) -> dict[str, Any]:
+    material = deepcopy(dict(record))
+    material["aggregation_id"] = "pending"
+    material["content_hash"] = "0" * 64
+    return material
+
+
+def _hash(value: Mapping[str, Any]) -> str:
+    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return sha256(encoded).hexdigest()

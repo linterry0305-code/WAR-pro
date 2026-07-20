@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/data/source-definition/0.1",
+  "title": "WAR Pro Source Definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source_id", "name", "trust_score", "classification", "terms_reference"],
+  "properties": {
+    "source_id": {"type": "string", "minLength": 1},
+    "name": {"type": "string", "minLength": 1},
+    "trust_score": {"type": "integer", "minimum": 0, "maximum": 100},
+    "classification": {"enum": ["public", "internal", "restricted"]},
+    "terms_reference": {"type": "string", "minLength": 1}
+  },
+  "schema_version": "0.2.0",
+  "compatibility": "backward-compatible-with-0.1",
+  "stability": "experimental",
+  "introduced_in": "ET-006",
+  "deprecated_in": null
+}

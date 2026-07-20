@@ -1,0 +1,258 @@
+﻿# Traceability Matrix ??Foundation Baseline
+
+## Document Metadata
+
+| Field | Value |
+|---|---|
+| Document ID | GOV-001 |
+| Version | 1.0.0 |
+| Status | Approved |
+| Owner | Chief Architect |
+| Approver | Product Owner |
+| Effective date | 2026-07-18 |
+| Related documents | DOC-000 to DOC-105, ET-000 |
+
+## Purpose and Scope
+
+This matrix records the governed path from Foundation requirements to specifications, objects, future implementation, tests, and review. It is limited to ET-000 governance finalisation and does not authorise implementation.
+
+## Normative Rules
+
+- Every approved requirement shall have one row or an approved `N/A` rationale.
+- Future implementation and test references remain `Blocked ??Gate 3` until implementation is authorised.
+- No requirement may be implemented without a linked specification, object where applicable, test, and review record.
+
+## Informative Notes
+
+Requirements are grouped by range to keep this initial matrix readable. ET-specific matrices may expand individual IDs when implementation is authorised.
+
+## Matrix
+
+| Requirement range | Specification | Object(s) | Implementation | Test | Review | Status |
+|---|---|---|---|---|---|---|
+| REQ-00001..00004 | DOC-000 | N/A ??product boundary | N/A ??no code | Document review | Specification Baseline Review | Approved |
+| REQ-00005..00027 | DOC-002 | N/A ??governance | N/A ??no code | Governance document review | ET-000 Review | Approved |
+| REQ-00028..00032 | DOC-100 | N/A ??governance | N/A ??no code | Governance document review | ET-000 Review | Approved |
+| REQ-00033..00039 | ADR-0003, A2-001, GOV-005, GOV-006 | Design governance | Completed | Review evidence complete | Gate 3 Review | Completed |
+| REQ-00040..00044 | ADR-0004, DR-001-A..D | Logical interface and module design | Completed | Review evidence complete | DR-001 | Approved |
+| REQ-00045..00048 | ADR-0005, DR-001-B..C, DR-002-A..G | Logical implementation baseline design | Completed | Review evidence complete | DR-002 | Approved |
+| REQ-00049..00052 | ADR-0006, GOV-007, Gate 3 review | Implementation governance | ET-006 through ET-016 closed | Regression 65 passed | Gate 3 / IR-001..IR-011 | Approved |
+| REQ-01001..01012 | DOC-001, DOC-101, ARC-001..003 | Module ownership and dependency boundaries | Foundation implementation complete | Regression evidence current | Gate 1 / Gate 3 | Completed |
+| REQ-02001..02008 | DOC-102, DATA-001..003, ET-006..ET-014 | Source Definition, Source Snapshot, Data Record, Integrity/Validation reports, GovernedSnapshot | ET-006..ET-014 closed | Current regression: 65 passed | IR-001..IR-009 | Completed |
+| REQ-03001..03010 | DOC-103, EVD-001..003, ADR-0007, ET-015 | Evidence Package | ET-013 design closed; ET-015 closed | Current regression: 65 passed | IR-008, IR-010 | Completed |
+| REQ-04001..04008 | DOC-104, KNO-001..003 | Knowledge specification | No v1.0 runtime implementation; deferred to Roadmap v1.1 | N/A for v1.0 runtime | Specification review | Approved specification; implementation deferred |
+| REQ-05001..05007 | DOC-105, INT-001..003, ET-016 | Governed integration path | ET-005 and ET-016 closed | Current regression: 65 passed | Gate 3, IR-011 | Completed |
+
+## Constraints
+
+Production implementations are recorded only through approved Engineering Tasks and their associated Implementation Reviews.
+
+## Acceptance Criteria
+
+- All Requirement Catalog ranges have a traceability row.
+- Each row identifies an explicit current lifecycle state.
+- No row claims implementation or test completion.
+
+## Revision History
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0.0 | 2026-07-18 | Initial Foundation baseline matrix. |
+| 1.1.0 | 2026-07-19 | Added A2 and DR-001 governance traceability. |
+| 1.2.0 | 2026-07-19 | Added ADR-0005 and DR-002 traceability. |
+| 1.3.0 | 2026-07-19 | Added ADR-0006 and Gate 3 authorization traceability. |
+| 1.4.0 | 2026-07-19 | Recorded Gate 3 approval and ET-006 implementation-review state. |
+| 1.5.0 | 2026-07-19 | Recorded IR-001 approval, ET-006 closure, and ET-007 proposal. |
+| 1.6.0 | 2026-07-19 | Recorded ET-007 implementation and IR-002 submission. |
+| 1.7.0 | 2026-07-19 | Recorded IR-002 approval, ET-007 closure, and ET-008 proposal. |
+| 1.8.0 | 2026-07-19 | Recorded ET-008 implementation and IR-003 submission. |
+| 1.9.0 | 2026-07-19 | Recorded IR-003 approval, ET-008 closure, and ET-009 proposal. |
+| 2.0.0 | 2026-07-19 | Recorded ET-009 implementation and IR-004 submission. |
+| 2.1.0 | 2026-07-19 | Recorded IR-004 approval, ET-009 closure, and ET-010 proposal. |
+| 2.2.0 | 2026-07-19 | Recorded ET-010 implementation and IR-005 submission. |
+| 2.3.0 | 2026-07-19 | Recorded IR-005 approval and ET-010 closure. |
+| 2.4.0 | 2026-07-19 | Recorded ET-011 implementation and IR-006 submission. |
+| 2.5.0 | 2026-07-19 | Recorded IR-006 approval, ET-011 closure, and Data Foundation Phase 1 completion. |
+| 2.6.0 | 2026-07-19 | Recorded ET-012 implementation and IR-007 submission. |
+| 2.7.0 | 2026-07-19 | Recorded IR-007 approval, ET-012 closure, and Phase 2 continuation. |
+| 2.8.0 | 2026-07-19 | Historical record: ET-013 design package and IR-008 submission; superseded by ADR-0007 Accepted and ET-015 closure. |
+
+
+
+
+
+
+## ET-014 Implementation Trace Extension
+
+| Requirement range | Specification | Object(s) | Implementation | Test | Review | Status |
+|---|---|---|---|---|---|---|
+| REQ-02001, REQ-02003, REQ-02004, REQ-02007, REQ-02008 | DATA-001 v1.1.0, ET-014 | GovernedSnapshot, SourceDefinition, SourceSnapshot, DataRecord | `war_pro.data.acquisition.ManualTwseSnapshotAcquirer` | `tests/test_manual_twse_snapshot_acquisition.py` | IR-009 | Closed; IR-009 Approved |
+
+## IR-008 Final Review Trace Extension
+
+| Requirement range | Specification | Object(s) | Implementation | Test / review evidence | Review | Status |
+|---|---|---|---|---|---|---|
+| REQ-01008..REQ-01012, REQ-03001..REQ-03010, REQ-04001..REQ-04008, REQ-05001..REQ-05007 | EVD-DES-001, EVD-INT-001, EVD-FLOW-001, ADR-0007 | Logical Evidence Input / Evidence Package | ET-013 design closed; executable read-only Evidence Package delivered by ET-015 | IR-008 final review and IR-010 implementation review | IR-008 / IR-010 | Closed; ADR-0007 Accepted |
+
+## ET-015 Implementation Trace Extension
+
+| Requirement / source | Specification | Object(s) | Implementation | Test | Review | Status |
+|---|---|---|---|---|---|---|
+| MVP Blocking Capability #2; ADR-0007; EVD-INT-001 | MVP-B2-SCOPE-001, EVD-INT-001 | EvidenceItem, CoverageDeclaration, GapDeclaration, EvidencePackage | `war_pro.evidence.EvidencePackageGenerator` | `tests/test_read_only_evidence_integration.py` | IR-010 | Closed; IR-010 Approved |
+
+## ET-016 Implementation Trace Extension
+
+| Requirement / source | Specification | Object(s) | Implementation | Test | Review | Status |
+|---|---|---|---|---|---|---|
+| MVP Blocking Capability #3; MVP-B3-SCOPE-001 | MVP-B3-SCOPE-001 | MorningReport | `war_pro.presentation.MorningReportRenderer` | `tests/test_governed_morning_report.py` | IR-011 | Closed; IR-011 Approved |
+
+
+## RC-001 Current Governance Status (Authoritative)
+
+The table above is aligned to the current approved state. Historical revision entries retain their original dates but are not current status authority.
+
+| Governance item | Current status | Authority |
+|---|---|---|
+| ADR-0007 | Accepted | Architecture Authority / IR-008 |
+| ET-006 through ET-017 | Closed | Approved IR records through IR-012 |
+| Product Baseline v1.0 | Frozen | Product Owner |
+| Future Roadmap / Backlog | Planning only; not authorized | ROADMAP-001 / FUT-BACKLOG-001 |
+
+## ET-017 Presentation Optimization Trace Extension
+
+| Product condition | Implementation | Verification | Review | Current status |
+|---|---|---|---|---|
+| MVP-DEF-001 five-minute Morning Report; RC-002 usability blocker | `war_pro.presentation.MorningReportRenderer`; `tests/test_governed_morning_report.py` | Focused 7 passed; regression 66 passed; first pass 1,269 UTF-8 bytes / 35 lines; raw JSON excluded from first pass | IR-012 | Closed; IR-012 Approved |
+
+## WAR Pro v1.0 Release Trace Extension
+
+| Release condition | Evidence | Status |
+|---|---|---|
+| All v1.0 ET records closed | ET-006 through ET-017; Foundation and Design records closed as completed historical phases | Pass |
+| All v1.0 IR records approved | IR-008 through IR-012, together with IR-001 through IR-007 | Pass |
+| ADR lifecycle formalized | ADR-0002 through ADR-0007 Accepted | Pass |
+| Five-minute Morning Report | ET-017 first pass: 1,269 UTF-8 bytes / 35 lines; deterministic; raw detail retained | Pass |
+| Release decision | Release declaration `REL-DECL-001` | Released |
+
+## ET-018 Knowledge Contract Foundation Trace Extension
+
+| Requirement range | Specification | Contract / schema | Implementation evidence | Review | Status |
+|---|---|---|---|---|---|
+| REQ-11001 through REQ-11008 | KNO-V11-001, KNO-V11-REQ-001, KNO-V11-VAL-001, KNO-V11-REF-001, KNO-V11-COMPAT-001 | `schemas/knowledge/knowledge_record.schema.json` | `tests/test_knowledge_contract_schema.py` | IR-013 | Closed — IR-013 Approved |
+
+## ET-019 Knowledge Source Registry Foundation Trace Extension
+
+| Requirement range | Specification | Contract / schema | Implementation evidence | Review | Status |
+|---|---|---|---|---|---|
+| REQ-11101 through REQ-11109 | KSR-V11-001, KSR-V11-REQ-001, KSR-V11-VAL-001, KSR-V11-COMPAT-001 | `schemas/knowledge/knowledge_source_registry_entry.schema.json` | `tests/test_knowledge_source_registry_schema.py` | IR-014 | Closed — IR-014 Approved |
+
+
+## ET-020 — Knowledge Validation Pipeline
+
+| Requirement | Specification | Implementation / verification | Status |
+|---|---|---|---|
+| REQ-11201 | `spec/knowledge/v1.1-knowledge-validation-pipeline-specification.md` | `war_pro/knowledge/validation.py`; focused tests | Closed — IR-015 Approved |
+| REQ-11202 | Same | contract stage and findings | Closed — IR-015 Approved |
+| REQ-11203 | Same | reference and citation stages | Closed — IR-015 Approved |
+| REQ-11204 | Same | coverage and gap stages | Closed — IR-015 Approved |
+| REQ-11205 | Same | compatibility stage | Closed — IR-015 Approved |
+| REQ-11206 | Same | Source Registry stage | Closed — IR-015 Approved |
+| REQ-11207 | `spec/knowledge/v1.1-knowledge-validation-report-contract.md` | `schemas/knowledge/knowledge_validation_report.schema.json` | Closed — IR-015 Approved |
+| REQ-11208 | Same | deterministic report tests | Closed — IR-015 Approved |
+| REQ-11209 | `tasks/ET-020-knowledge-validation-pipeline.md` | boundary scan and self review | Closed — IR-015 Approved |
+| REQ-11210 | `tasks/IR-015-et-020-knowledge-validation-pipeline.md` | focused + full regression results | Closed — IR-015 Approved |
+
+
+## ET-021 — Historical Data Adapter Foundation
+
+| Requirement | Specification | Implementation / verification | Status |
+|---|---|---|---|
+| REQ-11301 | HIS-V11-MAP-001 | `HistoricalMarketDataInput`; focused tests | Closed — IR-016 Approved |
+| REQ-11302 | HIS-V11-REQ-001 | boundary scan; no external or analysis imports | Closed — IR-016 Approved |
+| REQ-11303 | HIS-V11-META-001 | `HistoricalMetadata`; determinism test | Closed — IR-016 Approved |
+| REQ-11304 | HIS-V11-MAP-001 | `HistoricalDataAdapter`; ET-020 result valid | Closed — IR-016 Approved |
+| REQ-11305 | HIS-V11-COVERAGE-001 | generated coverage and gap test | Closed — IR-016 Approved |
+| REQ-11306 | HIS-V11-MAP-001 | in-memory Source Registry registration | Closed — IR-016 Approved |
+| REQ-11307 | HIS-V11-MAP-001 | locator equality assertion | Closed — IR-016 Approved |
+| REQ-11308 | HIS-V11-VALIDATION-REPORT-001 | ET-020 fail-closed integration | Closed — IR-016 Approved |
+| REQ-11309 | ET-021 / IR-016 | regression + boundary compliance review | Closed — IR-016 Approved |
+
+
+## ET-022 — Macro Data Adapter Foundation
+
+| Requirement | Specification | Implementation / verification | Status |
+|---|---|---|---|
+| REQ-11401 | MAC-V11-MAP-001 | `MacroEconomicDataInput`; focused tests | Closed — IR-017 Approved |
+| REQ-11402 | MAC-V11-REQ-001 | stateless adapter and runtime boundary scan | Closed — IR-017 Approved |
+| REQ-11403 | MAC-V11-META-001 | Macro Input JSON Schema | Closed — IR-017 Approved |
+| REQ-11404 | MAC-V11-MAP-001 | `MacroDataAdapter` Knowledge Record mapping | Closed — IR-017 Approved |
+| REQ-11405 | MAC-V11-COVERAGE-001 | coverage and gap test | Closed — IR-017 Approved |
+| REQ-11406 | MAC-V11-MAP-001 | in-memory official Source Registry entry | Closed — IR-017 Approved |
+| REQ-11407 | MAC-V11-MAP-001 | citation / locator equality assertion | Closed — IR-017 Approved |
+| REQ-11408 | MAC-V11-VALIDATION-REPORT-001 | ET-020 fail-closed integration | Closed — IR-017 Approved |
+| REQ-11409 | MAC-V11-COVERAGE-001 | deterministic hash test | Closed — IR-017 Approved |
+| REQ-11410 | ET-022 / IR-017 | regression and boundary review | Closed — IR-017 Approved |
+
+
+## ET-023 — News Data Adapter Foundation
+
+| Requirement | Specification | Implementation / verification | Status |
+|---|---|---|---|
+| REQ-11501 | NEW-V11-MAP-001 | `OfficialNewsInput`; focused tests | Closed — IR-018 Approved |
+| REQ-11502 | NEW-V11-REQ-001 | stateless adapter and runtime boundary scan | Closed — IR-018 Approved |
+| REQ-11503 | NEW-V11-META-001 | News Input JSON Schema | Closed — IR-018 Approved |
+| REQ-11504 | NEW-V11-MAP-001 | `NewsDataAdapter` Knowledge Record mapping | Closed — IR-018 Approved |
+| REQ-11505 | NEW-V11-COVERAGE-001 | content-preservation and gap tests | Closed — IR-018 Approved |
+| REQ-11506 | NEW-V11-MAP-001 | in-memory Official News Source Registry entry | Closed — IR-018 Approved |
+| REQ-11507 | NEW-V11-MAP-001 | citation / locator equality assertion | Closed — IR-018 Approved |
+| REQ-11508 | NEW-V11-VALIDATION-REPORT-001 | ET-020 fail-closed integration | Closed — IR-018 Approved |
+| REQ-11509 | NEW-V11-COVERAGE-001 | deterministic hash test | Closed — IR-018 Approved |
+| REQ-11510 | ET-023 / IR-018 | regression and boundary review | Closed — IR-018 Approved |
+
+
+## EDS-001 — Engineering Development Standard
+
+| EDS section | Source document | Evidence / review | Status |
+|---|---|---|---|
+| EDS-LC-001 | `engineering-lifecycle.md` | Lifecycle defined | Accepted |
+| EDS-ET-001 | `engineering-task-standard.md` | ET mandatory content | Accepted |
+| EDS-IR-001 | `review-standard.md` | IR checklist / approval rule | Accepted |
+| EDS-ARCH-001 | `architecture-boundary-standard.md` | Boundary checklist | Accepted |
+| EDS-RUNTIME-001 | `runtime-boundary-standard.md` | Runtime checklist | Accepted |
+| EDS-VAL-001 | `validation-standard.md` | Validation requirements | Accepted |
+| EDS-REG-001 | `regression-standard.md` | Regression requirements | Accepted |
+| EDS-REPORT-001 | `completion-report-template.md` | Completion Report template | Accepted |
+| EDS-PROMPT-001 | `prompt-templates.md` | ET / IR / review templates | Accepted |
+| EDS-TRACE-001 | `traceability-standard.md` | Matrix update rules | Accepted |
+
+
+## ET-024 — Multi-source Aggregation Foundation
+
+| Requirement | Specification | Implementation / verification | Status |
+|---|---|---|---|
+| REQ-11601 | AGG-V11-001 | Aggregation Contract / JSON Schema | Completed — pending IR-019 |
+| REQ-11602 | AGG-V11-001 | `KnowledgeAggregationEngine` | Completed — pending IR-019 |
+| REQ-11603 | AGG-V11-001 | provenance reference graph | Completed — pending IR-019 |
+| REQ-11604 | AGG-V11-001 | provenance non-action flags / tests | Completed — pending IR-019 |
+| REQ-11605 | AGG-V11-VALIDATION-001 | ET-020 constituent validation | Completed — pending IR-019 |
+| REQ-11606 | AGG-V11-VALIDATION-001 | `AggregatedKnowledgeValidator` | Completed — pending IR-019 |
+| REQ-11607 | AGG-V11-COVERAGE-001 | per-record coverage / gaps | Completed — pending IR-019 |
+| REQ-11608 | AGG-V11-001 | reordering deterministic test | Completed — pending IR-019 |
+| REQ-11609 | AGG-V11-COVERAGE-001 | contract compatibility / impact assessment | Completed — pending IR-019 |
+| REQ-11610 | EDS-001 / ET-024 | runtime boundary / regression evidence | Completed — pending IR-019 |
+
+## ET-025 — Research Layer Foundation
+
+| Requirement | Specification | Implementation / verification | Status |
+|---|---|---|---|
+| REQ-11701 | RES-V11-001 | Research Record Contract; JSON Schema | Completed — pending IR-020 |
+| REQ-11702 | RES-V11-001 | `ResearchBuilder` accepts validated Aggregation only | Completed — pending IR-020 |
+| REQ-11703 | RES-V11-001 | read-only/stateless/deterministic builder tests | Completed — pending IR-020 |
+| REQ-11704 | RES-V11-PROVENANCE-001 | preserved aggregation, knowledge, citation, source, coverage and gap references | Completed — pending IR-020 |
+| REQ-11705 | RES-V11-001 | provenance boundary flags and runtime boundary review | Completed — pending IR-020 |
+| REQ-11706 | RES-V11-VALIDATION-001 | `ResearchValidator`; schema syntax check | Completed — pending IR-020 |
+| REQ-11707 | RES-V11-VALIDATION-001 | invalid Aggregation fail-closed test | Completed — pending IR-020 |
+| REQ-11708 | RES-V11-VALIDATION-001 | deterministic hash and ordered findings | Completed — pending IR-020 |
+| REQ-11709 | RES-V11-PROVENANCE-001 | upstream Aggregation validation evidence retained | Completed — pending IR-020 |
+| REQ-11710 | EDS-001 / ET-025 | 5 focused tests; 103 full regression; boundary review | Completed — pending IR-020 |
+

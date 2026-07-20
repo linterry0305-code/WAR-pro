@@ -1,0 +1,12 @@
+{
+  "dimensions": {
+    "fundamental_score": {"weight": 0.25, "domains": ["fundamental"]},
+    "momentum_score": {"weight": 0.20, "domains": ["technical"]},
+    "capital_flow_score": {"weight": 0.15, "domains": ["institutional_flow"]},
+    "valuation_score": {"weight": 0.15, "domains": ["valuation"]},
+    "macro_score": {"weight": 0.10, "domains": ["macro"]},
+    "sentiment_score": {"weight": 0.075, "domains": ["sentiment"]},
+    "risk_score": {"weight": 0.075, "domains": ["risk"]}
+  },
+  "risk": {"conflict_penalty": 8}
+}

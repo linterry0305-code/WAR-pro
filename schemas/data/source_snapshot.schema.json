@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/data/source-snapshot/0.1",
+  "title": "WAR Pro Source Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["snapshot_id", "source_id", "retrieved_at", "content_hash", "status"],
+  "properties": {
+    "snapshot_id": {"type": "string", "minLength": 1},
+    "source_id": {"type": "string", "minLength": 1},
+    "retrieved_at": {"type": "string", "format": "date-time"},
+    "content_hash": {"type": "string", "minLength": 1},
+    "status": {"enum": ["validated", "partial", "failed"]}
+  },
+  "schema_version": "0.2.0",
+  "compatibility": "backward-compatible-with-0.1",
+  "stability": "experimental",
+  "introduced_in": "ET-006",
+  "deprecated_in": null
+}

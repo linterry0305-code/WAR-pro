@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","required":["asset","as_of","report_type","initial_posture","members","consensus","disagreements","evidence_requirements","disclaimer"],"properties":{"members":{"type":"array","minItems":5,"maxItems":5},"consensus":{"type":"array"},"disagreements":{"type":"array"},"evidence_requirements":{"type":"array"}}}

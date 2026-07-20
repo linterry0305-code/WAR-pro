@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/data/compatibility-report/0.1",
+  "title": "WAR Pro Data Contract Compatibility Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_version",
+    "generation_timestamp",
+    "target_schema",
+    "current_schema_version",
+    "compared_schema_version",
+    "stability",
+    "compatibility_result",
+    "compatibility_classification",
+    "severity",
+    "overall_status",
+    "breaking_changes_summary",
+    "deprecated_elements_summary",
+    "validation_result"
+  ],
+  "properties": {
+    "report_version": {"type": "string", "minLength": 1},
+    "generation_timestamp": {"type": "string", "format": "date-time"},
+    "target_schema": {"type": "string", "minLength": 1},
+    "current_schema_version": {"type": "string", "minLength": 1},
+    "compared_schema_version": {"type": ["string", "null"]},
+    "stability": {"type": "string", "minLength": 1},
+    "compatibility_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["is_backward_compatible", "reasons"],
+      "properties": {
+        "is_backward_compatible": {"type": "boolean"},
+        "reasons": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "compatibility_classification": {
+      "enum": ["compatible", "compatible_with_deprecation", "breaking_change"]
+    },
+    "severity": {"enum": ["info", "warning", "error", "critical"]},
+    "overall_status": {"enum": ["passed", "passed_with_warnings", "failed"]},
+    "breaking_changes_summary": {"type": "array", "items": {"type": "string"}},
+    "deprecated_elements_summary": {"type": "array", "items": {"type": "string"}},
+    "validation_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["overall_status", "target_snapshot_id"],
+      "properties": {
+        "overall_status": {"type": ["string", "null"]},
+        "target_snapshot_id": {"type": ["string", "null"]}
+      }
+    }
+  },
+  "schema_version": "0.1.0",
+  "compatibility": "initial-contract",
+  "stability": "experimental",
+  "introduced_in": "ET-010",
+  "deprecated_in": null
+}

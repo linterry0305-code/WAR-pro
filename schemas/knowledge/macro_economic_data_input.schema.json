@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/knowledge/macro-economic-data-input/1.0",
+  "title": "WAR Pro Macro Economic Data Adapter Input",
+  "description": "Caller-provided official macroeconomic release facts. It does not authorize a network call, persistence, analysis, or recommendation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source_id", "source_name", "source_provider", "source_locator", "terms_reference", "source_version", "indicator_name", "release_time", "reference_period", "value", "unit", "metadata", "knowledge_version", "generated_at"],
+  "properties": {
+    "source_id": {"type": "string", "pattern": "^ksrc-[a-z0-9][a-z0-9-]{2,127}$"},
+    "source_name": {"type": "string", "minLength": 1},
+    "source_provider": {"type": "string", "minLength": 1},
+    "source_locator": {"type": "string", "minLength": 1},
+    "terms_reference": {"type": "string", "minLength": 1},
+    "source_version": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"},
+    "indicator_name": {"type": "string", "minLength": 1},
+    "indicator_code": {"type": "string", "minLength": 1},
+    "release_time": {"type": "string", "format": "date-time"},
+    "reference_period": {"type": "string", "minLength": 1},
+    "value": {},
+    "unit": {"type": "string", "minLength": 1},
+    "revision_information": {"type": "object", "additionalProperties": true},
+    "metadata": {"type": "object", "additionalProperties": true},
+    "knowledge_version": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"},
+    "generated_at": {"type": "string", "format": "date-time"}
+  },
+  "schema_version": "1.0.0",
+  "compatibility": "new-contract",
+  "stability": "evolving",
+  "introduced_in": "ET-022",
+  "deprecated_in": null
+}

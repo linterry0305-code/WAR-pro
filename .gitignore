@@ -1,0 +1,33 @@
+__pycache__/
+.pytest_cache/
+*.py[cod]
+examples/*_evidence_set.json
+
+examples/*_decision_brief.json
+examples/*_committee_report.json
+examples/*_morning_report.md
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Packaging
+build/
+dist/
+*.egg-info/
+
+# Type checking and lint caches
+.mypy_cache/
+.ruff_cache/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Environment and logs
+.env
+.env.*
+*.log

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/knowledge/historical-market-data-input/1.0",
+  "title": "WAR Pro Historical Market Data Adapter Input",
+  "description": "Caller-provided historical facts for transformation only. This contract does not authorize retrieval, storage, analysis, or recommendation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["symbol", "market", "observations", "knowledge_version", "generated_at"],
+  "properties": {
+    "symbol": {"type": "string", "minLength": 1, "maxLength": 100},
+    "market": {"type": "string", "minLength": 1, "maxLength": 100},
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["observed_at"],
+        "properties": {"observed_at": {"type": "string", "format": "date"}},
+        "additionalProperties": true
+      }
+    },
+    "knowledge_version": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"},
+    "source_version": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "source_name": {"type": "string", "minLength": 1},
+    "source_provider": {"type": "string", "minLength": 1},
+    "source_locator": {"type": "string", "minLength": 1},
+    "terms_reference": {"type": "string", "minLength": 1}
+  },
+  "schema_version": "1.0.0",
+  "compatibility": "new-contract",
+  "stability": "evolving",
+  "introduced_in": "ET-021",
+  "deprecated_in": null
+}

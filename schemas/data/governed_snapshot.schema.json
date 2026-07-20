@@ -1,0 +1,27 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/data/governed-snapshot/1.0",
+  "title": "WAR Pro Governed Manual Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source", "snapshot", "record", "validation"],
+  "properties": {
+    "source": {"$ref": "source_definition.schema.json"},
+    "snapshot": {"$ref": "source_snapshot.schema.json"},
+    "record": {"$ref": "data_record.schema.json"},
+    "validation": {
+      "type": "object",
+      "required": ["target_snapshot_id", "overall_status", "validation_version"],
+      "properties": {
+        "target_snapshot_id": {"type": "string", "minLength": 1},
+        "overall_status": {"const": "valid"},
+        "validation_version": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "schema_version": "1.0.0",
+  "compatibility": "new-contract",
+  "stability": "evolving",
+  "introduced_in": "ET-014",
+  "deprecated_in": null
+}

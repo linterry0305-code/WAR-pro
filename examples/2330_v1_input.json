@@ -1,0 +1,8 @@
+{
+  "records": [
+    {"source":"TWSE","record_type":"price","record_id":"2330-20260717-price","asset":{"market":"TW","asset_type":"stock","symbol":"2330","name":"台積電"},"observed_at":"2026-07-17T13:30:00+08:00","data":{"close":1120,"ma20":1080,"ma60":1040,"volume":42000,"avg_volume_20":24000}},
+    {"source":"TWSE","record_type":"institutional","record_id":"2330-20260717-inst","asset":{"market":"TW","asset_type":"stock","symbol":"2330","name":"台積電"},"observed_at":"2026-07-17T18:00:00+08:00","data":{"foreign_net_buy_days":5,"foreign_net_buy":15234,"investment_trust_net_buy":1200,"dealer_net_buy":-300}},
+    {"source":"MOPS","record_type":"monthly_revenue","record_id":"2330-202606-revenue","asset":{"market":"TW","asset_type":"stock","symbol":"2330","name":"台積電"},"observed_at":"2026-07-10T17:00:00+08:00","data":{"revenue_yoy_pct":28.4}},
+    {"source":"MOPS","record_type":"quarterly_financial","record_id":"2330-2026q1-financial","asset":{"market":"TW","asset_type":"stock","symbol":"2330","name":"台積電"},"observed_at":"2026-05-15T17:00:00+08:00","data":{"eps_yoy_pct":35.2,"gross_margin_pct":58.8}}
+  ]
+}

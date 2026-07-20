@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/knowledge/aggregated-knowledge/1.0",
+  "title": "WAR Pro Aggregated Knowledge Reference Graph",
+  "description": "A deterministic, read-only reference graph. It does not merge, summarize, classify, interpret, resolve conflicts, rank, weight, score, recommend, or decide.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["aggregation_id", "version", "generated_at", "contract_version", "content_hash", "knowledge_references", "source_registry_references", "citation_references", "coverage_declarations", "gap_declarations", "provenance"],
+  "properties": {
+    "aggregation_id": {"type": "string", "pattern": "^agg-knowledge-[a-f0-9]{20}$"},
+    "version": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "contract_version": {"const": "war-pro/knowledge/aggregated-knowledge/1.0"},
+    "content_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "knowledge_references": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/knowledge_reference"}},
+    "source_registry_references": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/source_reference"}},
+    "citation_references": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/citation_reference"}},
+    "coverage_declarations": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/coverage"}},
+    "gap_declarations": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/gaps"}},
+    "provenance": {"$ref": "#/$defs/provenance"}
+  },
+  "$defs": {
+    "knowledge_reference": {"type": "object", "additionalProperties": false, "required": ["knowledge_id", "knowledge_version", "knowledge_content_hash", "source_registry_id", "source_registry_version", "knowledge_contract_version"], "properties": {"knowledge_id": {"type": "string"}, "knowledge_version": {"type": "string"}, "knowledge_content_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "source_registry_id": {"type": "string"}, "source_registry_version": {"type": "string"}, "knowledge_contract_version": {"const": "war-pro/knowledge/knowledge-record/1.0"}}},
+    "source_reference": {"type": "object", "additionalProperties": false, "required": ["source_id", "version", "canonical_locator", "terms_reference", "source_metadata_hash", "contract_version"], "properties": {"source_id": {"type": "string"}, "version": {"type": "string"}, "canonical_locator": {"type": "string"}, "terms_reference": {"type": "string"}, "source_metadata_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "contract_version": {"const": "war-pro/knowledge/source-registry-entry/1.0"}}},
+    "citation_reference": {"type": "object", "additionalProperties": false, "required": ["knowledge_id", "citations"], "properties": {"knowledge_id": {"type": "string"}, "citations": {"type": "array", "minItems": 1}}},
+    "coverage": {"type": "object", "additionalProperties": false, "required": ["knowledge_id", "coverage"], "properties": {"knowledge_id": {"type": "string"}, "coverage": {"type": "array"}}},
+    "gaps": {"type": "object", "additionalProperties": false, "required": ["knowledge_id", "gaps"], "properties": {"knowledge_id": {"type": "string"}, "gaps": {"type": "array"}}},
+    "provenance": {"type": "object", "additionalProperties": false, "required": ["aggregation_mode", "content_modified", "duplicates_removed", "conflicts_resolved", "trust_decision_made", "constituent_validation"], "properties": {"aggregation_mode": {"const": "reference_graph_only"}, "content_modified": {"const": false}, "duplicates_removed": {"const": false}, "conflicts_resolved": {"const": false}, "trust_decision_made": {"const": false}, "constituent_validation": {"type": "array", "minItems": 2}}}
+  },
+  "schema_version": "1.0.0",
+  "compatibility": "new-contract",
+  "stability": "evolving",
+  "introduced_in": "ET-024",
+  "deprecated_in": null
+}

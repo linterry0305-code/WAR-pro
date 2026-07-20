@@ -1,0 +1,25 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/evidence/evidence-package/1.0",
+  "title": "WAR Pro Read-only Evidence Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["package_id", "generated_at", "contract_version", "items", "coverage", "gaps"],
+  "properties": {
+    "package_id": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "contract_version": {"const": "war-pro/evidence/evidence-package/1.0"},
+    "items": {"type": "array", "minItems": 1},
+    "coverage": {
+      "type": "object",
+      "required": ["covered", "not_covered"],
+      "properties": {"covered": {"type": "array"}, "not_covered": {"type": "array"}}
+    },
+    "gaps": {"type": "array"}
+  },
+  "schema_version": "1.0.0",
+  "compatibility": "new-contract",
+  "stability": "evolving",
+  "introduced_in": "ET-015",
+  "deprecated_in": null
+}

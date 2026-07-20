@@ -1,0 +1,21 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/presentation/morning-report/1.0",
+  "title": "WAR Pro Deterministic Morning Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["report_id", "contract_version", "snapshot_id", "evidence_package_id", "rendered_at", "content"],
+  "properties": {
+    "report_id": {"type": "string", "minLength": 1},
+    "contract_version": {"const": "war-pro/presentation/morning-report/1.0"},
+    "snapshot_id": {"type": "string", "minLength": 1},
+    "evidence_package_id": {"type": "string", "minLength": 1},
+    "rendered_at": {"type": "string", "format": "date-time"},
+    "content": {"type": "string", "minLength": 1}
+  },
+  "schema_version": "1.0.0",
+  "compatibility": "new-contract",
+  "stability": "evolving",
+  "introduced_in": "ET-016",
+  "deprecated_in": null
+}

@@ -1,0 +1,10 @@
+{
+  "technical": 120,
+  "institutional_flow": 168,
+  "fundamental": 720,
+  "valuation": 720,
+  "macro": 720,
+  "sentiment": 72,
+  "risk": 720,
+  "DEFAULT": 168
+}

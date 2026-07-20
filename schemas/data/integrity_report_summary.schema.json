@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/data/integrity-report-summary/0.1",
+  "title": "WAR Pro Integrity Report Summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary_version",
+    "generation_timestamp",
+    "latest_check_timestamp",
+    "validation_status_counts",
+    "compatibility_status_counts",
+    "schema_change_type_counts",
+    "integrity_status_counts",
+    "integrity_coverage_ratio",
+    "report_counts"
+  ],
+  "properties": {
+    "summary_version": {"type": "string", "minLength": 1},
+    "generation_timestamp": {"type": "string", "format": "date-time"},
+    "latest_check_timestamp": {"type": ["string", "null"]},
+    "validation_status_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "compatibility_status_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "schema_change_type_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "integrity_status_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "integrity_coverage_ratio": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "report_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
+  },
+  "schema_version": "0.1.0",
+  "compatibility": "initial-contract",
+  "stability": "experimental",
+  "introduced_in": "ET-012",
+  "deprecated_in": null
+}

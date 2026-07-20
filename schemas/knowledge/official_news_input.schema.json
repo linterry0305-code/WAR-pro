@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/knowledge/official-news-input/1.0",
+  "title": "WAR Pro Official News Adapter Input",
+  "description": "Caller-provided official news facts and original content. This contract authorizes no fetch, HTTP request, storage, summary, sentiment, analysis, recommendation, or decision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source_id", "source_name", "publisher", "source_locator", "terms_reference", "source_version", "headline", "publication_time", "language", "category", "original_content", "metadata", "knowledge_version", "generated_at"],
+  "properties": {
+    "source_id": {"type": "string", "pattern": "^ksrc-[a-z0-9][a-z0-9-]{2,127}$"},
+    "source_name": {"type": "string", "minLength": 1},
+    "publisher": {"type": "string", "minLength": 1},
+    "source_locator": {"type": "string", "minLength": 1},
+    "terms_reference": {"type": "string", "minLength": 1},
+    "source_version": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"},
+    "headline": {"type": "string", "minLength": 1, "maxLength": 300},
+    "publication_time": {"type": "string", "format": "date-time"},
+    "url": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "article_identifier": {"type": "string", "minLength": 1, "maxLength": 300},
+    "language": {"type": "string", "minLength": 2, "maxLength": 35},
+    "category": {"type": "string", "minLength": 1, "maxLength": 120},
+    "original_content": {"type": "string", "minLength": 1, "maxLength": 3000},
+    "metadata": {"type": "object", "additionalProperties": true},
+    "knowledge_version": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"},
+    "generated_at": {"type": "string", "format": "date-time"}
+  },
+  "schema_version": "1.0.0",
+  "compatibility": "new-contract",
+  "stability": "evolving",
+  "introduced_in": "ET-023",
+  "deprecated_in": null
+}

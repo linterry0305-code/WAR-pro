@@ -1,0 +1,12 @@
+{
+  "records": [
+    {"source":"TWSE","record_type":"price","record_id":"2330-20260717-price","asset":{"market":"TW","asset_type":"stock","symbol":"2330","name":"台積電"},"observed_at":"2026-07-17T13:30:00+08:00","data":{"close":1120,"ma20":1080,"ma60":1040,"volume":42000,"avg_volume_20":24000}},
+    {"source":"TWSE","record_type":"institutional","record_id":"2330-20260717-inst","asset":{"market":"TW","asset_type":"stock","symbol":"2330","name":"台積電"},"observed_at":"2026-07-17T18:00:00+08:00","data":{"foreign_net_buy_days":5,"foreign_net_buy":15234,"investment_trust_net_buy":1200,"dealer_net_buy":-300}},
+    {"source":"MOPS","record_type":"monthly_revenue","record_id":"2330-202606-revenue","asset":{"market":"TW","asset_type":"stock","symbol":"2330","name":"台積電"},"observed_at":"2026-07-10T17:00:00+08:00","data":{"revenue_yoy_pct":28.4}},
+    {"source":"MOPS","record_type":"quarterly_financial","record_id":"2330-2026q1-financial","asset":{"market":"TW","asset_type":"stock","symbol":"2330","name":"台積電"},"observed_at":"2026-05-15T17:00:00+08:00","data":{"eps_yoy_pct":35.2,"gross_margin_pct":58.8}},
+    {"source":"MOPS","record_type":"valuation","record_id":"2330-20260717-valuation","asset":{"market":"TW","asset_type":"stock","symbol":"2330","name":"台積電"},"observed_at":"2026-07-17T18:00:00+08:00","data":{"pe_ratio":32,"pb_ratio":6.2,"fcf_yield_pct":3.6}},
+    {"source":"OFFLINE","record_type":"macro","record_id":"tw-20260717-macro","asset":{"market":"TW","asset_type":"stock","symbol":"2330","name":"台積電"},"observed_at":"2026-07-17T18:00:00+08:00","data":{"policy_rate_change_bps":-25,"cpi_yoy_pct":2.1,"pmi":52.3}},
+    {"source":"OFFLINE","record_type":"sentiment","record_id":"2330-20260717-sentiment","asset":{"market":"TW","asset_type":"stock","symbol":"2330","name":"台積電"},"observed_at":"2026-07-17T18:00:00+08:00","data":{"sentiment_score":78,"crowded_position_pct":75}},
+    {"source":"MOPS","record_type":"risk","record_id":"2330-2026q1-risk","asset":{"market":"TW","asset_type":"stock","symbol":"2330","name":"台積電"},"observed_at":"2026-05-15T17:00:00+08:00","data":{"debt_to_equity":1.8,"top_customer_revenue_pct":22,"current_ratio":1.6}}
+  ]
+}
