@@ -3,9 +3,15 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-025 |
-| Status | IR-020 remediation applied; submitted for re-review |
+| Status | Closed — IR-020 approved |
 | Date | 2026-07-20 |
 | Governing standard | EDS-001 |
+
+| Closure field | Value |
+|---|---|
+| IR-020 decision | Approved by Architecture / Implementation Review |
+| Remediation commit | `2192770` — `fix(et-025): enforce research contract boundaries` |
+| D1 to D4 | Passed re-review |
 
 ## Purpose
 
@@ -69,15 +75,18 @@ Superseded pre-remediation evidence: 5 focused / 103 full regression, recorded b
 | Architecture boundary | PASS — only Aggregation public validator is consumed. |
 | Runtime boundary | PASS — no prohibited runtime capability or import. |
 | Contract / validation | PASS — contract, hash, reference, provenance and fail-closed behavior tested. |
-| Regression | PASS — 103 tests passed. |
+| Regression | PASS — 116 tests passed. |
 | Traceability / deliverables | PASS — REQ-11701 through REQ-11710 and IR-020 package added. |
 
 ## Remaining risks / open issues
 
-Research analysis remains deliberately unspecified and unauthorized. The IR-020 re-review decision is open and is not declared by the implementer.
+Research analysis remains deliberately unspecified and unauthorized.
+
+D5 — carrying the Aggregation non-action provenance flags into the Research Record — is an unauthorized future improvement and is not part of ET-025 closure.
 
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-07-20 | Initial completion report. |
+| 1.1.0 | 2026-07-21 | Recorded the IR-020 reviewer approval and ET-025 closure. |

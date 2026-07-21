@@ -245,14 +245,14 @@ The table above is aligned to the current approved state. Historical revision en
 
 | Requirement | Specification | Implementation / verification | Status |
 |---|---|---|---|
-| REQ-11701 | RES-V11-001 | Research Record Contract; JSON Schema | Completed — pending IR-020 |
-| REQ-11702 | RES-V11-001 | `ResearchBuilder` accepts validated Aggregation only | Completed — pending IR-020 |
-| REQ-11703 | RES-V11-001 | read-only/stateless/deterministic builder tests | Completed — pending IR-020 |
-| REQ-11704 | RES-V11-PROVENANCE-001 | preserved aggregation, knowledge, citation, source, coverage and gap references | Completed — pending IR-020 |
-| REQ-11705 | RES-V11-001 | provenance boundary flags and runtime boundary review | Completed — pending IR-020 |
-| REQ-11706 | RES-V11-VALIDATION-001 | `ResearchValidator`; schema syntax check | Completed — pending IR-020 |
-| REQ-11707 | RES-V11-VALIDATION-001 | invalid Aggregation fail-closed test | Completed — pending IR-020 |
-| REQ-11708 | RES-V11-VALIDATION-001 | deterministic hash and ordered findings | Completed — pending IR-020 |
-| REQ-11709 | RES-V11-PROVENANCE-001 | upstream Aggregation validation evidence retained | Completed — pending IR-020 |
-| REQ-11710 | EDS-001 / ET-025 | 5 focused tests; 103 full regression; boundary review | Completed — pending IR-020 |
+| REQ-11701 | RES-V11-001 | Research Record Contract; JSON Schema | Closed — IR-020 approved |
+| REQ-11702 | RES-V11-001 | `ResearchBuilder` accepts validated Aggregation only | Closed — IR-020 approved |
+| REQ-11703 | RES-V11-001 | read-only/stateless/deterministic builder tests | Closed — IR-020 approved |
+| REQ-11704 | RES-V11-PROVENANCE-001 | preserved aggregation, knowledge, citation, source, coverage and gap references | Closed — IR-020 approved |
+| REQ-11705 | RES-V11-001 | provenance boundary flags and runtime boundary review | Closed — IR-020 approved |
+| REQ-11706 | RES-V11-VALIDATION-001 | `ResearchValidator`; schema syntax check | Closed — IR-020 approved |
+| REQ-11707 | RES-V11-VALIDATION-001 | invalid Aggregation fail-closed test | Closed — IR-020 approved |
+| REQ-11708 | RES-V11-VALIDATION-001 | deterministic hash and ordered findings | Closed — IR-020 approved |
+| REQ-11709 | RES-V11-PROVENANCE-001 | upstream Aggregation validation evidence retained | Closed — IR-020 approved |
+| REQ-11710 | EDS-001 / ET-025 | 11 focused tests; 116 full regression; boundary review | Closed — IR-020 approved |
 
