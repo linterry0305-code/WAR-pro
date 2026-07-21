@@ -2,7 +2,14 @@
 
 ## Status
 
-Completed — IR-019 remediation applied; submitted for re-review.
+Closed — IR-019 approved.
+
+| Field | Value |
+|---|---|
+| IR-019 decision | Approved by Architecture / Implementation Review |
+| Remediation commit | `893745a` — `fix(et-024): enforce aggregation contract boundaries` |
+| ET-024 focused tests | 12 passed |
+| Full regression | 110 passed |
 
 ## Completed summary
 
@@ -66,4 +73,4 @@ No AI, LLM, Research, Summary, Sentiment, Topic Classification, Knowledge Fusion
 - [x] All constituent validation uses ET-020.
 - [x] No prohibited runtime capability added.
 - [x] Verification results recorded.
-- [ ] IR-019 re-review decision recorded (not self-declared).
+- [x] IR-019 re-review decision recorded (not self-declared).

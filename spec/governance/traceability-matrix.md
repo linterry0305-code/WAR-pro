@@ -230,16 +230,16 @@ The table above is aligned to the current approved state. Historical revision en
 
 | Requirement | Specification | Implementation / verification | Status |
 |---|---|---|---|
-| REQ-11601 | AGG-V11-001 | Aggregation Contract / JSON Schema | Completed — pending IR-019 |
-| REQ-11602 | AGG-V11-001 | `KnowledgeAggregationEngine` | Completed — pending IR-019 |
-| REQ-11603 | AGG-V11-001 | provenance reference graph | Completed — pending IR-019 |
-| REQ-11604 | AGG-V11-001 | provenance non-action flags / tests | Completed — pending IR-019 |
-| REQ-11605 | AGG-V11-VALIDATION-001 | ET-020 constituent validation | Completed — pending IR-019 |
-| REQ-11606 | AGG-V11-VALIDATION-001 | `AggregatedKnowledgeValidator` | Completed — pending IR-019 |
-| REQ-11607 | AGG-V11-COVERAGE-001 | per-record coverage / gaps | Completed — pending IR-019 |
-| REQ-11608 | AGG-V11-001 | reordering deterministic test | Completed — pending IR-019 |
-| REQ-11609 | AGG-V11-COVERAGE-001 | contract compatibility / impact assessment | Completed — pending IR-019 |
-| REQ-11610 | EDS-001 / ET-024 | runtime boundary / regression evidence | Completed — pending IR-019 |
+| REQ-11601 | AGG-V11-001 | Aggregation Contract / JSON Schema | Closed — IR-019 approved |
+| REQ-11602 | AGG-V11-001 | `KnowledgeAggregationEngine` | Closed — IR-019 approved |
+| REQ-11603 | AGG-V11-001 | provenance reference graph | Closed — IR-019 approved |
+| REQ-11604 | AGG-V11-001 | provenance non-action flags / tests | Closed — IR-019 approved |
+| REQ-11605 | AGG-V11-VALIDATION-001 | ET-020 constituent validation | Closed — IR-019 approved |
+| REQ-11606 | AGG-V11-VALIDATION-001 | `AggregatedKnowledgeValidator` | Closed — IR-019 approved |
+| REQ-11607 | AGG-V11-COVERAGE-001 | per-record coverage / gaps | Closed — IR-019 approved |
+| REQ-11608 | AGG-V11-001 | reordering deterministic test | Closed — IR-019 approved |
+| REQ-11609 | AGG-V11-COVERAGE-001 | contract compatibility / impact assessment | Closed — IR-019 approved |
+| REQ-11610 | EDS-001 / ET-024 | runtime boundary / regression evidence | Closed — IR-019 approved |
 
 ## ET-025 — Research Layer Foundation
 

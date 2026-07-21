@@ -2,12 +2,26 @@
 
 ## Submission status
 
-Resubmitted — awaiting Implementation Review decision.
+**Approved** — closed by Architecture / Implementation Review.
 
 | Round | Outcome |
 |---|---|
 | 1 | Return for changes — C1 Contract-boundary enforcement and C2 fail-closed tests required. |
-| 2 | Submitted for re-review — C1 and C2 applied; decision pending. |
+| 2 | Resubmitted for re-review — C1 and C2 applied; decision pending at time of submission. |
+| 3 | **Approved** — Architecture / Implementation Review accepted the remediation and closed IR-019. |
+
+## Decision
+
+| Field | Value |
+|---|---|
+| Decision | Approved |
+| Decided by | Architecture Review / Implementation Review |
+| Decision basis commit | `893745a` (`893745ae237d2d485376105db835feb50a65e539`) — `fix(et-024): enforce aggregation contract boundaries` |
+| ET-024 focused tests | 12 passed |
+| Full regression | 110 passed |
+| Required review checks | All seven recorded as passing |
+
+The approval was issued by the reviewer. It was not self-declared by the ET-024 implementer, and the implementer did not record it before the reviewer decision existed.
 
 ## Governance
 
@@ -51,11 +65,11 @@ Round 1 recorded 5 focused / 98 full regression. That evidence predates ET-025 a
 
 ## Round 1 findings and remediation
 
-| Finding | Remediation | Re-review evidence |
-|---|---|---|
-| C1 — Contract validator did not enforce the Aggregation ≠ Merge provenance flags, constituent validation evidence, record-scoped declaration correspondence, or undeclared top-level fields. | `AggregatedKnowledgeValidator.validate()` now fails closed on each case; the engine and ET-018 to ET-023 are unchanged. | `war_pro/knowledge/aggregation.py` |
-| C2 — No test proved a tampered record fails on contract grounds rather than hash mismatch. | Added violation tests that recompute the canonical `content_hash` after tampering and assert no `content_hash` finding is present. | `tests/test_knowledge_aggregation.py` |
+| Finding | Remediation | Re-review evidence | Status |
+|---|---|---|---|
+| C1 — Contract validator did not enforce the Aggregation ≠ Merge provenance flags, constituent validation evidence, record-scoped declaration correspondence, or undeclared top-level fields. | `AggregatedKnowledgeValidator.validate()` now fails closed on each case; the engine and ET-018 to ET-023 are unchanged. | `war_pro/knowledge/aggregation.py` @ `893745a` | Closed |
+| C2 — No test proved a tampered record fails on contract grounds rather than hash mismatch. | Added violation tests that recompute the canonical `content_hash` after tampering and assert no `content_hash` finding is present. | `tests/test_knowledge_aggregation.py` @ `893745a` | Closed |
 
-## Recommendation
+## Outcome
 
-Approve ET-024 only when all EDS-001 check evidence is recorded as passing. The IR-019 decision remains open and is not self-declared by the implementer.
+ET-024 is approved and closed under EDS-001. All EDS-001 check evidence is recorded as passing at commit `893745a`.
