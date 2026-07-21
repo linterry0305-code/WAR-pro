@@ -3,7 +3,7 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-025 |
-| Status | Completed — submitted for IR-020 |
+| Status | IR-020 remediation applied; submitted for re-review |
 | Date | 2026-07-20 |
 | Governing standard | EDS-001 |
 
@@ -36,14 +36,29 @@ Record the implemented ET-025 deliverables and self-review evidence.
 ## Files modified
 
 - `spec/governance/traceability-matrix.md`
+- `war_pro/research/foundation.py` — IR-020 D1 to D3 contract-boundary enforcement in `ResearchValidator`.
+- `tests/test_research_foundation.py` — IR-020 D4 fail-closed contract-violation tests.
+
+## IR-020 remediation (Return for changes)
+
+IR-020 found that `ResearchValidator` accepted records that violated the Research Record Contract as long as the canonical hash was recomputed, so REQ-11704, REQ-11706, and REQ-11709 were not enforceable.
+
+- D1 — Validation evidence is now enforced: `validation_evidence` must be an object carrying all three declared fields; `aggregation_validation_status` must be exactly `"valid"`; `constituent_validation` must be an array whose `knowledge_id` / `source_registry_id` multiset matches `knowledge_references`, with every constituent `overall_status` exactly `"valid"`.
+- D2 — Any top-level field outside the Research Record Contract is rejected, including `ranking_score` and `recommendation`.
+- D3 — Reference integrity is validated by identity, not count: `citation_references`, `coverage_declarations`, and `gap_declarations` must correspond one-to-one to the `knowledge_references` `knowledge_id` multiset; `source_registry_references` must correspond to the retained source identity and version; `aggregation_reference` must carry a non-empty `aggregation_id`, a semantic `version`, the supported contract version, and a valid hash.
+- D4 — Added 6 fail-closed tests covering invalid upstream validation status, missing and mismatched constituent evidence, inconsistent citation / coverage / gap / source declarations, undeclared `ranking_score` and `recommendation`, an incomplete `aggregation_reference`, and an untampered record remaining valid. Every tampered case recomputes the canonical `content_hash` and asserts that no `content_hash` finding is present.
+
+No capability was added. The Builder is unchanged and remains read-only, stateless, and deterministic; the only upstream dependency is still the public Aggregation validator; no JSON Schema package or other dependency was introduced.
+
+Superseded pre-remediation evidence: 5 focused / 103 full regression, recorded before commit `893745a` and before the IR-020 D1 to D4 changes.
 
 ## Validation and regression
 
 | Check | Result |
 |---|---|
 | Research Record JSON Schema syntax | PASS |
-| ET-025 focused tests | 5 passed |
-| Full regression | 103 passed |
+| ET-025 focused tests | 11 passed |
+| Full regression | 116 passed |
 | Architecture impact | None |
 | Backward compatibility | Maintained |
 
@@ -59,7 +74,7 @@ Record the implemented ET-025 deliverables and self-review evidence.
 
 ## Remaining risks / open issues
 
-None identified within ET-025 scope. Research analysis remains deliberately unspecified and unauthorized.
+Research analysis remains deliberately unspecified and unauthorized. The IR-020 re-review decision is open and is not declared by the implementer.
 
 ## Revision history
 

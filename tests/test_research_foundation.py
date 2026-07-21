@@ -10,7 +10,8 @@ import pytest
 from war_pro.knowledge.aggregation import AggregationInput, KnowledgeAggregationEngine
 from war_pro.knowledge.historical import HistoricalDataAdapter, HistoricalMarketDataInput
 from war_pro.knowledge.macro import MacroDataAdapter, MacroEconomicDataInput
-from war_pro.research import ResearchBuilder
+from war_pro.research import ResearchBuilder, ResearchValidator
+from war_pro.research.foundation import _hash, _hash_material
 from war_pro.platform import ContractError
 
 
@@ -32,6 +33,23 @@ def _aggregation() -> dict[str, object]:
         AggregationInput(historical.knowledge_record, historical.source_registry_entry),
         AggregationInput(macro.knowledge_record, macro.source_registry_entry),
     ), TIME).aggregation_record
+
+
+def _record() -> dict:
+    return deepcopy(ResearchBuilder().build(_aggregation(), TIME, metadata={"purpose": "review"}).research_record)
+
+
+def _rehashed(record: dict) -> dict:
+    """Recompute the canonical hash so a tampered record cannot fail on hash mismatch alone."""
+    record["content_hash"] = _hash(_hash_material(record))
+    return record
+
+
+def _findings(record: dict) -> tuple[str, ...]:
+    report = ResearchValidator().validate(record)
+    assert report.status == "invalid"
+    assert not [item for item in report.findings if item.startswith("content_hash")]
+    return report.findings
 
 
 def test_research_builder_preserves_aggregation_provenance() -> None:
@@ -69,6 +87,106 @@ def test_research_builder_fails_closed_for_invalid_aggregation() -> None:
 
     with pytest.raises(ContractError):
         ResearchBuilder().build(aggregation, TIME)
+
+
+def test_validator_rejects_upstream_aggregation_validation_that_is_not_valid() -> None:
+    record = _record()
+    record["validation_evidence"]["aggregation_validation_status"] = "invalid"
+
+    assert "validation_evidence.aggregation_validation_status: must be valid" in _findings(_rehashed(record))
+
+
+def test_validator_rejects_missing_or_mismatched_constituent_validation_evidence() -> None:
+    missing = _record()
+    missing["validation_evidence"] = {}
+
+    findings = _findings(_rehashed(missing))
+    for field in ("aggregation_validation_version", "aggregation_validation_status", "constituent_validation"):
+        assert f"validation_evidence.{field}: required" in findings
+
+    not_an_object = _record()
+    not_an_object["validation_evidence"] = "none"
+
+    assert "validation_evidence: must be an object" in _findings(_rehashed(not_an_object))
+
+    emptied = _record()
+    emptied["validation_evidence"]["constituent_validation"] = []
+
+    assert (
+        "validation_evidence.constituent_validation: does not match the retained Knowledge references"
+        in _findings(_rehashed(emptied))
+    )
+
+    mismatched = _record()
+    mismatched["validation_evidence"]["constituent_validation"][0]["knowledge_id"] = "knw-not-in-this-record"
+
+    assert (
+        "validation_evidence.constituent_validation: does not match the retained Knowledge references"
+        in _findings(_rehashed(mismatched))
+    )
+
+    unvalidated = _record()
+    unvalidated["validation_evidence"]["constituent_validation"][0]["overall_status"] = "incomplete"
+
+    assert (
+        "validation_evidence.constituent_validation[0]: constituent is not valid"
+        in _findings(_rehashed(unvalidated))
+    )
+
+
+def test_validator_rejects_declarations_that_do_not_match_the_knowledge_references() -> None:
+    rebound = _record()
+    rebound["citation_references"][0]["knowledge_id"] = "knw-not-in-this-record"
+    rebound["coverage_declarations"][1]["knowledge_id"] = rebound["coverage_declarations"][0]["knowledge_id"]
+
+    findings = _findings(_rehashed(rebound))
+    assert "citation_references: must retain one declaration per Knowledge reference" in findings
+    assert "coverage_declarations: must retain one declaration per Knowledge reference" in findings
+
+    dropped = _record()
+    dropped["gap_declarations"].pop()
+
+    assert "gap_declarations: must retain one declaration per Knowledge reference" in _findings(_rehashed(dropped))
+
+    resourced = _record()
+    resourced["source_registry_references"][0]["source_id"] = "ksrc-not-in-this-record"
+
+    assert (
+        "source_registry_references: must retain one declaration per Knowledge reference"
+        in _findings(_rehashed(resourced))
+    )
+
+
+def test_validator_rejects_undeclared_top_level_runtime_fields() -> None:
+    record = _record()
+    record["ranking_score"] = 0.91
+    record["recommendation"] = "buy"
+
+    findings = _findings(_rehashed(record))
+    assert "ranking_score: is not a Research Record field" in findings
+    assert "recommendation: is not a Research Record field" in findings
+
+
+def test_validator_rejects_an_incomplete_aggregation_reference() -> None:
+    record = _record()
+    del record["aggregation_reference"]["aggregation_id"]
+    record["aggregation_reference"]["version"] = "v1"
+
+    findings = _findings(_rehashed(record))
+    assert "aggregation_reference.aggregation_id: required" in findings
+    assert "aggregation_reference.version: must be semantic version" in findings
+
+    not_an_object = _record()
+    not_an_object["aggregation_reference"] = "agg-knowledge-0000000000000000000"
+
+    assert "aggregation_reference: must be an object" in _findings(_rehashed(not_an_object))
+
+
+def test_validator_accepts_an_untampered_research_record() -> None:
+    report = ResearchValidator().validate(_record())
+
+    assert report.status == "valid"
+    assert report.findings == ()
 
 
 def test_research_schema_is_versioned() -> None:

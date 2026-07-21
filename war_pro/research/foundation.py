@@ -22,6 +22,14 @@ RESEARCH_CONTRACT_VERSION = "war-pro/research/research-record/1.0"
 RESEARCH_VALIDATION_VERSION = "war-pro/research/validation/1.0"
 _SEMVER = re.compile(r"^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$")
 _HASH = re.compile(r"^[a-f0-9]{64}$")
+_CONTRACT_FIELDS = (
+    "research_id", "version", "status", "created_at", "contract_version", "content_hash",
+    "aggregation_reference", "knowledge_references", "citation_references",
+    "source_registry_references", "coverage_declarations", "gap_declarations",
+    "metadata", "validation_evidence", "provenance",
+)
+_RECORD_SCOPED_DECLARATIONS = ("citation_references", "coverage_declarations", "gap_declarations")
+_VALIDATION_EVIDENCE_FIELDS = ("aggregation_validation_version", "aggregation_validation_status", "constituent_validation")
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,15 +51,11 @@ class ResearchValidator:
 
     def validate(self, research_record: Mapping[str, Any]) -> ResearchValidationReport:
         findings: list[str] = []
-        required = (
-            "research_id", "version", "status", "created_at", "contract_version", "content_hash",
-            "aggregation_reference", "knowledge_references", "citation_references",
-            "source_registry_references", "coverage_declarations", "gap_declarations",
-            "metadata", "validation_evidence", "provenance",
-        )
-        for field in required:
+        for field in _CONTRACT_FIELDS:
             if field not in research_record:
                 findings.append(f"{field}: required")
+        for field in sorted(set(research_record) - set(_CONTRACT_FIELDS)):
+            findings.append(f"{field}: is not a Research Record field")
         if research_record.get("contract_version") != RESEARCH_CONTRACT_VERSION:
             findings.append("contract_version: incompatible")
         if research_record.get("status") != "validated":
@@ -60,25 +64,12 @@ class ResearchValidator:
             findings.append("version: must be semantic version")
         if not isinstance(research_record.get("content_hash"), str) or not _HASH.fullmatch(research_record["content_hash"]):
             findings.append("content_hash: must be a SHA-256 hexadecimal hash")
-        aggregation = research_record.get("aggregation_reference")
-        if not isinstance(aggregation, Mapping):
-            findings.append("aggregation_reference: must be an object")
-        else:
-            if aggregation.get("contract_version") != AGGREGATION_CONTRACT_VERSION:
-                findings.append("aggregation_reference.contract_version: incompatible")
-            if not _HASH.fullmatch(str(aggregation.get("content_hash", ""))):
-                findings.append("aggregation_reference.content_hash: invalid")
+        findings.extend(_aggregation_reference_findings(research_record.get("aggregation_reference")))
         knowledge = research_record.get("knowledge_references")
-        sources = research_record.get("source_registry_references")
-        citations = research_record.get("citation_references")
-        coverage = research_record.get("coverage_declarations")
-        gaps = research_record.get("gap_declarations")
-        expected_count = len(knowledge) if isinstance(knowledge, list) else 0
-        if expected_count < 2:
+        if not isinstance(knowledge, list) or len(knowledge) < 2:
             findings.append("knowledge_references: requires at least two records")
-        for field, value in (("source_registry_references", sources), ("citation_references", citations), ("coverage_declarations", coverage), ("gap_declarations", gaps)):
-            if not isinstance(value, list) or len(value) != expected_count:
-                findings.append(f"{field}: must retain one declaration per Knowledge reference")
+        findings.extend(_retention_findings(research_record, knowledge))
+        findings.extend(_validation_evidence_findings(research_record.get("validation_evidence"), knowledge))
         provenance = research_record.get("provenance")
         if not isinstance(provenance, Mapping) or provenance.get("research_mode") != "reference_provenance_only":
             findings.append("provenance: must declare reference_provenance_only")
@@ -167,6 +158,71 @@ class ResearchBuilder:
         record["content_hash"] = digest
         record["research_id"] = f"res-{digest[:24]}"
         return record
+
+
+def _keyed(entries: Any, keys: tuple[str, ...]) -> list[tuple[str, ...]] | None:
+    """Sorted multiset of the given keys; None when the collection shape is unusable."""
+    if not isinstance(entries, list):
+        return None
+    values: list[tuple[str, ...]] = []
+    for entry in entries:
+        if not isinstance(entry, Mapping):
+            return None
+        values.append(tuple(str(entry.get(key)) for key in keys))
+    return sorted(values)
+
+
+def _aggregation_reference_findings(aggregation: Any) -> list[str]:
+    if not isinstance(aggregation, Mapping):
+        return ["aggregation_reference: must be an object"]
+    findings: list[str] = []
+    identifier = aggregation.get("aggregation_id")
+    if not isinstance(identifier, str) or not identifier.strip():
+        findings.append("aggregation_reference.aggregation_id: required")
+    version = aggregation.get("version")
+    if not isinstance(version, str) or not _SEMVER.fullmatch(version):
+        findings.append("aggregation_reference.version: must be semantic version")
+    if aggregation.get("contract_version") != AGGREGATION_CONTRACT_VERSION:
+        findings.append("aggregation_reference.contract_version: incompatible")
+    if not _HASH.fullmatch(str(aggregation.get("content_hash", ""))):
+        findings.append("aggregation_reference.content_hash: invalid")
+    return findings
+
+
+def _retention_findings(record: Mapping[str, Any], knowledge: Any) -> list[str]:
+    findings: list[str] = []
+    expected = _keyed(knowledge, ("knowledge_id",))
+    for field in _RECORD_SCOPED_DECLARATIONS:
+        observed = _keyed(record.get(field), ("knowledge_id",))
+        if expected is None or observed is None or observed != expected:
+            findings.append(f"{field}: must retain one declaration per Knowledge reference")
+    expected_sources = _keyed(knowledge, ("source_registry_id", "source_registry_version"))
+    observed_sources = _keyed(record.get("source_registry_references"), ("source_id", "version"))
+    if expected_sources is None or observed_sources is None or observed_sources != expected_sources:
+        findings.append("source_registry_references: must retain one declaration per Knowledge reference")
+    return findings
+
+
+def _validation_evidence_findings(evidence: Any, knowledge: Any) -> list[str]:
+    if not isinstance(evidence, Mapping):
+        return ["validation_evidence: must be an object"]
+    findings: list[str] = []
+    for field in _VALIDATION_EVIDENCE_FIELDS:
+        if field not in evidence:
+            findings.append(f"validation_evidence.{field}: required")
+    if evidence.get("aggregation_validation_status") != "valid":
+        findings.append("validation_evidence.aggregation_validation_status: must be valid")
+    constituents = evidence.get("constituent_validation")
+    if not isinstance(constituents, list):
+        return [*findings, "validation_evidence.constituent_validation: must be an array"]
+    expected = _keyed(knowledge, ("knowledge_id", "source_registry_id"))
+    observed = _keyed(constituents, ("knowledge_id", "source_registry_id"))
+    if expected is None or observed is None or observed != expected:
+        findings.append("validation_evidence.constituent_validation: does not match the retained Knowledge references")
+    for index, constituent in enumerate(constituents):
+        if isinstance(constituent, Mapping) and constituent.get("overall_status") != "valid":
+            findings.append(f"validation_evidence.constituent_validation[{index}]: constituent is not valid")
+    return findings
 
 
 def _hash_material(record: Mapping[str, Any]) -> dict[str, Any]:
