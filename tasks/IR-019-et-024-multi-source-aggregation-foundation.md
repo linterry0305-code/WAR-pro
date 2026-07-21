@@ -2,7 +2,12 @@
 
 ## Submission status
 
-Submitted — awaiting Implementation Review decision.
+Resubmitted — awaiting Implementation Review decision.
+
+| Round | Outcome |
+|---|---|
+| 1 | Return for changes — C1 Contract-boundary enforcement and C2 fail-closed tests required. |
+| 2 | Submitted for re-review — C1 and C2 applied; decision pending. |
 
 ## Governance
 
@@ -35,13 +40,22 @@ Review under EDS-001.
 
 | Check | Result |
 |---|---|
-| ET-024 focused tests | 5 passed |
-| Full regression | 98 passed |
+| ET-024 focused tests | 12 passed |
+| Full regression | 110 passed |
 | Aggregation Schema syntax | PASS |
 | Runtime Boundary Check | PASS |
 | Deliverable Check | PASS |
 | EDS-001 Governance Check | PASS |
 
+Round 1 recorded 5 focused / 98 full regression. That evidence predates ET-025 and the C1 / C2 changes and is superseded by the figures above.
+
+## Round 1 findings and remediation
+
+| Finding | Remediation | Re-review evidence |
+|---|---|---|
+| C1 — Contract validator did not enforce the Aggregation ≠ Merge provenance flags, constituent validation evidence, record-scoped declaration correspondence, or undeclared top-level fields. | `AggregatedKnowledgeValidator.validate()` now fails closed on each case; the engine and ET-018 to ET-023 are unchanged. | `war_pro/knowledge/aggregation.py` |
+| C2 — No test proved a tampered record fails on contract grounds rather than hash mismatch. | Added violation tests that recompute the canonical `content_hash` after tampering and assert no `content_hash` finding is present. | `tests/test_knowledge_aggregation.py` |
+
 ## Recommendation
 
-Approve ET-024 only when all EDS-001 check evidence is recorded as passing.
+Approve ET-024 only when all EDS-001 check evidence is recorded as passing. The IR-019 decision remains open and is not self-declared by the implementer.

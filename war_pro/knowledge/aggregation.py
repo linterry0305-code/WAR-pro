@@ -19,6 +19,13 @@ AGGREGATION_CONTRACT_VERSION = "war-pro/knowledge/aggregated-knowledge/1.0"
 AGGREGATION_VALIDATION_VERSION = "war-pro/knowledge/aggregation-validation/1.0"
 _SEMVER = re.compile(r"^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$")
 _HASH = re.compile(r"^[a-f0-9]{64}$")
+_CONTRACT_FIELDS = (
+    "aggregation_id", "version", "generated_at", "contract_version", "content_hash",
+    "knowledge_references", "source_registry_references", "citation_references",
+    "coverage_declarations", "gap_declarations", "provenance",
+)
+_NON_ACTION_FLAGS = ("content_modified", "duplicates_removed", "conflicts_resolved", "trust_decision_made")
+_RECORD_SCOPED_DECLARATIONS = ("citation_references", "coverage_declarations", "gap_declarations")
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,14 +55,11 @@ class AggregatedKnowledgeValidator:
 
     def validate(self, aggregation_record: Mapping[str, Any]) -> AggregationValidationReport:
         findings: list[str] = []
-        required = (
-            "aggregation_id", "version", "generated_at", "contract_version", "content_hash",
-            "knowledge_references", "source_registry_references", "citation_references",
-            "coverage_declarations", "gap_declarations", "provenance",
-        )
-        for field in required:
+        for field in _CONTRACT_FIELDS:
             if field not in aggregation_record:
                 findings.append(f"{field}: required")
+        for field in sorted(set(aggregation_record) - set(_CONTRACT_FIELDS)):
+            findings.append(f"{field}: is not an Aggregation Contract field")
         if aggregation_record.get("contract_version") != AGGREGATION_CONTRACT_VERSION:
             findings.append("contract_version: incompatible")
         if not isinstance(aggregation_record.get("version"), str) or not _SEMVER.fullmatch(aggregation_record["version"]):
@@ -77,6 +81,8 @@ class AggregatedKnowledgeValidator:
                     findings.append(f"reference[{index}]: source_registry_id mismatch")
                 if record.get("source_registry_version") != source.get("version"):
                     findings.append(f"reference[{index}]: source_registry_version mismatch")
+        findings.extend(_provenance_findings(aggregation_record.get("provenance"), references))
+        findings.extend(_declaration_findings(aggregation_record, references))
         expected_hash = _hash(_hash_material(aggregation_record))
         if aggregation_record.get("content_hash") != expected_hash:
             findings.append("content_hash: does not match canonical reference graph")
@@ -210,6 +216,69 @@ def _input_key(item: AggregationInput) -> tuple[str, str, str, str, str]:
         str(source.get("source_id", "")),
         str(source.get("version", "")),
     )
+
+
+def _edges(references: Any) -> list[tuple[str, str]] | None:
+    """Reference-graph edges as (Knowledge id, Source Registry id); None when the graph is unusable."""
+    if not isinstance(references, list) or not references:
+        return None
+    edges: list[tuple[str, str]] = []
+    for reference in references:
+        if not isinstance(reference, Mapping):
+            return None
+        edges.append((str(reference.get("knowledge_id")), str(reference.get("source_registry_id"))))
+    return edges
+
+
+def _provenance_findings(provenance: Any, references: Any) -> list[str]:
+    if not isinstance(provenance, Mapping):
+        return ["provenance: must be an object"]
+    findings: list[str] = []
+    if provenance.get("aggregation_mode") != "reference_graph_only":
+        findings.append("provenance.aggregation_mode: must be reference_graph_only")
+    for flag in _NON_ACTION_FLAGS:
+        if provenance.get(flag) is not False:
+            findings.append(f"provenance.{flag}: must be exactly False")
+    evidence = provenance.get("constituent_validation")
+    if not isinstance(evidence, list):
+        return [*findings, "provenance.constituent_validation: must be an array"]
+    edges = _edges(references)
+    if edges is None or len(evidence) != len(edges):
+        return [*findings, "provenance.constituent_validation: requires one entry for each Knowledge reference"]
+    observed: list[tuple[str, str]] = []
+    for index, item in enumerate(evidence):
+        if not isinstance(item, Mapping):
+            findings.append(f"provenance.constituent_validation[{index}]: must be an object")
+            continue
+        if item.get("overall_status") != KnowledgeValidationStatus.VALID.value:
+            findings.append(f"provenance.constituent_validation[{index}]: constituent is not ET-020 valid")
+        observed.append((str(item.get("knowledge_id")), str(item.get("source_registry_id"))))
+    if len(observed) == len(edges) and sorted(observed) != sorted(edges):
+        findings.append("provenance.constituent_validation: does not match the reference graph")
+    return findings
+
+
+def _declaration_findings(record: Mapping[str, Any], references: Any) -> list[str]:
+    edges = _edges(references)
+    expected = sorted(edge[0] for edge in edges) if edges is not None else None
+    findings: list[str] = []
+    for field in _RECORD_SCOPED_DECLARATIONS:
+        entries = record.get(field)
+        if not isinstance(entries, list):
+            findings.append(f"{field}: must be an array")
+            continue
+        if expected is None or len(entries) != len(expected):
+            findings.append(f"{field}: requires one declaration for each Knowledge reference")
+            continue
+        observed: list[str] = []
+        for index, entry in enumerate(entries):
+            if not isinstance(entry, Mapping):
+                findings.append(f"{field}[{index}]: must be an object")
+                continue
+            observed.append(str(entry.get("knowledge_id")))
+        if len(observed) == len(expected) and sorted(observed) != expected:
+            findings.append(f"{field}: does not match the reference graph")
+    return findings
 
 
 def _hash_material(record: Mapping[str, Any]) -> dict[str, Any]:
