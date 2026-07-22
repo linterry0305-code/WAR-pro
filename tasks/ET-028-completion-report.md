@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Task | ET-028 |
-| Status | Completed - pending IR-023 review |
+| Status | Closed - IR-023 approved |
 | Governing decision | RCR-003 approved 2026-07-22 |
 | Review package | IR-023 |
-| Evidence baseline | Working tree; implementation commit not yet created |
+| Evidence baseline | commit 0abc46f |
 | Architecture impact | Low and contained |
 | Scope | Research-only provenance transfer under REQ-12001 through REQ-12008 |
 
@@ -14,7 +14,7 @@
 
 ET-028 implemented the approved reference-only transfer of five Aggregation provenance facts into a separate Research Record aggregation_provenance object. No Aggregation Contract, v1.0 path, dependency closure, CI, lockfile, wheelhouse, analysis, inference, ranking, recommendation, scoring, conflict-resolution, trust-decision, storage, or network capability was added.
 
-This report submits evidence for independent IR-023 review. It does not record a reviewer decision and must not be read as self-approval.
+This report records the IR-023 reviewer decision after independent review. The decision was issued by Architecture / Implementation Review, not self-declared by the implementer.
 
 ## Delivered evidence
 
@@ -47,14 +47,22 @@ This report submits evidence for independent IR-023 review. It does not record a
 | JSON Schema metaschema | Draft 2020-12 check passed |
 | git diff --check | Passed; only existing line-ending warnings |
 | Forbidden paths | No Aggregation Contract, v1.0, dependency, CI, lockfile, or wheelhouse changes |
-| Reviewer decision | Not recorded; pending IR-023 |
+| Reviewer decision | Approve - Architecture / Implementation Review |
 
-## Open items
+## Closure
 
-IR-023 must independently review the evidence and record Pass/Fail/Needs-clarification verdicts, Decision, and Recommendation. ET-028 must not be marked Closed or Approved before that decision exists.
+| Field | Value |
+|---|---|
+| Decision | Approve |
+| Decided by | Architecture / Implementation Review |
+| Decision date | 2026-07-22 |
+| Evidence baseline | commit 0abc46f |
+| Reviewer verdicts | 13/13 Pass |
+| Recommendation | None beyond the Decision Record |
 
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-07-22 | S6 evidence submission for ET-028; reviewer decision intentionally left open. |
+| 1.1.0 | 2026-07-22 | IR-023 approved unconditionally by Architecture / Implementation Review at commit 0abc46f; ET-028 closed. |

@@ -3,11 +3,11 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-028 |
-| Status | **Completed - pending IR-023 review** |
+| Status | **Closed - IR-023 approved** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, accepted; RCR-003, approved 2026-07-22 |
 | Related closed item | ET-025 / IR-020, Closed / Approved |
-| Review | IR-023, planned |
+| Review | IR-023, Approved - closed by Architecture / Implementation Review |
 | Architecture impact | Low and contained; see `ET-028-architecture-impact-assessment.md` |
 | Requirements | REQ-12001 through REQ-12008 |
 
@@ -49,7 +49,7 @@ Each stage requires its own evidence and must not silently expand the boundary. 
 - [x] Canonical material, hash, deterministic findings, and public report shape are verified.
 - [x] No Aggregation/v1.0/dependency/runtime boundary changes are present.
 - [x] Focused tests and full regression pass.
-- [ ] IR-023 reviewer decision recorded; no self-approval.
+- [x] IR-023 reviewer decision recorded by Architecture / Implementation Review; no self-approval.
 
 ## Rollback
 
@@ -71,6 +71,7 @@ REQ-12001 through REQ-12008; RCR-003; ADR-0008; ET-025 / IR-020; EDS-001; EDS-VA
 | 0.6.0 | 2026-07-22 | S4 verified ResearchValidator acceptance/rejection, schema findings, canonical hash independence, deterministic ordering, and preservation of existing semantic checks. S5 remains not started. |
 | 0.7.0 | 2026-07-22 | S5 completed focused compatibility coverage and full regression. Existing Builder shape, Aggregation validity, provenance separation, and non-mutation behavior remain verified. S6 remains not started. |
 | 0.8.0 | 2026-07-22 | S6 evidence assembly completed: Completion Report, IR-023 evidence package, AIA implementation confirmation, and traceability update submitted. ET-028 remains pending reviewer decision. |
+| 0.9.0 | 2026-07-22 | IR-023 approved unconditionally by Architecture / Implementation Review at evidence baseline commit 0abc46f; ET-028 closed. |
 
 
 ## S2/S3 implementation evidence
@@ -94,3 +95,14 @@ Evidence: docs/et-028-s5-compatibility-and-regression-record.md.
 ## S6 closure submission
 
 S6 assembled the Completion Report, IR-023 evidence package, Architecture Impact confirmation, and traceability update. The evidence baseline is the current working tree because no implementation commit has been created yet. ET-028 is completed for implementation purposes but remains pending the independent IR-023 reviewer decision. No reviewer verdict, approval, closure, or recommendation is declared here.
+
+## Closure
+
+| Field | Value |
+|---|---|
+| Decision | Approve |
+| Decided by | Architecture / Implementation Review |
+| Decision date | 2026-07-22 |
+| Evidence baseline | commit 0abc46f |
+| Reviewer verdicts | 13/13 Pass |
+| Scope outcome | REQ-12001 through REQ-12008 implemented; no out-of-scope capability introduced |

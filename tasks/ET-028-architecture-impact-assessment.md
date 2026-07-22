@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | ET-028-AIA |
-| Status | **Implemented - pending IR-023 review** |
+| Status | **Closed - IR-023 approved** |
 | Governing decision | RCR-003 approved 2026-07-22 |
-| Related review | IR-023 evidence submitted 2026-07-22; decision pending |
+| Related review | IR-023 Approved - closed by Architecture / Implementation Review |
 
 ## Purpose
 
@@ -55,8 +55,9 @@ RCR-003; REQ-12001..12008; ET-025/IR-020; ADR-0008; EDS-001; EDS-VAL-001; EDS-RU
 |---|---|---|
 | 0.1.0 | 2026-07-22 | Planned ET-028 architecture impact assessment. No implementation started. |
 | 1.0.0 | 2026-07-22 | Confirmed Low and contained impact against the delivered implementation; IR-023 decision remains pending. |
+| 1.1.0 | 2026-07-22 | IR-023 approved the Low and contained impact; ET-028 closed at commit 0abc46f. |
 
 
 ## Confirmation against delivered implementation
 
-The delivered implementation remains Low and contained as assessed. It changes only the Research Record schema, ResearchBuilder transfer boundary, ResearchValidator evidence path, focused tests, and governance evidence. It introduces no dependency, capability, Aggregation, v1.0, CI, lockfile, wheelhouse, storage, network, or AI change. Final architecture acceptance remains subject to IR-023.
+The delivered implementation remains Low and contained as assessed. It changes only the Research Record schema, ResearchBuilder transfer boundary, ResearchValidator evidence path, focused tests, and governance evidence. It introduces no dependency, capability, Aggregation, v1.0, CI, lockfile, wheelhouse, storage, network, or AI change. Final architecture acceptance was recorded through IR-023 approval at commit 0abc46f.
