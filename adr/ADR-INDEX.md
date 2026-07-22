@@ -44,6 +44,7 @@ The existing approved baseline decisions were made in project conversation befor
 | ADR-0005 | Strengthen Design Review Traceability and Interface Governance | Accepted | DR-001 comments; no layer dependency change. |
 | ADR-0006 | Establish ADR Lifecycle and Interface Versioning Governance | Accepted | DR-002 comments; no layer dependency change. |
 | ADR-0007 | Adopt Read-only Evidence Integration Boundary | Accepted | IR-008 approved; governs separately authorized read-only Evidence implementation. |
+| ADR-0008 | Adopt JSON Schema Runtime Validation for Contract Structure | Accepted | Adopts `jsonschema` as a mandatory runtime dependency, approves the eight-package ET-026 runtime closure, and fixes the Schema / Python validator responsibility boundary; ET-026 implementation still requires requirement-change authorization. |
 
 ## Constraints
 
@@ -73,4 +74,6 @@ Implements REQ-00016 and REQ-00020.
 
 
 | 1.7.0 | 2026-07-19 | Aligned ADR-0007 to Accepted following IR-008 approval. |
+| 1.8.0 | 2026-07-21 | Added proposed ADR-0008 for JSON Schema runtime validation. |
+| 1.9.0 | 2026-07-22 | Aligned ADR-0008 to Accepted following Product and Architecture Review. |
 
