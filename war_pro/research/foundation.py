@@ -121,6 +121,7 @@ class ResearchValidator:
             findings.append("version: must be semantic version")
         if not isinstance(research_record.get("content_hash"), str) or not _HASH.fullmatch(research_record["content_hash"]):
             findings.append("content_hash: must be a SHA-256 hexadecimal hash")
+        findings.extend(_schema_findings(research_record))
         findings.extend(_aggregation_reference_findings(research_record.get("aggregation_reference")))
         knowledge = research_record.get("knowledge_references")
         if not isinstance(knowledge, list) or len(knowledge) < 2:
@@ -215,6 +216,36 @@ class ResearchBuilder:
         record["content_hash"] = digest
         record["research_id"] = f"res-{digest[:24]}"
         return record
+
+
+_SCHEMA_FINDING_PREFIX = "schema:"
+_SCHEMA_ROOT_PATH = "<root>"
+
+
+def _instance_path(path: Any) -> str:
+    """Render a jsonschema instance path as a stable, readable location string."""
+    rendered: list[str] = []
+    for token in path:
+        if isinstance(token, int):
+            rendered.append(f"[{token}]")
+        else:
+            rendered.append(f".{token}" if rendered else str(token))
+    return "".join(rendered) or _SCHEMA_ROOT_PATH
+
+
+def _schema_findings(research_record: Any) -> list[str]:
+    """Structural and format findings from the fixed, pre-configured schema validator.
+
+    Each finding names the failing location and the JSON Schema keyword that rejected it, so the
+    text stays stable across library message wording. Results are de-duplicated and sorted, so the
+    output never depends on the validator's iteration order.
+    """
+    return sorted(
+        {
+            f"{_SCHEMA_FINDING_PREFIX}{_instance_path(error.absolute_path)}: {error.validator}"
+            for error in _RESEARCH_RECORD_SCHEMA_VALIDATOR.iter_errors(research_record)
+        }
+    )
 
 
 def _keyed(entries: Any, keys: tuple[str, ...]) -> list[tuple[str, ...]] | None:

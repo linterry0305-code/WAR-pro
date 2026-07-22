@@ -246,9 +246,14 @@ def test_s3_no_public_interface_can_supply_or_select_a_schema() -> None:
     assert not [name for name in dir(research) if "schema" in name.lower()]
 
 
-def test_s3_schema_is_not_executed_during_validation(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_s3_schema_accessor_is_not_called_directly_during_validation(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Validation runs the schema through the module-level validator built in S4. It never calls the
+    # S3 accessor directly, so it never re-reads the schema per record.
     def fail_if_called() -> Mapping[str, object]:
-        raise AssertionError("schema execution is S4/S5 work and is not authorized in S3")
+        raise AssertionError(
+            "validation runs the schema through the S4 module-level validator; it must not call the "
+            "S3 accessor directly, and must not re-read the schema per record"
+        )
 
     monkeypatch.setattr(foundation, "_research_record_schema", fail_if_called)
 
@@ -322,21 +327,98 @@ def test_s4_schema_validator_is_module_level_and_not_rebuilt(monkeypatch: pytest
     assert builds == []
 
 
-def test_s4_validation_still_does_not_execute_the_schema(monkeypatch: pytest.MonkeyPatch) -> None:
-    class _ExplodingValidator:
-        def __getattr__(self, name: str) -> object:
-            raise AssertionError("schema execution reaching findings is S5 work and is not authorized")
-
-    monkeypatch.setattr(foundation, "_RESEARCH_RECORD_SCHEMA_VALIDATOR", _ExplodingValidator())
-
-    valid = ResearchValidator().validate(_record())
-    assert valid.status == "valid" and valid.findings == ()
-
-    tampered = _rehashed({**_record(), "created_at": "not-a-timestamp"})
-    report = ResearchValidator().validate(tampered)
+def test_s5_valid_record_stays_valid_and_raises_no_schema_finding() -> None:
+    report = ResearchValidator().validate(_record())
 
     assert report.status == "valid"
     assert report.findings == ()
+    assert report.validation_version == foundation.RESEARCH_VALIDATION_VERSION
+
+
+def test_s5_invalid_date_time_produces_a_schema_format_finding() -> None:
+    record = _rehashed({**_record(), "created_at": "not-a-timestamp"})
+
+    findings = _findings(record)
+
+    assert "schema:created_at: format" in findings
+
+
+def test_s5_non_format_schema_violations_produce_schema_findings() -> None:
+    bad_identifier = _rehashed({**_record(), "research_id": "NOT-A-RESEARCH-ID"})
+    assert "schema:research_id: pattern" in _findings(bad_identifier)
+
+    bad_metadata = _rehashed({**_record(), "metadata": "free text"})
+    assert "schema:metadata: type" in _findings(bad_metadata)
+
+    undeclared = _rehashed({**_record(), "ranking_score": 0.91})
+    assert "schema:<root>: additionalProperties" in _findings(undeclared)
+
+
+def test_s5_req_11803_checks_remain_python_only_and_effective() -> None:
+    record = _record()
+    record["aggregation_reference"]["version"] = "v1"
+    record["aggregation_reference"]["aggregation_id"] = "   "
+
+    findings = _findings(_rehashed(record))
+
+    assert "aggregation_reference.version: must be semantic version" in findings
+    assert "aggregation_reference.aggregation_id: required" in findings
+    assert [item for item in findings if item.startswith("schema:")] == []
+
+
+def test_s5_schema_validator_is_executed_without_re_reading_or_rebuilding(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Built before patching: ResearchBuilder validates internally, and that call would otherwise
+    # be counted here as well.
+    record = _record()
+
+    reads: list[str] = []
+    builds: list[int] = []
+    original_read_text = Path.read_text
+    original_build = foundation._build_schema_validator
+    real_validator = foundation._RESEARCH_RECORD_SCHEMA_VALIDATOR
+
+    class _RecordingValidator:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def iter_errors(self, instance: object) -> object:
+            self.calls += 1
+            return real_validator.iter_errors(instance)
+
+    recording = _RecordingValidator()
+
+    def counting_read_text(self: Path, *args: object, **kwargs: object) -> str:
+        reads.append(str(self))
+        return original_read_text(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    def counting_build() -> object:
+        builds.append(1)
+        return original_build()
+
+    monkeypatch.setattr(foundation, "_RESEARCH_RECORD_SCHEMA_VALIDATOR", recording)
+    monkeypatch.setattr(foundation, "_build_schema_validator", counting_build)
+    monkeypatch.setattr(Path, "read_text", counting_read_text)
+
+    for _ in range(3):
+        assert ResearchValidator().validate(record).status == "valid"
+
+    assert recording.calls == 3
+    assert reads == []
+    assert builds == []
+
+
+def test_s5_schema_findings_are_sorted_and_reproducible() -> None:
+    record = _record()
+    record["ranking_score"] = 0.91
+    record["created_at"] = "not-a-timestamp"
+    _rehashed(record)
+
+    runs = [ResearchValidator().validate(record).findings for _ in range(5)]
+
+    assert all(run == runs[0] for run in runs)
+    assert list(runs[0]) == sorted(runs[0])
+    schema_findings = [item for item in runs[0] if item.startswith("schema:")]
+    assert schema_findings == ["schema:<root>: additionalProperties", "schema:created_at: format"]
 
 
 def test_research_schema_is_versioned() -> None:
