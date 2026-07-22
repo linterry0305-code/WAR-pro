@@ -16,7 +16,6 @@ from jsonschema import FormatChecker
 from jsonschema.validators import validator_for
 
 from war_pro.knowledge.aggregation import (
-    AGGREGATION_CONTRACT_VERSION,
     AggregatedKnowledgeValidator,
     AggregationValidationReport,
 )
@@ -26,15 +25,10 @@ from war_pro.platform import ContractError, ValidationError
 RESEARCH_CONTRACT_VERSION = "war-pro/research/research-record/1.0"
 RESEARCH_VALIDATION_VERSION = "war-pro/research/validation/1.0"
 _SEMVER = re.compile(r"^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$")
-_HASH = re.compile(r"^[a-f0-9]{64}$")
-_CONTRACT_FIELDS = (
-    "research_id", "version", "status", "created_at", "contract_version", "content_hash",
-    "aggregation_reference", "knowledge_references", "citation_references",
-    "source_registry_references", "coverage_declarations", "gap_declarations",
-    "metadata", "validation_evidence", "provenance",
-)
+# The contract's field list and its required members live in the published schema. No second
+# whitelist is kept here. This tuple only names the collections whose multiset correspondence to
+# `knowledge_references` is a Python semantic rule the schema cannot express.
 _RECORD_SCOPED_DECLARATIONS = ("citation_references", "coverage_declarations", "gap_declarations")
-_VALIDATION_EVIDENCE_FIELDS = ("aggregation_validation_version", "aggregation_validation_status", "constituent_validation")
 
 # The loadable schema set is closed and resolved from this module's own location. There is no
 # registry, resolver, version negotiation, dynamic URI, remote $ref, or network retrieval, and
@@ -107,32 +101,15 @@ class ResearchValidator:
     """Validate the new Research Record contract and provenance only."""
 
     def validate(self, research_record: Mapping[str, Any]) -> ResearchValidationReport:
+        # Structure is the schema's responsibility: presence, undeclared fields, types, constants,
+        # patterns, and array bounds all come from `_schema_findings`. Python adds only the semantic
+        # rules the published schema cannot express.
         findings: list[str] = []
-        for field in _CONTRACT_FIELDS:
-            if field not in research_record:
-                findings.append(f"{field}: required")
-        for field in sorted(set(research_record) - set(_CONTRACT_FIELDS)):
-            findings.append(f"{field}: is not a Research Record field")
-        if research_record.get("contract_version") != RESEARCH_CONTRACT_VERSION:
-            findings.append("contract_version: incompatible")
-        if research_record.get("status") != "validated":
-            findings.append("status: must be validated")
-        if not isinstance(research_record.get("version"), str) or not _SEMVER.fullmatch(research_record["version"]):
-            findings.append("version: must be semantic version")
-        if not isinstance(research_record.get("content_hash"), str) or not _HASH.fullmatch(research_record["content_hash"]):
-            findings.append("content_hash: must be a SHA-256 hexadecimal hash")
         findings.extend(_schema_findings(research_record))
         findings.extend(_aggregation_reference_findings(research_record.get("aggregation_reference")))
         knowledge = research_record.get("knowledge_references")
-        if not isinstance(knowledge, list) or len(knowledge) < 2:
-            findings.append("knowledge_references: requires at least two records")
         findings.extend(_retention_findings(research_record, knowledge))
         findings.extend(_validation_evidence_findings(research_record.get("validation_evidence"), knowledge))
-        provenance = research_record.get("provenance")
-        if not isinstance(provenance, Mapping) or provenance.get("research_mode") != "reference_provenance_only":
-            findings.append("provenance: must declare reference_provenance_only")
-        elif any(provenance.get(name) is not False for name in ("source_content_modified", "analysis_performed", "inference_performed", "conflicts_resolved", "trust_decision_made")):
-            findings.append("provenance: forbidden research intelligence action declared")
         if research_record.get("content_hash") != _hash(_hash_material(research_record)):
             findings.append("content_hash: does not match canonical Research Record material")
         return ResearchValidationReport("valid" if not findings else "invalid", RESEARCH_VALIDATION_VERSION, tuple(sorted(findings)))
@@ -261,8 +238,16 @@ def _keyed(entries: Any, keys: tuple[str, ...]) -> list[tuple[str, ...]] | None:
 
 
 def _aggregation_reference_findings(aggregation: Any) -> list[str]:
+    """Semantic checks the published schema does not express.
+
+    The schema constrains `aggregation_id` only as `type: string` and puts no `pattern` on
+    `version`, so REQ-11803 keeps both checks here. `contract_version` and `content_hash` moved to
+    the schema, which states them exactly.
+    """
     if not isinstance(aggregation, Mapping):
-        return ["aggregation_reference: must be an object"]
+        # The schema already reports the wrong shape as `schema:aggregation_reference: type`.
+        # Skip the semantic checks rather than raise a second structure finding.
+        return []
     findings: list[str] = []
     identifier = aggregation.get("aggregation_id")
     if not isinstance(identifier, str) or not identifier.strip():
@@ -270,10 +255,6 @@ def _aggregation_reference_findings(aggregation: Any) -> list[str]:
     version = aggregation.get("version")
     if not isinstance(version, str) or not _SEMVER.fullmatch(version):
         findings.append("aggregation_reference.version: must be semantic version")
-    if aggregation.get("contract_version") != AGGREGATION_CONTRACT_VERSION:
-        findings.append("aggregation_reference.contract_version: incompatible")
-    if not _HASH.fullmatch(str(aggregation.get("content_hash", ""))):
-        findings.append("aggregation_reference.content_hash: invalid")
     return findings
 
 
@@ -292,12 +273,16 @@ def _retention_findings(record: Mapping[str, Any], knowledge: Any) -> list[str]:
 
 
 def _validation_evidence_findings(evidence: Any, knowledge: Any) -> list[str]:
+    """Upstream validation-evidence semantics; presence and shape belong to the schema.
+
+    The published schema declares `validation_evidence` as `type: object` with its three required
+    members, so neither is restated here. It does not constrain the members' types or values, so the
+    array shape of `constituent_validation` and every status rule below remain Python semantics.
+    """
     if not isinstance(evidence, Mapping):
-        return ["validation_evidence: must be an object"]
+        # Reported by the schema as `schema:validation_evidence: type`; skip the semantic checks.
+        return []
     findings: list[str] = []
-    for field in _VALIDATION_EVIDENCE_FIELDS:
-        if field not in evidence:
-            findings.append(f"validation_evidence.{field}: required")
     if evidence.get("aggregation_validation_status") != "valid":
         findings.append("validation_evidence.aggregation_validation_status: must be valid")
     constituents = evidence.get("constituent_validation")

@@ -104,13 +104,16 @@ def test_validator_rejects_missing_or_mismatched_constituent_validation_evidence
     missing["validation_evidence"] = {}
 
     findings = _findings(_rehashed(missing))
+    assert "schema:validation_evidence: required" in findings
     for field in ("aggregation_validation_version", "aggregation_validation_status", "constituent_validation"):
-        assert f"validation_evidence.{field}: required" in findings
+        assert f"validation_evidence.{field}: required" not in findings
 
     not_an_object = _record()
     not_an_object["validation_evidence"] = "none"
 
-    assert "validation_evidence: must be an object" in _findings(_rehashed(not_an_object))
+    shape_findings = _findings(_rehashed(not_an_object))
+    assert "schema:validation_evidence: type" in shape_findings
+    assert "validation_evidence: must be an object" not in shape_findings
 
     emptied = _record()
     emptied["validation_evidence"]["constituent_validation"] = []
@@ -166,8 +169,9 @@ def test_validator_rejects_undeclared_top_level_runtime_fields() -> None:
     record["recommendation"] = "buy"
 
     findings = _findings(_rehashed(record))
-    assert "ranking_score: is not a Research Record field" in findings
-    assert "recommendation: is not a Research Record field" in findings
+    assert "schema:<root>: additionalProperties" in findings
+    assert "ranking_score: is not a Research Record field" not in findings
+    assert "recommendation: is not a Research Record field" not in findings
 
 
 def test_validator_rejects_an_incomplete_aggregation_reference() -> None:
@@ -182,7 +186,9 @@ def test_validator_rejects_an_incomplete_aggregation_reference() -> None:
     not_an_object = _record()
     not_an_object["aggregation_reference"] = "agg-knowledge-0000000000000000000"
 
-    assert "aggregation_reference: must be an object" in _findings(_rehashed(not_an_object))
+    shape_findings = _findings(_rehashed(not_an_object))
+    assert "schema:aggregation_reference: type" in shape_findings
+    assert "aggregation_reference: must be an object" not in shape_findings
 
 
 def test_validator_accepts_an_untampered_research_record() -> None:
@@ -263,14 +269,14 @@ def test_s3_schema_accessor_is_not_called_directly_during_validation(monkeypatch
     assert report.findings == ()
 
 
-def test_s3_leaves_validation_outcomes_unchanged() -> None:
+def test_s3_valid_records_pass_and_undeclared_fields_are_rejected() -> None:
     valid = ResearchValidator().validate(_record())
     assert valid.status == "valid" and valid.findings == ()
 
     tampered = _record()
     tampered["ranking_score"] = 0.91
 
-    assert "ranking_score: is not a Research Record field" in _findings(_rehashed(tampered))
+    assert "schema:<root>: additionalProperties" in _findings(_rehashed(tampered))
 
 
 def test_s4_format_checker_is_attached_to_the_fixed_schema_validator() -> None:
@@ -419,6 +425,181 @@ def test_s5_schema_findings_are_sorted_and_reproducible() -> None:
     assert list(runs[0]) == sorted(runs[0])
     schema_findings = [item for item in runs[0] if item.startswith("schema:")]
     assert schema_findings == ["schema:<root>: additionalProperties", "schema:created_at: format"]
+
+
+_S6_REMOVED = (
+    ("contract_version", "war-pro/other/1.0", "schema:contract_version: const", "contract_version: incompatible"),
+    ("status", "draft", "schema:status: const", "status: must be validated"),
+    ("version", "v1", "schema:version: pattern", "version: must be semantic version"),
+)
+
+
+@pytest.mark.parametrize("field,value,schema_finding,removed_finding", _S6_REMOVED)
+def test_s6_removed_root_checks_are_still_rejected_by_the_schema(
+    field: str, value: object, schema_finding: str, removed_finding: str
+) -> None:
+    record = _record()
+    record[field] = value
+    _rehashed(record)
+
+    findings = _findings(record)
+
+    assert schema_finding in findings
+    assert removed_finding not in findings
+
+
+def test_s6_removed_content_hash_format_check_is_still_rejected_by_the_schema() -> None:
+    # A malformed content_hash cannot be canonically correct at the same time, because the canonical
+    # hash is always 64 hexadecimal characters. The removed format check was therefore never
+    # independently observable, and the record is rejected on both grounds.
+    record = _record()
+    record["content_hash"] = "not-a-hash"
+
+    report = ResearchValidator().validate(record)
+
+    assert report.status == "invalid"
+    assert "schema:content_hash: pattern" in report.findings
+    assert "content_hash: must be a SHA-256 hexadecimal hash" not in report.findings
+    assert "content_hash: does not match canonical Research Record material" in report.findings
+
+
+def test_s6_removed_knowledge_references_check_is_still_rejected_by_the_schema() -> None:
+    record = _record()
+    record["knowledge_references"] = record["knowledge_references"][:1]
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:knowledge_references: minItems" in findings
+    assert "knowledge_references: requires at least two records" not in findings
+
+
+def test_s6_removed_provenance_checks_are_still_rejected_by_the_schema() -> None:
+    wrong_mode = _record()
+    wrong_mode["provenance"]["research_mode"] = "analysis"
+    mode_findings = _findings(_rehashed(wrong_mode))
+    assert "schema:provenance.research_mode: const" in mode_findings
+    assert "provenance: must declare reference_provenance_only" not in mode_findings
+
+    for flag in ("source_content_modified", "analysis_performed", "inference_performed", "conflicts_resolved", "trust_decision_made"):
+        record = _record()
+        record["provenance"][flag] = True
+        findings = _findings(_rehashed(record))
+        assert f"schema:provenance.{flag}: const" in findings
+        assert "provenance: forbidden research intelligence action declared" not in findings
+
+
+def test_s6_schema_const_rejects_falsey_lookalikes_the_removed_python_check_caught() -> None:
+    for value in (0, "false", None, []):
+        record = _record()
+        record["provenance"]["analysis_performed"] = value
+
+        assert "schema:provenance.analysis_performed: const" in _findings(_rehashed(record))
+
+
+def test_s6_removed_aggregation_reference_checks_are_still_rejected_by_the_schema() -> None:
+    wrong_contract = _record()
+    wrong_contract["aggregation_reference"]["contract_version"] = "war-pro/other/1.0"
+    contract_findings = _findings(_rehashed(wrong_contract))
+    assert "schema:aggregation_reference.contract_version: const" in contract_findings
+    assert "aggregation_reference.contract_version: incompatible" not in contract_findings
+
+    bad_hash = _record()
+    bad_hash["aggregation_reference"]["content_hash"] = "not-a-hash"
+    hash_findings = _findings(_rehashed(bad_hash))
+    assert "schema:aggregation_reference.content_hash: pattern" in hash_findings
+    assert "aggregation_reference.content_hash: invalid" not in hash_findings
+
+
+def test_s6_req_11803_checks_are_retained_and_not_replaced_by_the_schema() -> None:
+    record = _record()
+    record["aggregation_reference"]["version"] = "v1"
+    record["aggregation_reference"]["aggregation_id"] = "   "
+
+    findings = _findings(_rehashed(record))
+
+    assert "aggregation_reference.version: must be semantic version" in findings
+    assert "aggregation_reference.aggregation_id: required" in findings
+    assert [item for item in findings if item.startswith("schema:")] == []
+
+
+def test_s6_retained_semantic_checks_still_fire_without_schema_help() -> None:
+    hash_mismatch = _record()
+    hash_mismatch["content_hash"] = _hash(_hash_material(_record())).replace("a", "b", 1)
+    report = ResearchValidator().validate(hash_mismatch)
+    assert report.status == "invalid"
+    assert "content_hash: does not match canonical Research Record material" in report.findings
+
+    evidence = _record()
+    evidence["validation_evidence"]["aggregation_validation_status"] = "invalid"
+    evidence_findings = _findings(_rehashed(evidence))
+    assert "validation_evidence.aggregation_validation_status: must be valid" in evidence_findings
+    assert [item for item in evidence_findings if item.startswith("schema:")] == []
+
+    retention = _record()
+    retention["coverage_declarations"][0]["knowledge_id"] = "knw-not-in-this-record"
+    retention_findings = _findings(_rehashed(retention))
+    assert "coverage_declarations: must retain one declaration per Knowledge reference" in retention_findings
+    assert [item for item in retention_findings if item.startswith("schema:")] == []
+
+
+def test_s6_missing_required_fields_are_enforced_only_by_the_schema() -> None:
+    for field in ("metadata", "validation_evidence", "provenance", "research_id"):
+        record = _record()
+        del record[field]
+        _rehashed(record)
+
+        report = ResearchValidator().validate(record)
+
+        assert report.status == "invalid"
+        assert "schema:<root>: required" in report.findings
+        assert f"{field}: required" not in report.findings
+
+
+def test_s6_no_python_required_or_unknown_field_structure_findings_remain() -> None:
+    record = _record()
+    del record["metadata"]
+    record["ranking_score"] = 0.91
+    _rehashed(record)
+
+    findings = ResearchValidator().validate(record).findings
+
+    assert "schema:<root>: required" in findings
+    assert "schema:<root>: additionalProperties" in findings
+
+    python_findings = [item for item in findings if not item.startswith("schema:")]
+    assert [item for item in python_findings if item.endswith(": required")] == []
+    assert [item for item in python_findings if "is not a Research Record field" in item] == []
+
+
+def test_s6_no_field_whitelist_remains_in_the_module() -> None:
+    assert not hasattr(foundation, "_CONTRACT_FIELDS")
+    assert not hasattr(foundation, "_VALIDATION_EVIDENCE_FIELDS")
+
+
+def test_s6_mapping_guards_do_not_emit_duplicate_structure_findings() -> None:
+    assert foundation._aggregation_reference_findings("not a mapping") == []
+    assert foundation._validation_evidence_findings("not a mapping", []) == []
+
+
+def test_s6_canonical_hash_remains_an_independent_python_protection() -> None:
+    record = _record()
+    record["metadata"] = {"purpose": "tampered after hashing"}
+
+    report = ResearchValidator().validate(record)
+
+    assert report.status == "invalid"
+    assert "content_hash: does not match canonical Research Record material" in report.findings
+    assert [item for item in report.findings if item.startswith("schema:")] == []
+
+
+def test_s6_valid_fixtures_still_pass_after_removals() -> None:
+    report = ResearchValidator().validate(_record())
+    assert report.status == "valid"
+    assert report.findings == ()
+
+    artifact = ResearchBuilder().build(_aggregation(), TIME, metadata={"purpose": "s6"})
+    assert artifact.research_validation.status == "valid"
+    assert artifact.research_validation.findings == ()
 
 
 def test_research_schema_is_versioned() -> None:

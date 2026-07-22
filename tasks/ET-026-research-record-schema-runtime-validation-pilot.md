@@ -3,7 +3,7 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-026 |
-| Status | **In progress — S5 completed; awaiting authorization for S6** |
+| Status | **In progress — S6 completed; awaiting authorization for S7** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-001, Approved 2026-07-22, commit `4fb204d` |
@@ -12,7 +12,7 @@
 | Architecture impact | Low and contained — see `ET-026-architecture-impact-assessment.md` |
 | Backward compatibility | Maintained |
 
-**S1 to S5 are complete. S6 through S8 have not started.** The approved closure is declared in `pyproject.toml` and installed in `.venv`; the Research Record schema is loaded once from a fixed in-repository path; a single pre-configured validator has `FormatChecker` attached with `date-time` proven registered and fails closed at import if it is not; and `ResearchValidator.validate()` now executes that validator, routing schema structure and format violations into `findings` as sorted `schema:` entries. **No Python check has been removed, relaxed, or replaced** — duplicate coverage between the schema and Python is expected at this point, and removing it is S6. Files under `schemas/` are unchanged. S6 requires a separate authorization.
+**S1 to S6 are complete. S7 and S8 have not started.** The approved closure is declared in `pyproject.toml` and installed in `.venv`; the Research Record schema is loaded once from a fixed in-repository path; a single pre-configured validator has `FormatChecker` attached with `date-time` proven registered and fails closed at import if it is not; `ResearchValidator.validate()` executes that validator and routes violations into `findings` as sorted `schema:` entries; and every Python structure check the schema already enforces has been removed, along with the field whitelists behind them. **Python now holds only rules the schema cannot express**: both REQ-11803 checks, canonical hash recomputation, validation-evidence semantics, and retention multisets. Files under `schemas/` are unchanged. S7 requires a separate authorization.
 
 ## Background
 
@@ -112,7 +112,7 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 | **Tests** | 6 added and 1 replaced. Added: valid record unchanged; invalid `date-time` produces a schema format finding; three non-format schema violations produce schema findings; REQ-11803 checks remain Python-only and effective; the validator is executed exactly three times for three `validate()` calls with **zero** file reads and **zero** rebuilds; findings are sorted and reproducible across five runs. **Replaced:** `test_s4_validation_still_does_not_execute_the_schema` asserted the S4 boundary that S5 is authorized to cross, so it was superseded by `test_s5_valid_record_stays_valid_and_raises_no_schema_finding` and the execution-proof test. Focused file **28 passed**, full regression **133 passed** (128 plus 6 added minus 1 replaced). |
 | **Not done** | No Python check was removed, relaxed, rewritten, or replaced by the schema. Duplicate coverage between the schema and Python is expected at this point and its removal is S6. S6 through S8 remain unauthorized. |
 
-### S6 — Remove superseded Python structure checks — NOT STARTED
+### S6 — Remove superseded Python structure checks — **COMPLETED 2026-07-22**
 
 | Field | Value |
 |---|---|
@@ -120,6 +120,54 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 | Deliverable | A diff demonstrating each removal. |
 | Acceptance | No structure rule is enforced in both places; every removal is matched to the schema constraint that replaces it; the two REQ-11803 checks are demonstrably **not** removed. |
 | Prohibited | Leaving a duplicated check in place "for safety"; removing a check with no schema equivalent. |
+| **Files changed** | `war_pro/research/foundation.py`, `tests/test_research_foundation.py` |
+
+#### Equivalence evidence gathered before any removal
+
+| Fact | Result |
+|---|---|
+| Schema root `required` set vs the former `_CONTRACT_FIELDS` | Identical, 15 entries each |
+| Schema `version` pattern vs Python `_SEMVER` | Byte-identical pattern strings |
+| Schema `content_hash` pattern vs the former `_HASH` | Byte-identical, at both root and `aggregation_reference` |
+| Schema `const` values vs Python constants | `contract_version`, `status`, `aggregation_reference.contract_version` all match exactly |
+| Schema `const: false` vs Python `is not False` | **Agreed on all nine probed values**: `True`, `0`, `1`, `"false"`, `"False"`, `None`, `[]`, `{}`, and a missing key |
+| Schema constraints on `aggregation_reference.version` | **`type: string` only, no `pattern`** |
+| Schema constraints on `aggregation_reference.aggregation_id` | **`type: string` only, no length or emptiness rule** |
+| Schema constraints inside `validation_evidence` | **`type: object` plus three `required` members only; no member types or values** |
+
+#### Removal matrix
+
+Structure is the schema's responsibility. A rule is retained in Python only when the published schema cannot express it. Coarser schema wording is **not** a reason to keep a Python structure rule.
+
+| # | Python check | Schema pointer and keyword | Decision | Reason | Test |
+|---|---|---|---|---|---|
+| 1 | `contract_version: incompatible` | `/properties/contract_version` `const` | **Removed** | Same constant | `test_s6_removed_root_checks_are_still_rejected_by_the_schema[contract_version]` |
+| 2 | `status: must be validated` | `/properties/status` `const` | **Removed** | Same constant | `...[status]` |
+| 3 | `version: must be semantic version` | `/properties/version` `type` + `pattern` | **Removed** | Pattern strings byte-identical | `...[version]` |
+| 4 | `content_hash: must be a SHA-256 hexadecimal hash` | `/properties/content_hash` `type` + `pattern` | **Removed** | Pattern byte-identical. Also never independently observable: a malformed hash cannot be canonically correct | `test_s6_removed_content_hash_format_check_is_still_rejected_by_the_schema` |
+| 5 | `knowledge_references: requires at least two records` | `/properties/knowledge_references` `type` + `minItems` | **Removed** | Same rule | `test_s6_removed_knowledge_references_check_is_still_rejected_by_the_schema` |
+| 6 | `provenance: must declare reference_provenance_only` | `/properties/provenance` `type`, `.../research_mode` `const` | **Removed** | Same constant | `test_s6_removed_provenance_checks_are_still_rejected_by_the_schema` |
+| 7 | `provenance: forbidden research intelligence action declared` | Five `const: false` | **Removed** | Identical on nine values. The Python check was an `elif`, so it was in fact **looser** | same, plus `test_s6_schema_const_rejects_falsey_lookalikes_the_removed_python_check_caught` |
+| 8 | `aggregation_reference.contract_version: incompatible` | `.../contract_version` `const` | **Removed** | Same constant | `test_s6_removed_aggregation_reference_checks_are_still_rejected_by_the_schema` |
+| 9 | `aggregation_reference.content_hash: invalid` | `.../content_hash` `type` + `pattern` | **Removed** | Pattern byte-identical | same as 8 |
+| 10 | Per-field `"{field}: required"` loop, and the `_CONTRACT_FIELDS` whitelist behind it | `/required` | **Removed** | The schema enforces presence. `schema:<root>: required` is a coarser message for the same rule, which is not grounds for a second implementation | `test_s6_missing_required_fields_are_enforced_only_by_the_schema` |
+| 11 | Per-field `"{field}: is not a Research Record field"` | `additionalProperties: false` | **Removed** | Same rule; the whitelist it depended on is gone | `test_s6_no_python_required_or_unknown_field_structure_findings_remain` |
+| 12 | `validation_evidence.<field>: required` for three fields, and `_VALIDATION_EVIDENCE_FIELDS` | `/properties/validation_evidence/required` | **Removed** | Same rule | `test_validator_rejects_missing_or_mismatched_constituent_validation_evidence` |
+| 13 | `aggregation_reference: must be an object`, `validation_evidence: must be an object` | corresponding `type: object` | **Removed** | The guards now return no findings and simply skip the semantic checks, leaving the shape report to the schema | `test_s6_mapping_guards_do_not_emit_duplicate_structure_findings` |
+| 14 | `aggregation_reference.version: must be semantic version` | none | **Retained — REQ-11803** | Schema declares `type: string` with **no pattern** | `test_s6_req_11803_checks_are_retained_and_not_replaced_by_the_schema` |
+| 15 | `aggregation_reference.aggregation_id: required` when blank | none | **Retained — REQ-11803** | Schema declares `type: string` only, so `""` and `"   "` satisfy it | same as 14 |
+| 16 | Canonical `content_hash` recomputation | none | **Retained** | Not expressible in JSON Schema | `test_s6_canonical_hash_remains_an_independent_python_protection` |
+| 17 | `validation_evidence.aggregation_validation_status: must be valid` | none | **Retained** | Schema constrains no member values | `test_s6_retained_semantic_checks_still_fire_without_schema_help` |
+| 18 | `constituent_validation` array shape, multiset match, per-constituent `overall_status` | none | **Retained** | Schema constrains no member types or values inside `validation_evidence` | existing evidence tests |
+| 19 | `_retention_findings` multiset correspondence for four collections | only `minItems: 2` exists | **Retained** | Schema cannot express correspondence between collections | `test_s6_retained_semantic_checks_still_fire_without_schema_help` |
+
+| Field | Value |
+|---|---|
+| **Removed** | 13 checks, plus the `_CONTRACT_FIELDS` and `_VALIDATION_EVIDENCE_FIELDS` whitelists, the dead `_HASH` constant, and the now-unused `AGGREGATION_CONTRACT_VERSION` import. No field whitelist and no second `required` or `additionalProperties` implementation remains in the module. |
+| **Retained** | 6 groups, every one of them a rule the published schema does not express: both REQ-11803 checks, canonical hash recomputation, upstream validation-evidence status and constituent semantics, and retention multisets. |
+| **Outcome** | **PASS.** Every removed check is proven still rejected by the schema and its old Python finding proven absent. Valid fixtures still validate from both `ResearchValidator` and `ResearchBuilder`. REQ-11803 and every retained semantic check fire with **zero** schema findings, proving the schema does not cover them. Canonical hash remains an independent Python protection. |
+| **Tests** | 16 added and 4 updated. Focused file **44 passed**, full regression **149 passed**. |
+| **Not done** | No schema, record shape, Builder, public interface, report shape, schema finding format, or ordering rule was changed. S7 and S8 remain unauthorized. |
 
 ### S7 — Tests — NOT STARTED
 
@@ -146,7 +194,7 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 | 1 | Pinned install record with per-artifact hashes | **Delivered 2026-07-22** — `docs/et-026-s1-supply-chain-and-wheelhouse-record.md` sections 1 to 4; hashes from PyPI metadata, byte-level confirmation deferred to S2 |
 | 2 | Windows CPython 3.11+ wheelhouse procedure | **Delivered 2026-07-22 as design only** — same record, section 6; not executed |
 | 3 | `pyproject.toml` `[project.dependencies]` declaration | **Delivered 2026-07-22** — eight approved packages at approved pins; supported by the version-controlled `requirements-et026.txt` and by a hash-verified `wheelhouse/` that stays local and untracked |
-| 4 | Schema-executing `ResearchValidator` in `war_pro/research/foundation.py` | **Delivered 2026-07-22 through S5** — closed fixed-path loading with in-process reuse, a single pre-configured `Draft202012Validator` with `FormatChecker` that fails closed if `date-time` is unregistered, and `validate()` executing it with violations routed into `findings` as sorted `schema:` entries. Removing the now-duplicated Python structure checks is S6 and is not delivered or authorized. |
+| 4 | Schema-executing `ResearchValidator` in `war_pro/research/foundation.py` | **Delivered 2026-07-22 through S6** — closed fixed-path loading with in-process reuse, a single pre-configured `Draft202012Validator` with `FormatChecker` that fails closed if `date-time` is unregistered, and `validate()` executing it with violations routed into `findings` as sorted `schema:` entries. Every Python structure check the schema already covers has been removed. The only Python rules retained are the two REQ-11803 checks, canonical `content_hash` recomputation, validation-evidence semantics, and retention multisets. S7 and S8 are not started. |
 | 5 | Extended `tests/test_research_foundation.py` | Not started |
 | 6 | ET-026 Completion Report | Not started |
 | 7 | IR-021 evidence package | Not started |
@@ -159,7 +207,7 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 - [x] S3 schema loads only from the closed set of fixed in-repository paths. — 2026-07-22, 6 tests, full regression 122 passed
 - [x] S4 `FormatChecker` enabled, `date-time` registration asserted, fail-closed proven. — 2026-07-22, 6 tests, full regression 128 passed
 - [x] S5 structure and semantic split established, including the two REQ-11803 retentions. — 2026-07-22, 6 tests added and 1 replaced, full regression 133 passed
-- [ ] S6 superseded Python structure checks removed with no duplication remaining.
+- [x] S6 superseded Python structure checks removed with no duplication remaining. — 2026-07-22, 16 tests added and 4 updated, full regression 149 passed
 - [ ] S7 positive, negative, format, retrieval-prohibition, and regression tests pass; existing 116 regression tests pass.
 - [ ] S8 Completion Report and IR-021 package submitted.
 - [ ] IR-021 approval recorded by the reviewer.
@@ -226,3 +274,4 @@ REQ-11801 through REQ-11808; RCR-001 (`4fb204d`); ADR-0008 (`ae69bfe`); EDS-001,
 | 1.3.0 | 2026-07-22 | S3 executed and recorded as completed. Fixed in-repository schema path derived from the module location, closed and immutable path set, single load at import with in-process reuse, and a centralized accessor left deliberately unwired. 6 tests added; focused 17 passed, full regression 122 passed. Schema is not executed during validation, `FormatChecker` is not enabled, and `jsonschema` is not imported. S4 through S8 remain not started and still require separate authorization. |
 | 1.4.0 | 2026-07-22 | S4 executed and recorded as completed. Single module-level `Draft202012Validator` built from the S3-loaded schema with an explicit `FormatChecker`; `date-time` registration asserted before construction and `ContractError` raised if absent. 6 tests added; focused 23 passed, full regression 128 passed. `validate()` still does not execute the schema and no schema result reaches `findings`. S5 through S8 remain not started and still require separate authorization. |
 | 1.5.0 | 2026-07-22 | S5 executed and recorded as completed. `validate()` now runs the single module-level schema validator and converts structure and format violations into sorted, de-duplicated `schema:{path}: {keyword}` findings; report shape unchanged. `research_id` pattern and `metadata` type become newly enforced. The two REQ-11803 Python-only checks are proven retained and effective, with the schema reporting nothing for those cases. 6 tests added and 1 superseded S4 boundary test replaced; focused 28 passed, full regression 133 passed. No Python check was removed, relaxed, or replaced. S6 through S8 remain not started and still require separate authorization. |
+| 1.6.0 | 2026-07-22 | S6 executed and recorded as completed. A 19-entry removal matrix was produced from measured equivalence evidence. 13 Python structure checks were removed, along with the `_CONTRACT_FIELDS` and `_VALIDATION_EVIDENCE_FIELDS` whitelists, the dead `_HASH` constant, and the unused `AGGREGATION_CONTRACT_VERSION` import, so no second `required` or `additionalProperties` implementation remains. 6 groups were retained, every one a rule the schema cannot express. Coarser schema wording was explicitly rejected as grounds for retention. 16 tests added and 4 updated; focused 44 passed, full regression 149 passed. S7 and S8 remain not started and still require separate authorization. |
