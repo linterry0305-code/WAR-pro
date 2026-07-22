@@ -291,3 +291,63 @@ def test_s2_valid_records_pass_and_undeclared_fields_are_rejected() -> None:
     tampered["ranking_score"] = 0.87
 
     assert "ranking_score: is not an Aggregation Contract field" in _findings(_rehashed(tampered))
+
+
+def test_s3_format_checker_is_attached_to_the_fixed_schema_validator() -> None:
+    validator = aggregation._AGGREGATED_KNOWLEDGE_RECORD_SCHEMA_VALIDATOR
+
+    assert validator.format_checker is not None
+    assert "date-time" in validator.format_checker.checkers
+    assert validator.schema is aggregation._aggregated_knowledge_record_schema()
+    assert aggregation._REQUIRED_FORMAT_CHECKERS == ("date-time",)
+
+
+def test_s3_schema_validator_can_still_be_constructed_from_the_fixed_schema() -> None:
+    # Construction only, with the format checker attached; no record is validated against it.
+    validator = aggregation._build_schema_validator()
+
+    assert type(validator).__name__ == "Draft202012Validator"
+    assert "date-time" in validator.format_checker.checkers
+    assert validator.schema is aggregation._aggregated_knowledge_record_schema()
+
+
+def test_s3_builder_fails_closed_when_the_date_time_checker_is_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    class _CheckerWithoutDateTime:
+        checkers = {"email": object()}
+
+    monkeypatch.setattr(aggregation, "FormatChecker", lambda: _CheckerWithoutDateTime())
+
+    with pytest.raises(ContractError) as excinfo:
+        aggregation._build_schema_validator()
+
+    assert "date-time" in str(excinfo.value)
+    assert "annotation-only" in str(excinfo.value)
+
+
+def test_s3_validate_behaviour_is_unchanged_from_s2() -> None:
+    valid = AggregatedKnowledgeValidator().validate(_valid_record())
+    assert valid.status == "valid" and valid.findings == ()
+
+    tampered = _valid_record()
+    tampered["ranking_score"] = 0.87
+    assert "ranking_score: is not an Aggregation Contract field" in _findings(_rehashed(tampered))
+
+    # generated_at format is not yet checked through validate() — schema execution is S4. A
+    # malformed generated_at must produce no new finding at all, proving the schema is still not
+    # reached from the formal validation path.
+    bad_format = _valid_record()
+    bad_format["generated_at"] = "not-a-timestamp"
+    report = AggregatedKnowledgeValidator().validate(_rehashed(bad_format))
+    assert not [finding for finding in report.findings if "generated_at" in finding]
+
+
+def test_s3_no_public_interface_or_shape_changed() -> None:
+    for callable_under_test in (KnowledgeAggregationEngine.__init__, KnowledgeAggregationEngine.aggregate, AggregatedKnowledgeValidator.validate):
+        names = list(inspect.signature(callable_under_test).parameters)
+        assert not [name for name in names if "schema" in name.lower()]
+
+    assert not [name for name in knowledge_package.__all__ if "schema" in name.lower()]
+
+    report = AggregatedKnowledgeValidator().validate(_valid_record())
+    assert report.status == "valid"
+    assert report.findings == ()

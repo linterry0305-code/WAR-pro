@@ -12,6 +12,7 @@ import re
 from types import MappingProxyType
 from typing import Any, Mapping, Sequence
 
+from jsonschema import FormatChecker
 from jsonschema.validators import validator_for
 
 from war_pro.platform import ContractError, ValidationError
@@ -33,7 +34,7 @@ _RECORD_SCOPED_DECLARATIONS = ("citation_references", "coverage_declarations", "
 
 # The loadable schema set is closed and resolved from this module's own location. There is no
 # registry, resolver, version negotiation, dynamic URI, remote $ref, or network retrieval, and
-# no caller may supply, override, or select a schema. ET-027 S2 only; nothing below is wired
+# no caller may supply, override, or select a schema. ET-027 S2/S3 only; nothing below is wired
 # into validation yet.
 _SCHEMA_DIRECTORY = Path(__file__).resolve().parents[2] / "schemas" / "knowledge"
 _SCHEMA_PATHS: Mapping[str, Path] = MappingProxyType(
@@ -49,25 +50,40 @@ _AGGREGATED_KNOWLEDGE_RECORD_SCHEMA: dict[str, Any] = json.loads(
 def _aggregated_knowledge_record_schema() -> Mapping[str, Any]:
     """Return the single in-process Aggregation Contract schema.
 
-    This is the one place schema execution is attached. S3 will attach `FormatChecker` to the
-    validator prepared below; S4 will let its structural results reach `findings`. Nothing on
-    the validation path calls this accessor yet.
+    This is the one place schema execution is attached. S4 will let the validator's structural
+    results reach `findings`. Nothing on the validation path calls this accessor yet.
     """
     return _AGGREGATED_KNOWLEDGE_RECORD_SCHEMA
 
 
+# `format` is annotation-only in JSON Schema unless a checker is supplied, so a validator built
+# without one would report success while checking nothing. The contract declares `date-time` on
+# `generated_at`, and jsonschema registers that checker only when `rfc3339-validator` is importable.
+_REQUIRED_FORMAT_CHECKERS = ("date-time",)
+
+
 def _build_schema_validator() -> Any:
-    """Build the single pre-configured Aggregation Contract schema validator, ET-027 S2 only.
+    """Build the single pre-configured Aggregation Contract schema validator, or fail closed.
 
     Uses the already-loaded schema; no file is read, no schema is selected, and no registry,
     resolver, dynamic URI, or network retrieval is involved. This constructs a
-    `Draft202012Validator` from the fixed schema and proves construction succeeds; it does not
-    resolve or traverse the schema's six local `$ref` occurrences, which `jsonschema` resolves
-    lazily against instance data rather than eagerly at construction. `FormatChecker` is not
-    attached here — that is S3. Full `$ref` traversal and the no-network proof are S6.
+    `Draft202012Validator` with an explicit `FormatChecker` from the fixed schema and proves
+    construction succeeds; it does not resolve or traverse the schema's six local `$ref`
+    occurrences, which `jsonschema` resolves lazily against instance data rather than eagerly at
+    construction — full `$ref` traversal and the no-network proof are S6. Nothing here executes
+    the schema against any Aggregation record; that is S4.
     """
+    format_checker = FormatChecker()
+    missing = tuple(name for name in _REQUIRED_FORMAT_CHECKERS if name not in format_checker.checkers)
+    if missing:
+        raise ContractError(
+            "Aggregation Contract schema validation requires these format checkers, which are "
+            f"not registered: {', '.join(missing)}. Install the approved runtime closure, which "
+            "pins rfc3339-validator for date-time. Validation must fail closed rather than "
+            "degrade to annotation-only behaviour."
+        )
     schema = _aggregated_knowledge_record_schema()
-    return validator_for(schema)(schema)
+    return validator_for(schema)(schema, format_checker=format_checker)
 
 
 # Built once at import and reused; never rebuilt per record. Not yet wired into validate().
