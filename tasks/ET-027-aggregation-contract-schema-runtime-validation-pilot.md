@@ -3,7 +3,7 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-027 |
-| Status | **Completed -- pending IR-022 review** |
+| Status | **Closed -- IR-022 approved** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-002, Approved 2026-07-22, commit `9ade957` |
@@ -12,7 +12,7 @@
 | Architecture impact | Low and contained — see `ET-027-architecture-impact-assessment.md` |
 | Backward compatibility | Maintained (anticipated) |
 
-**S1 through S6 are complete. S7 has not started.** S1 was a read-only re-verification only: no package was installed, upgraded, downgraded, or removed; no file under `schemas/` changed; `war_pro/knowledge/aggregation.py` and `tests/test_knowledge_aggregation.py` are untouched. Evidence is in `docs/et-027-s1-dependency-and-schema-boundary-reverification-record.md`. S2 requires a separate authorization. All facts about the schema, the current Python validator, and their relationship cited below were gathered in a read-only audit performed before RCR-002 and have now been re-verified, not merely assumed, at S1.
+**S1 through S7 are complete. IR-022 approved ET-027 unconditionally.** S1 was a read-only re-verification only: no package was installed, upgraded, downgraded, or removed; no file under `schemas/` changed; `war_pro/knowledge/aggregation.py` and `tests/test_knowledge_aggregation.py` are untouched. Evidence is in `docs/et-027-s1-dependency-and-schema-boundary-reverification-record.md`. S2 requires a separate authorization. All facts about the schema, the current Python validator, and their relationship cited below were gathered in a read-only audit performed before RCR-002 and have now been re-verified, not merely assumed, at S1.
 
 ## Background
 
@@ -241,7 +241,7 @@ A malformed `content_hash` can never simultaneously equal the canonical SHA-256 
 | **Tests** | 23 added: 5 nested `additionalProperties` triggers (parametrized) + 1 (`provenance`); 5 nested `required`/`$ref`-traversal triggers (parametrized) + 1 (`provenance`); 2 nested `pattern` triggers; 1 nested `const` trigger; 4 nested `minItems` triggers (parametrized) + 2 (`citations`, `constituent_validation`); 1 schema-document scan; 1 no-network-I/O test. Focused file **80 passed** (57 plus 23), full regression **224 passed** (201 plus 23). |
 | **Not done** | No Completion Report was written; no IR-022 evidence, verification, Decision, or Recommendation field was filled. `war_pro/knowledge/aggregation.py` was not touched — production code is unchanged from S5. S7 remains unauthorized. |
 
-### S7 — Completion Report, IR-022 submission — NOT STARTED
+### S7 - Completion Report, IR-022 submission - COMPLETED 2026-07-22
 
 | Field | Value |
 |---|---|
@@ -259,9 +259,9 @@ A malformed `content_hash` can never simultaneously equal the canonical SHA-256 
 | 3 | `FormatChecker` / `date-time` fail-closed enforcement (S3) | **Delivered 2026-07-22** — module-level validator carries an explicit `FormatChecker` with `date-time` registered; construction fails closed with `ContractError` if the checker is missing; no Aggregation record validated against it; schema still not wired into `validate()` |
 | 4 | Schema-executing `AggregatedKnowledgeValidator` in `war_pro/knowledge/aggregation.py` (S4–S5) | **Delivered 2026-07-22 through S5** — `validate()` executes the fixed schema validator and routes violations into `findings` as sorted `schema:{path}: {keyword}` entries. Every Python structure check the schema already covers (13 checks) has been removed per the S5 removal matrix. The only Python rules retained are the eight REQ-11903 semantic checks, canonical `content_hash` recomputation, and the `constituent_validation[i]` per-item shape guard. |
 | 5 | Extended `tests/test_knowledge_aggregation.py` (S6) | **Delivered 2026-07-22** — 35/35 non-`type` schema constraint coverage matrix (34 via the formal `validate()` path, 1 isolated), full six-local-`$ref` traversal proof, schema-document scan confirming no dynamic-reference keywords, and a blocked-socket no-network-I/O test across `validate()` and `aggregate()`. |
-| 6 | ET-027 Completion Report (S7) | Submitted 2026-07-22 - pending IR-022 review |
-| 7 | IR-022 evidence package (S7) | Not started |
-| 8 | Traceability update for REQ-11901 through REQ-11908 (S7) | Not started |
+| 6 | ET-027 Completion Report (S7) | **Closed -- IR-022 approved** |
+| 7 | IR-022 evidence package (S7) | **Closed -- IR-022 approved** |
+| 8 | Traceability update for REQ-11901 through REQ-11908 (S7) | **Closed -- IR-022 approved** |
 
 ## Definition of Done
 
@@ -271,8 +271,8 @@ A malformed `content_hash` can never simultaneously equal the canonical SHA-256 
 - [x] S4 schema findings routed into `AggregatedKnowledgeValidator.validate()`; no existing Python check removed yet. — 2026-07-22, 7 tests, focused 31 passed, full regression 175 passed
 - [x] S5 equivalence and removal matrix complete; superseded Python structure checks removed with no duplication remaining; the eight REQ-11903 checks and canonical `content_hash` recomputation retained. — 2026-07-22, 23-row removal matrix, 26 tests net added, focused 57 passed, full regression 201 passed
 - [x] S6 full constraint coverage, six-reference `$ref` traversal, and no-network-I/O proof complete; existing 156 regression tests pass. — 2026-07-22, 35/35 coverage matrix, 23 tests added, focused 80 passed, full regression 224 passed
-- [x] S7 Completion Report and IR-022 package submitted. Reviewer decision remains pending.
-- [ ] IR-022 approval recorded by the reviewer.
+- [x] S7 Completion Report and IR-022 package submitted and reviewed. IR-022 approved unconditionally by Architecture / Implementation Review at evidence baseline `5912043`.
+- [x] IR-022 approval recorded by the reviewer. -- 2026-07-22, Architecture / Implementation Review.
 
 ## Runtime Boundary
 

@@ -3,7 +3,7 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-027 |
-| Status | **Implemented -- pending IR-022 review** |
+| Status | **Closed -- IR-022 approved** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-002, Approved 2026-07-22, commit `9ade957` |
@@ -22,7 +22,11 @@ ET-022 through ET-025 each recorded `None`. ET-026 correctly did not, because it
 2. **Same-document local `$ref` resolution is exercised for the first time in an executed schema.** The Research Record schema had none; this schema's six `#/$defs/...` references are resolved in-process under the local-`$ref` boundary condition RCR-002 approved. This is a narrower reading of ADR-0008 §14 than the first pilot needed, and RCR-002 recorded that reading explicitly rather than leaving it implicit.
 3. **Unlike ET-026, this pilot introduces no new runtime dependency and no new native package.** The eight-package closure is reused exactly as already declared and installed; no manifest change, installation, or wheelhouse build is anticipated. This makes ET-027's incremental architectural footprint narrower than ET-026's, not equivalent to it.
 
-The architectural judgement on all three points was made in ADR-0008 and RCR-002 and is cited rather than re-argued here. ET-027 cites those decisions; it does not re-argue them, and IR-022 does not re-open them.
+The architectural judgement on all three points was made in ADR-0008 and RCR-002 and is cited rather than re-argued here. ET-027 cites those decisions; it does not re-argue them, and IR-022 did not re-open them.
+
+## Confirmation against delivered implementation
+
+The delivered S1-S7 evidence confirms the assessment: no new dependency or package was introduced, the six local references were traversed under blocked socket construction, the schema remained unchanged, and the v1.0 frozen path and Research contract were untouched. Architecture / Implementation Review recorded IR-022 as **Approve (unconditional)** at evidence baseline `5912043`.
 
 ## Boundary assessment
 
@@ -61,3 +65,4 @@ REQ-11901 through REQ-11908; ET-027; IR-022; RCR-002; ADR-0008; EDS-RUNTIME-001;
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-07-22 | Initial planning-time assessment. No implementation performed. |
+| 1.1.0 | 2026-07-22 | Re-confirmed against delivered S1-S7 implementation and IR-022 approval at baseline `5912043`. |

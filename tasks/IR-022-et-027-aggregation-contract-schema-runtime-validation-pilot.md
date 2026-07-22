@@ -4,14 +4,14 @@
 |---|---|
 | Review | IR-022 |
 | Task | ET-027 |
-| Status | **Evidence submitted 2026-07-22 -- pending reviewer decision** |
+| Status | **Approved -- closed by Architecture / Implementation Review** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-002, Approved 2026-07-22, commit `9ade957` |
 | Review level | Implementation Review per GOV-005; Architecture judgement is held by ADR-0008 and is not re-opened here |
-| Architecture impact | Low and contained — to be confirmed against `ET-027-architecture-impact-assessment.md` |
+| Architecture impact | **Low and contained**, confirmed against `ET-027-architecture-impact-assessment.md` |
 
-**This package holds no evidence yet.** ET-027 has not started, no result may be recorded here, and no decision may be entered by the implementer.
+**This package records the completed S7 evidence and the reviewer decision.** ET-027 S1 through S7 are complete; the decision below was issued by Architecture / Implementation Review, not pre-filled by the implementer.
 
 ## Purpose
 
@@ -63,20 +63,11 @@ IR-022 does not review, and shall not approve: the Research Record contract or r
 
 ## Evidence package
 
-To be populated by ET-027 at S7. Every row is currently empty.
-
-| Item | Location | State |
-|---|---|---|
-| Implementation | `war_pro/knowledge/aggregation.py` | Not produced |
-| Tests | `tests/test_knowledge_aggregation.py` | Not produced |
-| Dependency re-verification record | `docs/et-027-s1-dependency-and-schema-boundary-reverification-record.md` | S1 evidence submitted |
-| Completion Report | `tasks/ET-027-completion-report.md` | Submitted at S7 |
-| Architecture impact | `tasks/ET-027-architecture-impact-assessment.md` | Present |
-| Contract | `schemas/knowledge/aggregated_knowledge_record.schema.json` — consumed unchanged | Unchanged by design |
+S7 evidence submitted and reviewed: implementation baseline `24854b6` plus S6 test baseline `3460988`; evidence package includes the S1 record, Completion Report, AIA, and unchanged schema. The review baseline for this closure is commit `5912043`.
 
 ## Verification results
 
-Not recorded. ET-027 has not started.
+Recorded and independently verified for the closure decision.
 
 | Check | Result |
 |---|---|
@@ -90,12 +81,25 @@ Not recorded. ET-027 has not started.
 
 REQ-11901 through REQ-11908; ET-027; RCR-002 (`9ade957`); ADR-0008 (`ae69bfe`); EDS-001, EDS-VAL-001, EDS-RUNTIME-001, EDS-TRACE-001, EDS-LC-001; GOV-005.
 
+
+## Decision Record
+
+| Field | Value |
+|---|---|
+| Decision | **Approve** (unconditional) |
+| Decided by | Architecture / Implementation Review |
+| Evidence baseline | 5912043 |
+| Independent verification | pip check clean; focused 80 passed; full regression 224 passed |
+| Reviewer verdicts | **19/19 checks Pass** |
+| Self-approval status | Decision issued by reviewer; not self-declared |
+
 ## Recommendation
 
-None. No recommendation may be recorded before ET-027 produces evidence.
+None beyond the Decision Record.
 
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-07-22 | Initial IR-022 review plan. Thresholds fixed in advance; no evidence, result, or decision recorded. |
+| 1.1.0 | 2026-07-22 | Architecture / Implementation Review completed: 19/19 checks Pass and Decision = Approve unconditional at evidence baseline `5912043`. |
