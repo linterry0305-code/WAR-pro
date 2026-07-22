@@ -33,9 +33,9 @@ _NON_ACTION_FLAGS = ("content_modified", "duplicates_removed", "conflicts_resolv
 _RECORD_SCOPED_DECLARATIONS = ("citation_references", "coverage_declarations", "gap_declarations")
 
 # The loadable schema set is closed and resolved from this module's own location. There is no
-# registry, resolver, version negotiation, dynamic URI, remote $ref, or network retrieval, and
-# no caller may supply, override, or select a schema. ET-027 S2/S3 only; nothing below is wired
-# into validation yet.
+# external or caller-configurable registry/resolver, version negotiation, dynamic URI, remote
+# $ref, or network retrieval, and no caller may supply, override, or select a schema. Schema
+# execution is wired into AggregatedKnowledgeValidator.validate() through _schema_findings().
 _SCHEMA_DIRECTORY = Path(__file__).resolve().parents[2] / "schemas" / "knowledge"
 _SCHEMA_PATHS: Mapping[str, Path] = MappingProxyType(
     {"aggregated_knowledge_record": _SCHEMA_DIRECTORY / "aggregated_knowledge_record.schema.json"}
@@ -48,11 +48,7 @@ _AGGREGATED_KNOWLEDGE_RECORD_SCHEMA: dict[str, Any] = json.loads(
 
 
 def _aggregated_knowledge_record_schema() -> Mapping[str, Any]:
-    """Return the single in-process Aggregation Contract schema.
-
-    This is the one place schema execution is attached. S4 will let the validator's structural
-    results reach `findings`. Nothing on the validation path calls this accessor yet.
-    """
+    """Return the single in-process Aggregation Contract schema."""
     return _AGGREGATED_KNOWLEDGE_RECORD_SCHEMA
 
 
@@ -70,8 +66,9 @@ def _build_schema_validator() -> Any:
     `Draft202012Validator` with an explicit `FormatChecker` from the fixed schema and proves
     construction succeeds; it does not resolve or traverse the schema's six local `$ref`
     occurrences, which `jsonschema` resolves lazily against instance data rather than eagerly at
-    construction — full `$ref` traversal and the no-network proof are S6. Nothing here executes
-    the schema against any Aggregation record; that is S4.
+    construction — full `$ref` traversal and the no-network proof are S6. This helper only
+    constructs the configured validator; `_schema_findings()` is the call site that executes it
+    against Aggregation records.
     """
     format_checker = FormatChecker()
     missing = tuple(name for name in _REQUIRED_FORMAT_CHECKERS if name not in format_checker.checkers)
@@ -86,7 +83,7 @@ def _build_schema_validator() -> Any:
     return validator_for(schema)(schema, format_checker=format_checker)
 
 
-# Built once at import and reused; never rebuilt per record. Not yet wired into validate().
+# Built once at import and reused; never rebuilt per record. Executed only via _schema_findings().
 _AGGREGATED_KNOWLEDGE_RECORD_SCHEMA_VALIDATOR = _build_schema_validator()
 
 
@@ -117,6 +114,7 @@ class AggregatedKnowledgeValidator:
 
     def validate(self, aggregation_record: Mapping[str, Any]) -> AggregationValidationReport:
         findings: list[str] = []
+        findings.extend(_schema_findings(aggregation_record))
         for field in _CONTRACT_FIELDS:
             if field not in aggregation_record:
                 findings.append(f"{field}: required")
@@ -266,6 +264,37 @@ class KnowledgeAggregationEngine:
         record["content_hash"] = digest
         record["aggregation_id"] = f"agg-knowledge-{digest[:20]}"
         return record
+
+
+_SCHEMA_FINDING_PREFIX = "schema:"
+_SCHEMA_ROOT_PATH = "<root>"
+
+
+def _instance_path(path: Any) -> str:
+    """Render a jsonschema instance path as a stable, readable location string."""
+    rendered: list[str] = []
+    for token in path:
+        if isinstance(token, int):
+            rendered.append(f"[{token}]")
+        else:
+            rendered.append(f".{token}" if rendered else str(token))
+    return "".join(rendered) or _SCHEMA_ROOT_PATH
+
+
+def _schema_findings(aggregation_record: Any) -> list[str]:
+    """Structural and format findings from the fixed, pre-configured schema validator.
+
+    Each finding names the failing location and the JSON Schema keyword that rejected it, so the
+    text stays stable across library message wording. Results are de-duplicated and sorted, so the
+    output never depends on the validator's iteration order. ET-027 S4 adds these findings
+    alongside the existing Python checks; S5 removes the checks the schema already covers.
+    """
+    return sorted(
+        {
+            f"{_SCHEMA_FINDING_PREFIX}{_instance_path(error.absolute_path)}: {error.validator}"
+            for error in _AGGREGATED_KNOWLEDGE_RECORD_SCHEMA_VALIDATOR.iter_errors(aggregation_record)
+        }
+    )
 
 
 def _input_key(item: AggregationInput) -> tuple[str, str, str, str, str]:

@@ -324,21 +324,20 @@ def test_s3_builder_fails_closed_when_the_date_time_checker_is_missing(monkeypat
     assert "annotation-only" in str(excinfo.value)
 
 
-def test_s3_validate_behaviour_is_unchanged_from_s2() -> None:
+def test_s3_valid_records_pass_and_existing_python_checks_remain_effective() -> None:
+    # This test asserted the S3 boundary (schema not yet reached from validate()) that S4 is
+    # authorized to cross, mirroring the ET-026 S4->S5 boundary-test supersession. It is narrowed
+    # here to what remains true after S4: the module-level validator carries the format checker,
+    # and existing Python-only checks are unaffected. The generated_at schema-execution proof now
+    # lives in test_s4_invalid_date_time_produces_a_schema_format_finding.
+    assert "date-time" in aggregation._AGGREGATED_KNOWLEDGE_RECORD_SCHEMA_VALIDATOR.format_checker.checkers
+
     valid = AggregatedKnowledgeValidator().validate(_valid_record())
     assert valid.status == "valid" and valid.findings == ()
 
     tampered = _valid_record()
     tampered["ranking_score"] = 0.87
     assert "ranking_score: is not an Aggregation Contract field" in _findings(_rehashed(tampered))
-
-    # generated_at format is not yet checked through validate() — schema execution is S4. A
-    # malformed generated_at must produce no new finding at all, proving the schema is still not
-    # reached from the formal validation path.
-    bad_format = _valid_record()
-    bad_format["generated_at"] = "not-a-timestamp"
-    report = AggregatedKnowledgeValidator().validate(_rehashed(bad_format))
-    assert not [finding for finding in report.findings if "generated_at" in finding]
 
 
 def test_s3_no_public_interface_or_shape_changed() -> None:
@@ -351,3 +350,122 @@ def test_s3_no_public_interface_or_shape_changed() -> None:
     report = AggregatedKnowledgeValidator().validate(_valid_record())
     assert report.status == "valid"
     assert report.findings == ()
+
+
+def test_s4_valid_record_stays_valid_and_raises_no_schema_finding() -> None:
+    report = AggregatedKnowledgeValidator().validate(_valid_record())
+
+    assert report.status == "valid"
+    assert report.findings == ()
+    assert report.validation_version == aggregation.AGGREGATION_VALIDATION_VERSION
+
+
+def test_s4_invalid_date_time_produces_a_schema_format_finding() -> None:
+    record = _valid_record()
+    record["generated_at"] = "not-a-timestamp"
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:generated_at: format" in findings
+
+
+def test_s4_non_format_schema_violations_produce_schema_findings() -> None:
+    bad_id = _valid_record()
+    bad_id["aggregation_id"] = "not-a-valid-aggregation-id"
+    assert "schema:aggregation_id: pattern" in _findings(_rehashed(bad_id))
+
+    missing_nested_required = _valid_record()
+    del missing_nested_required["knowledge_references"][0]["knowledge_contract_version"]
+    assert "schema:knowledge_references[0]: required" in _findings(_rehashed(missing_nested_required))
+
+    bad_nested_const = _valid_record()
+    bad_nested_const["source_registry_references"][0]["contract_version"] = "war-pro/other/1.0"
+    assert "schema:source_registry_references[0].contract_version: const" in _findings(_rehashed(bad_nested_const))
+
+
+def test_s4_existing_python_only_semantic_checks_remain_effective_with_zero_schema_findings() -> None:
+    # The schema cannot express positional source-reference correspondence or constituent
+    # ET-020 status semantics, so these violations must be caught by Python alone, with zero
+    # schema findings, proving the schema does not (and cannot) cover them.
+    source_mismatch = _valid_record()
+    source_mismatch["source_registry_references"][0]["source_id"] = "ksrc-not-the-matching-source"
+    findings = _findings(_rehashed(source_mismatch))
+    assert "reference[0]: source_registry_id mismatch" in findings
+    assert [item for item in findings if item.startswith("schema:")] == []
+
+    constituent_invalid = _valid_record()
+    constituent_invalid["provenance"]["constituent_validation"][0]["overall_status"] = "incomplete"
+    constituent_findings = _findings(_rehashed(constituent_invalid))
+    assert "provenance.constituent_validation[0]: constituent is not ET-020 valid" in constituent_findings
+    assert [item for item in constituent_findings if item.startswith("schema:")] == []
+
+
+def test_s4_schema_validator_is_executed_without_re_reading_or_rebuilding(monkeypatch: pytest.MonkeyPatch) -> None:
+    record = _valid_record()
+
+    reads: list[str] = []
+    builds: list[int] = []
+    original_read_text = Path.read_text
+    original_build = aggregation._build_schema_validator
+    real_validator = aggregation._AGGREGATED_KNOWLEDGE_RECORD_SCHEMA_VALIDATOR
+
+    class _RecordingValidator:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def iter_errors(self, instance: object) -> object:
+            self.calls += 1
+            return real_validator.iter_errors(instance)
+
+    recording = _RecordingValidator()
+
+    def counting_read_text(self: Path, *args: object, **kwargs: object) -> str:
+        reads.append(str(self))
+        return original_read_text(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    def counting_build() -> object:
+        builds.append(1)
+        return original_build()
+
+    monkeypatch.setattr(aggregation, "_AGGREGATED_KNOWLEDGE_RECORD_SCHEMA_VALIDATOR", recording)
+    monkeypatch.setattr(aggregation, "_build_schema_validator", counting_build)
+    monkeypatch.setattr(Path, "read_text", counting_read_text)
+
+    for _ in range(3):
+        assert AggregatedKnowledgeValidator().validate(record).status == "valid"
+
+    assert recording.calls == 3
+    assert reads == []
+    assert builds == []
+
+
+def test_s4_schema_findings_are_sorted_and_reproducible() -> None:
+    record = _valid_record()
+    record["ranking_score"] = 0.87
+    record["generated_at"] = "not-a-timestamp"
+    _rehashed(record)
+
+    runs = [AggregatedKnowledgeValidator().validate(record).findings for _ in range(5)]
+
+    assert all(run == runs[0] for run in runs)
+    assert list(runs[0]) == sorted(runs[0])
+    schema_findings = [item for item in runs[0] if item.startswith("schema:")]
+    assert schema_findings == ["schema:<root>: additionalProperties", "schema:generated_at: format"]
+
+
+def test_s4_existing_python_validation_helpers_still_invoked() -> None:
+    import ast
+    import textwrap
+
+    src = textwrap.dedent(inspect.getsource(AggregatedKnowledgeValidator.validate))
+    tree = ast.parse(src)
+    calls = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name):
+                calls.add(node.func.id)
+            elif isinstance(node.func, ast.Attribute):
+                calls.add(node.func.attr)
+
+    for required_call in ("_schema_findings", "_provenance_findings", "_declaration_findings", "_hash", "_hash_material", "fullmatch"):
+        assert required_call in calls, f"{required_call} was removed from validate(); no existing check may be deleted at S4"
