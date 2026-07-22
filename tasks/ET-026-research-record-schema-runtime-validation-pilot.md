@@ -3,7 +3,7 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-026 |
-| Status | **In progress — S1 completed; awaiting authorization for S2** |
+| Status | **In progress — S2 completed; awaiting authorization for S3** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-001, Approved 2026-07-22, commit `4fb204d` |
@@ -12,7 +12,7 @@
 | Architecture impact | Low and contained — see `ET-026-architecture-impact-assessment.md` |
 | Backward compatibility | Maintained |
 
-**S1 is complete and verification-only. S2 through S8 have not started.** No package has been downloaded, installed, vendored, or built; no wheelhouse exists; `pyproject.toml`, `.venv`, and every module, test, and schema are unchanged. S2 requires a separate authorization before any of that may change.
+**S1 and S2 are complete. S3 through S8 have not started.** The approved closure is declared in `pyproject.toml`, a hash-verified wheelhouse exists, and the closure is installed in `.venv`. **No module, test, or schema has been modified**, and no schema execution or `FormatChecker` has been wired into any validator. S3 requires a separate authorization.
 
 ## Background
 
@@ -50,7 +50,7 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 | **Finding, resolved** | ADR-0008 stated that the `rpds-py` release publishes no sdist. That was incorrect: `rpds_py-2026.6.3.tar.gz` exists on PyPI. A **separately authorized narrow factual erratum** was applied to ADR-0008 on 2026-07-22, revision `1.0.1-accepted`: the closure row now records that an sdist exists, that installing from source would require a Rust and MSVC toolchain, that `--only-binary=:all:` is a necessary fail-closed control against selecting it, and that a platform without a compatible wheel must fail rather than fall back to a source build. The erratum changed no closure member, pin, license, risk acceptance, or Security and Execution Design rule, and the Windows CPython 3.11+ wheel conclusion is unchanged. **It grants no authorization for S2 or any later stage.** |
 | **Executed** | Nothing. No package was downloaded, installed, vendored, or built; no wheelhouse was created; `.venv`, `pyproject.toml`, code, tests, and schemas are unchanged. |
 
-### S2 — Manifest change and installation — NOT STARTED
+### S2 — Manifest change and installation — **COMPLETED 2026-07-22**
 
 | Field | Value |
 |---|---|
@@ -58,6 +58,12 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 | Deliverable | Updated manifest; a reproducible install performed from a single official PyPI source. |
 | Acceptance | Installation uses exact pins, `--require-hashes`, one official index, and `--only-binary=:all:`; the resulting environment contains exactly the closure plus the pre-existing test tooling; `requires-python` remains `>=3.11`. |
 | Prohibited | Extras; extra index URLs; source builds; vendoring; lockfile creation as policy. |
+| **Evidence** | `docs/et-026-s2-manifest-and-wheelhouse-install-record.md` |
+| **Pre-change gate** | Advisory re-check on 2026-07-22 returned zero for all eight pins on both OSV and the GitHub Advisory Database, validated against control packages. All twelve required artifacts re-read from official PyPI matched the S1 hashes exactly, none yanked, and the declared dependency graph was unchanged. No drift, so S2 proceeded. |
+| **Outcome** | **PASS.** `pyproject.toml` declares `[project.dependencies]` as exactly the eight approved packages at their approved pins, with the `typing-extensions` marker preserved; `requires-python` unchanged at `>=3.11`. A hash-pinned `requirements-et026.txt` was created at the repository root, the project having no prior requirements convention. A `wheelhouse/` of **12 wheels, 1,367,369 bytes, zero source distributions** was built for `win_amd64` across CPython 3.11 to 3.15, every file byte-level SHA-256 verified against the S1 record with zero mismatches. Offline install via `--no-index --find-links wheelhouse --require-hashes` returned exit 0 and selected `rpds_py-2026.6.3-cp314-cp314-win_amd64.whl`, matching interpreter 3.14.2 AMD64. `pip check` reports no broken requirements. The environment holds 14 packages: 7 applicable closure members plus the 7 pre-existing test tooling packages, with **zero extras and zero missing**. `typing-extensions` is correctly absent on 3.14 by its marker. Neither `format` extra was used. `pytest -q` passes at **116**. |
+| **Finding** | pip evaluates environment markers against the **running** interpreter, not `--python-version`, so `typing-extensions` was skipped in all five download runs and the wheelhouse would have been incomplete for the 3.11 and 3.12 targets. Resolved by a separate download using the **same** controls — exact pin, `--require-hashes`, `--only-binary=:all:`, single official index — with a marker-free temporary requirements file held outside the repository and deleted afterwards. **No control was relaxed.** Rebuilding on a 3.13+ host requires repeating that invocation. |
+| **Git artifacts** | `requirements-et026.txt` is **version controlled** as the S2 reproducible install artifact; it is hash-pinned and auditable, and it is **not** a lockfile policy, which remains `TBD` under DR-002-G. `wheelhouse/` is an **untracked local binary artifact**, never staged and never committed, since it is fully reconstructible from `requirements-et026.txt` and official PyPI. `.gitignore` was **not** modified, so `wheelhouse/` stays visible in `git status` rather than being silently hidden. |
+| **Not done** | No module, test, or schema was modified. No `FormatChecker` was wired into any validator. S3 through S8 remain unauthorized. |
 
 ### S3 — Fixed local schema loading — NOT STARTED
 
@@ -119,7 +125,7 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 |---|---|---|
 | 1 | Pinned install record with per-artifact hashes | **Delivered 2026-07-22** — `docs/et-026-s1-supply-chain-and-wheelhouse-record.md` sections 1 to 4; hashes from PyPI metadata, byte-level confirmation deferred to S2 |
 | 2 | Windows CPython 3.11+ wheelhouse procedure | **Delivered 2026-07-22 as design only** — same record, section 6; not executed |
-| 3 | `pyproject.toml` `[project.dependencies]` declaration | Not started |
+| 3 | `pyproject.toml` `[project.dependencies]` declaration | **Delivered 2026-07-22** — eight approved packages at approved pins; supported by the version-controlled `requirements-et026.txt` and by a hash-verified `wheelhouse/` that stays local and untracked |
 | 4 | Schema-executing `ResearchValidator` in `war_pro/research/foundation.py` | Not started |
 | 5 | Extended `tests/test_research_foundation.py` | Not started |
 | 6 | ET-026 Completion Report | Not started |
@@ -129,7 +135,7 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 ## Definition of Done
 
 - [x] S1 dependency verification and wheelhouse procedure complete. — 2026-07-22, evidence `docs/et-026-s1-supply-chain-and-wheelhouse-record.md`
-- [ ] S2 manifest declares exactly the approved closure and installs reproducibly.
+- [x] S2 manifest declares exactly the approved closure and installs reproducibly. — 2026-07-22, evidence `docs/et-026-s2-manifest-and-wheelhouse-install-record.md`
 - [ ] S3 schema loads only from the closed set of fixed in-repository paths.
 - [ ] S4 `FormatChecker` enabled, `date-time` registration asserted, fail-closed proven.
 - [ ] S5 structure and semantic split established, including the two REQ-11803 retentions.
@@ -195,3 +201,5 @@ REQ-11801 through REQ-11808; RCR-001 (`4fb204d`); ADR-0008 (`ae69bfe`); EDS-001,
 | 1.0.0 | 2026-07-22 | Initial ET-026 planning baseline. All stages recorded as not started. No implementation performed. |
 | 1.1.0 | 2026-07-22 | S1 executed and recorded as completed; evidence in `docs/et-026-s1-supply-chain-and-wheelhouse-record.md`. Verification only — nothing downloaded, installed, or built. Recorded the ADR-0008 `rpds-py` sdist correction as needing a separate decision. S2 through S8 remain not started and await authorization. |
 | 1.1.1 | 2026-07-22 | Recorded that the ADR-0008 `rpds-py` sdist finding was resolved by a separately authorized narrow factual erratum, ADR-0008 revision `1.0.1-accepted`. No S1 verification result changed. S2 through S8 remain not started and still require separate authorization. |
+| 1.2.0 | 2026-07-22 | S2 executed and recorded as completed; evidence in `docs/et-026-s2-manifest-and-wheelhouse-install-record.md`. Manifest declared, wheelhouse built and hash-verified, offline install completed, `pip check` clean, 116 regression tests passing. Recorded the pip environment-marker finding and its no-relaxation resolution. No module, test, or schema was modified. S3 through S8 remain not started and still require separate authorization. |
+| 1.2.1 | 2026-07-22 | Recorded the version-control decision for the S2 artifacts: `requirements-et026.txt` is committed as the reproducible install artifact and is not a lockfile policy; `wheelhouse/` stays an untracked local binary artifact with `.gitignore` unchanged. No technical evidence, test figure, closure member, or stage status changed. |

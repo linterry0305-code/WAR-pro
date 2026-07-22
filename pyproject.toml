@@ -4,6 +4,24 @@ version = "0.1.0"
 description = "Offline, evidence-first data pipeline for the WUZHI investment skill."
 requires-python = ">=3.11"
 
+# Mandatory runtime dependency closure approved by ADR-0008 (Accepted 2026-07-22, ae69bfe)
+# and authorized by RCR-001 (4fb204d). Exactly these eight packages at these pins.
+# Adding, removing, or re-pinning any entry requires a new architecture decision.
+# jsonschema[format] and jsonschema[format-nongpl] are prohibited: the former pulls in
+# GPLv3+ rfc3987. rfc3339-validator is declared directly because jsonschema registers
+# its date-time format checker only when that import succeeds.
+# Install with exact pins, --require-hashes and --only-binary=:all: from requirements-et026.txt.
+dependencies = [
+    "jsonschema==4.26.0",
+    "attrs==26.1.0",
+    "jsonschema-specifications==2025.9.1",
+    "referencing==0.37.0",
+    "rpds-py==2026.6.3",
+    "typing-extensions==4.16.0 ; python_version < '3.13'",
+    "rfc3339-validator==0.1.4",
+    "six==1.17.0",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
