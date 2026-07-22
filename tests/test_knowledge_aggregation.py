@@ -109,6 +109,8 @@ def test_aggregation_fails_closed_when_a_constituent_fails_et020_validation() ->
 
 
 def test_validator_rejects_content_merge_provenance() -> None:
+    # `aggregation_mode` and the four non-action flags are enforced by the schema's `const`
+    # keyword since ET-027 S5; the Python checks that used to duplicate them were removed.
     record = _valid_record()
     record["provenance"]["aggregation_mode"] = "content_merge"
     record["provenance"]["content_modified"] = True
@@ -118,20 +120,22 @@ def test_validator_rejects_content_merge_provenance() -> None:
 
     findings = _findings(_rehashed(record))
 
-    assert "provenance.aggregation_mode: must be reference_graph_only" in findings
+    assert "schema:provenance.aggregation_mode: const" in findings
     for flag in ("content_modified", "duplicates_removed", "conflicts_resolved", "trust_decision_made"):
-        assert f"provenance.{flag}: must be exactly False" in findings
+        assert f"schema:provenance.{flag}: const" in findings
 
 
-def test_validator_rejects_truthy_lookalike_non_action_flags() -> None:
-    record = _valid_record()
-    record["provenance"]["content_modified"] = 0
-    record["provenance"]["conflicts_resolved"] = "false"
+def test_validator_rejects_falsy_lookalike_non_action_flags() -> None:
+    # REQ-11908 requires measured falsy-lookalike proof, not truthiness inference: 0, "0", "false",
+    # "False", None, and True must all be rejected by the schema's `const: false`, exactly as the
+    # removed Python `is not False` check used to reject them.
+    for lookalike in (0, "0", "false", "False", None, True, 1):
+        record = _valid_record()
+        record["provenance"]["content_modified"] = lookalike
 
-    findings = _findings(_rehashed(record))
+        findings = _findings(_rehashed(record))
 
-    assert "provenance.content_modified: must be exactly False" in findings
-    assert "provenance.conflicts_resolved: must be exactly False" in findings
+        assert "schema:provenance.content_modified: const" in findings, lookalike
 
 
 def test_validator_rejects_emptied_record_scoped_declarations() -> None:
@@ -158,12 +162,15 @@ def test_validator_rejects_declarations_bound_to_an_unknown_knowledge_record() -
 
 
 def test_validator_rejects_undeclared_top_level_runtime_field() -> None:
+    # `additionalProperties: false` is enforced by the schema since ET-027 S5; the Python
+    # whitelist check that used to duplicate it was removed.
     record = _valid_record()
     record["ranking_score"] = 0.87
 
     findings = _findings(_rehashed(record))
 
-    assert "ranking_score: is not an Aggregation Contract field" in findings
+    assert "schema:<root>: additionalProperties" in findings
+    assert "ranking_score: is not an Aggregation Contract field" not in findings
 
 
 def test_validator_rejects_constituent_validation_inconsistent_with_reference_graph() -> None:
@@ -290,7 +297,9 @@ def test_s2_valid_records_pass_and_undeclared_fields_are_rejected() -> None:
     tampered = _valid_record()
     tampered["ranking_score"] = 0.87
 
-    assert "ranking_score: is not an Aggregation Contract field" in _findings(_rehashed(tampered))
+    # The undeclared-field rejection moved from a Python whitelist to the schema's
+    # `additionalProperties: false` at ET-027 S5; see test_validator_rejects_undeclared_top_level_runtime_field.
+    assert "schema:<root>: additionalProperties" in _findings(_rehashed(tampered))
 
 
 def test_s3_format_checker_is_attached_to_the_fixed_schema_validator() -> None:
@@ -324,20 +333,16 @@ def test_s3_builder_fails_closed_when_the_date_time_checker_is_missing(monkeypat
     assert "annotation-only" in str(excinfo.value)
 
 
-def test_s3_valid_records_pass_and_existing_python_checks_remain_effective() -> None:
-    # This test asserted the S3 boundary (schema not yet reached from validate()) that S4 is
-    # authorized to cross, mirroring the ET-026 S4->S5 boundary-test supersession. It is narrowed
-    # here to what remains true after S4: the module-level validator carries the format checker,
-    # and existing Python-only checks are unaffected. The generated_at schema-execution proof now
-    # lives in test_s4_invalid_date_time_produces_a_schema_format_finding.
+def test_s3_format_checker_remains_attached_and_valid_records_still_pass() -> None:
+    # This test asserted the S3 boundary (schema not yet reached from validate()) that S4 was
+    # authorized to cross, then narrowed at S4 to a since-removed Python-only tampered-record
+    # assertion. Narrowed again at S5: that assertion duplicated a check the schema now performs
+    # (see test_validator_rejects_undeclared_top_level_runtime_field). What remains true from S3
+    # is the format checker attachment and that valid records still pass.
     assert "date-time" in aggregation._AGGREGATED_KNOWLEDGE_RECORD_SCHEMA_VALIDATOR.format_checker.checkers
 
     valid = AggregatedKnowledgeValidator().validate(_valid_record())
     assert valid.status == "valid" and valid.findings == ()
-
-    tampered = _valid_record()
-    tampered["ranking_score"] = 0.87
-    assert "ranking_score: is not an Aggregation Contract field" in _findings(_rehashed(tampered))
 
 
 def test_s3_no_public_interface_or_shape_changed() -> None:
@@ -453,7 +458,11 @@ def test_s4_schema_findings_are_sorted_and_reproducible() -> None:
     assert schema_findings == ["schema:<root>: additionalProperties", "schema:generated_at: format"]
 
 
-def test_s4_existing_python_validation_helpers_still_invoked() -> None:
+def test_s5_retained_semantic_helpers_still_invoked_and_superseded_checks_removed() -> None:
+    # Supersedes test_s4_existing_python_validation_helpers_still_invoked: at S4 nothing could be
+    # deleted, so `fullmatch` (powering the now-removed version/content_hash pattern checks) was
+    # required to still be present. S5 removes exactly those checks, so this AST scan now asserts
+    # the opposite for `fullmatch` while still requiring every helper with no schema equivalent.
     import ast
     import textwrap
 
@@ -467,5 +476,262 @@ def test_s4_existing_python_validation_helpers_still_invoked() -> None:
             elif isinstance(node.func, ast.Attribute):
                 calls.add(node.func.attr)
 
-    for required_call in ("_schema_findings", "_provenance_findings", "_declaration_findings", "_hash", "_hash_material", "fullmatch"):
-        assert required_call in calls, f"{required_call} was removed from validate(); no existing check may be deleted at S4"
+    for required_call in ("_schema_findings", "_provenance_findings", "_declaration_findings", "_hash", "_hash_material"):
+        assert required_call in calls, f"{required_call} was removed from validate(); it has no schema equivalent and must remain"
+
+    assert "fullmatch" not in calls, (
+        "fullmatch is still called in validate(); the schema-duplicated version/content_hash "
+        "pattern checks it powered should have been removed at S5"
+    )
+
+
+# --- S5 removal matrix: measured equivalence evidence gathered before any removal -----------------
+#
+# | Fact                                                          | Result                                    |
+# |----------------------------------------------------------------|-------------------------------------------|
+# | Schema root `required` vs the former `_CONTRACT_FIELDS`        | Identical, 11 entries, same order          |
+# | Schema `version` pattern vs the former `_SEMVER`                | Byte-identical pattern strings             |
+# | Schema `content_hash` pattern vs the former `_HASH`             | Byte-identical                             |
+# | Schema `contract_version` const vs `AGGREGATION_CONTRACT_VERSION` | Identical                               |
+# | Schema `const: false` vs Python `is not False`                 | Agreed on all probed values: True, 0, "0", |
+# |                                                                  | "false", "False", None, 1                  |
+# | `knowledge_references`/`source_registry_references`/declaration | `type: array` + `minItems: 2`, matching     |
+# | collections                                                     | the former type/minimum-length guards       |
+# | `knowledge_reference`/`source_reference`/`citation_reference`/  | `type: object` on every `$defs` item schema, |
+# | `coverage`/`gaps` `$defs`                                       | matching the former per-item "must be an    |
+# |                                                                  | object" guards                              |
+# | `provenance.constituent_validation`                             | `type: array, minItems: 2` only — **no**    |
+# |                                                                  | `items` sub-schema, so per-item shape and    |
+# |                                                                  | value rules have no schema equivalent        |
+# | `source_registry_references` length vs `knowledge_references`  | Not expressible (only each array's own      |
+# | length; positional `source_id`/`version` correspondence         | `minItems: 2` exists, no cross-field rule)   |
+
+
+def test_s5_removed_root_required_check_is_still_rejected_by_the_schema() -> None:
+    for field in ("aggregation_id", "provenance"):
+        record = _valid_record()
+        del record[field]
+
+        findings = _findings(_rehashed(record))
+
+        assert "schema:<root>: required" in findings
+        assert f"{field}: required" not in findings
+
+
+def test_s5_removed_contract_version_check_is_still_rejected_by_the_schema() -> None:
+    record = _valid_record()
+    record["contract_version"] = "war-pro/knowledge/other-contract/9.9"
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:contract_version: const" in findings
+    assert "contract_version: incompatible" not in findings
+
+
+def test_s5_removed_version_pattern_check_is_still_rejected_by_the_schema() -> None:
+    record = _valid_record()
+    record["version"] = "not-a-version"
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:version: pattern" in findings
+    assert "version: must be semantic version" not in findings
+
+
+def test_s5_removed_content_hash_pattern_check_is_still_rejected_by_the_schema() -> None:
+    # A malformed content_hash can never equal the canonical SHA-256 digest, so the schema
+    # `pattern` finding and the retained Python canonical-hash finding always fire together
+    # through the formal validate() path; they cannot be observed in isolation here (see the
+    # module-level validator test below for the isolated proof).
+    record = _valid_record()
+    record["content_hash"] = "not-a-hash"
+
+    report = AggregatedKnowledgeValidator().validate(record)
+
+    assert report.status == "invalid"
+    assert "schema:content_hash: pattern" in report.findings
+    assert "content_hash: must be a SHA-256 hexadecimal hash" not in report.findings
+    assert "content_hash: does not match canonical reference graph" in report.findings
+
+
+def test_s5_content_hash_pattern_keyword_independently_effective_via_module_level_validator() -> None:
+    record = _valid_record()
+    record["content_hash"] = "not-a-hash"
+
+    errors = list(aggregation._AGGREGATED_KNOWLEDGE_RECORD_SCHEMA_VALIDATOR.iter_errors(record))
+
+    matches = [e for e in errors if e.validator == "pattern" and list(e.absolute_path) == ["content_hash"]]
+    assert len(matches) == 1
+
+
+def test_s5_removed_knowledge_references_minimum_check_is_still_rejected_by_the_schema() -> None:
+    record = _valid_record()
+    record["knowledge_references"] = record["knowledge_references"][:1]
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:knowledge_references: minItems" in findings
+    assert "knowledge_references: requires at least two independent references" not in findings
+
+
+def test_s5_removed_reference_item_shape_check_is_still_rejected_by_the_schema() -> None:
+    knowledge_side = _valid_record()
+    knowledge_side["knowledge_references"][0] = "not-an-object"
+
+    findings = _findings(_rehashed(knowledge_side))
+
+    assert "schema:knowledge_references[0]: type" in findings
+    assert "reference[0]: must be an object" not in findings
+
+    source_side = _valid_record()
+    source_side["source_registry_references"][0] = "not-an-object"
+
+    findings = _findings(_rehashed(source_side))
+
+    assert "schema:source_registry_references[0]: type" in findings
+    assert "reference[0]: must be an object" not in findings
+
+
+def test_s5_removed_provenance_shape_check_is_still_rejected_by_the_schema() -> None:
+    record = _valid_record()
+    record["provenance"] = "not-an-object"
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:provenance: type" in findings
+    assert "provenance: must be an object" not in findings
+
+
+def test_s5_removed_constituent_validation_array_check_is_still_rejected_by_the_schema() -> None:
+    record = _valid_record()
+    record["provenance"]["constituent_validation"] = "not-a-list"
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:provenance.constituent_validation: type" in findings
+    assert "provenance.constituent_validation: must be an array" not in findings
+
+
+@pytest.mark.parametrize("field", ("citation_references", "coverage_declarations", "gap_declarations"))
+def test_s5_removed_declaration_array_check_is_still_rejected_by_the_schema(field: str) -> None:
+    record = _valid_record()
+    record[field] = "not-a-list"
+
+    findings = _findings(_rehashed(record))
+
+    assert f"schema:{field}: type" in findings
+    assert f"{field}: must be an array" not in findings
+
+
+@pytest.mark.parametrize("field", ("citation_references", "coverage_declarations", "gap_declarations"))
+def test_s5_removed_declaration_item_shape_check_is_still_rejected_by_the_schema(field: str) -> None:
+    record = _valid_record()
+    record[field][0] = "not-an-object"
+
+    findings = _findings(_rehashed(record))
+
+    assert f"schema:{field}[0]: type" in findings
+    assert f"{field}[0]: must be an object" not in findings
+
+
+# --- S5: the nine protected Python semantic checks, re-verified effective post-removal -----------
+
+
+def test_s5_source_registry_reference_length_correspondence_remains_effective_with_zero_schema_findings() -> None:
+    record = _valid_record()
+    record["source_registry_references"].pop()
+
+    findings = _findings(_rehashed(record))
+
+    assert "source_registry_references: one source reference is required for each Knowledge reference" in findings
+    assert [item for item in findings if item.startswith("schema:")] == []
+
+
+def test_s5_source_version_positional_correspondence_remains_effective_with_zero_schema_findings() -> None:
+    # `source_id` positional correspondence is already proven zero-schema-findings by
+    # test_s4_existing_python_only_semantic_checks_remain_effective_with_zero_schema_findings;
+    # this covers the sibling `version` correspondence check with the same proof shape.
+    record = _valid_record()
+    record["source_registry_references"][0]["version"] = "9.9.9"
+
+    findings = _findings(_rehashed(record))
+
+    assert "reference[0]: source_registry_version mismatch" in findings
+    assert [item for item in findings if item.startswith("schema:")] == []
+
+
+def test_s5_constituent_validation_length_correspondence_remains_effective_with_zero_schema_findings() -> None:
+    record = _valid_record()
+    record["provenance"]["constituent_validation"].pop()
+
+    findings = _findings(_rehashed(record))
+
+    assert "provenance.constituent_validation: requires one entry for each Knowledge reference" in findings
+    assert [item for item in findings if item.startswith("schema:")] == []
+
+
+def test_s5_constituent_validation_multiset_correspondence_remains_effective_with_zero_schema_findings() -> None:
+    record = _valid_record()
+    record["provenance"]["constituent_validation"][0]["knowledge_id"] = "knw-not-in-this-graph"
+
+    findings = _findings(_rehashed(record))
+
+    assert "provenance.constituent_validation: does not match the reference graph" in findings
+    assert [item for item in findings if item.startswith("schema:")] == []
+
+
+# `overall_status == valid` is already proven zero-schema-findings by
+# test_s4_existing_python_only_semantic_checks_remain_effective_with_zero_schema_findings.
+
+
+@pytest.mark.parametrize("field", ("citation_references", "coverage_declarations", "gap_declarations"))
+def test_s5_declaration_length_correspondence_remains_effective_with_zero_schema_findings(field: str) -> None:
+    record = _valid_record()
+    record[field].pop()
+
+    findings = _findings(_rehashed(record))
+
+    assert f"{field}: requires one declaration for each Knowledge reference" in findings
+    assert [item for item in findings if item.startswith("schema:")] == []
+
+
+def test_s5_declaration_knowledge_id_multiset_correspondence_remains_effective_with_zero_schema_findings() -> None:
+    record = _valid_record()
+    record["coverage_declarations"][0]["knowledge_id"] = "knw-not-in-this-graph"
+
+    findings = _findings(_rehashed(record))
+
+    assert "coverage_declarations: does not match the reference graph" in findings
+    assert [item for item in findings if item.startswith("schema:")] == []
+
+
+def test_s5_canonical_content_hash_recomputation_remains_independent_and_effective() -> None:
+    # Well-formed pattern (satisfies the schema), but not the canonical digest: proves this
+    # protection is independent of, and not replaced by, the schema.
+    record = _valid_record()
+    record["content_hash"] = "b" * 64
+
+    report = AggregatedKnowledgeValidator().validate(record)
+
+    assert report.status == "invalid"
+    assert report.findings == ("content_hash: does not match canonical reference graph",)
+
+
+def test_s5_constituent_validation_item_shape_check_has_no_schema_equivalent_and_remains_effective() -> None:
+    # The schema declares no `items` sub-schema for `constituent_validation` (confirmed above),
+    # so this per-item shape guard has no schema equivalent and is retained beyond the eight named
+    # REQ-11903 checks and canonical content_hash recomputation.
+    record = _valid_record()
+    record["provenance"]["constituent_validation"][0] = "not-an-object"
+
+    findings = _findings(_rehashed(record))
+
+    assert "provenance.constituent_validation[0]: must be an object" in findings
+    assert [item for item in findings if item.startswith("schema:")] == []
+
+
+def test_s5_valid_record_still_passes_with_no_findings_after_removal() -> None:
+    report = AggregatedKnowledgeValidator().validate(_valid_record())
+
+    assert report.status == "valid"
+    assert report.findings == ()

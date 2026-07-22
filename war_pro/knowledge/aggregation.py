@@ -23,13 +23,10 @@ from .validation import KnowledgeValidationPipeline, KnowledgeValidationReport, 
 AGGREGATION_CONTRACT_VERSION = "war-pro/knowledge/aggregated-knowledge/1.0"
 AGGREGATION_VALIDATION_VERSION = "war-pro/knowledge/aggregation-validation/1.0"
 _SEMVER = re.compile(r"^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$")
-_HASH = re.compile(r"^[a-f0-9]{64}$")
-_CONTRACT_FIELDS = (
-    "aggregation_id", "version", "generated_at", "contract_version", "content_hash",
-    "knowledge_references", "source_registry_references", "citation_references",
-    "coverage_declarations", "gap_declarations", "provenance",
-)
-_NON_ACTION_FLAGS = ("content_modified", "duplicates_removed", "conflicts_resolved", "trust_decision_made")
+# The contract's field list, its required members, the `version`/`content_hash` patterns, and the
+# `contract_version` constant all live in the published schema (ET-027 S5). No second whitelist,
+# pattern, or constant is kept here. This tuple only names the collections whose multiset
+# correspondence to `knowledge_references` is a Python semantic rule the schema cannot express.
 _RECORD_SCOPED_DECLARATIONS = ("citation_references", "coverage_declarations", "gap_declarations")
 
 # The loadable schema set is closed and resolved from this module's own location. There is no
@@ -113,34 +110,26 @@ class AggregatedKnowledgeValidator:
     """Validate only the Aggregation Contract and provenance graph, not source meaning."""
 
     def validate(self, aggregation_record: Mapping[str, Any]) -> AggregationValidationReport:
+        # Structure is the schema's responsibility: presence, undeclared fields, types, constants,
+        # patterns, and array bounds all come from `_schema_findings`. Python adds only the
+        # semantic rules the published schema cannot express (ET-027 S5 removal matrix).
         findings: list[str] = []
         findings.extend(_schema_findings(aggregation_record))
-        for field in _CONTRACT_FIELDS:
-            if field not in aggregation_record:
-                findings.append(f"{field}: required")
-        for field in sorted(set(aggregation_record) - set(_CONTRACT_FIELDS)):
-            findings.append(f"{field}: is not an Aggregation Contract field")
-        if aggregation_record.get("contract_version") != AGGREGATION_CONTRACT_VERSION:
-            findings.append("contract_version: incompatible")
-        if not isinstance(aggregation_record.get("version"), str) or not _SEMVER.fullmatch(aggregation_record["version"]):
-            findings.append("version: must be semantic version")
-        if not isinstance(aggregation_record.get("content_hash"), str) or not _HASH.fullmatch(aggregation_record["content_hash"]):
-            findings.append("content_hash: must be a SHA-256 hexadecimal hash")
         references = aggregation_record.get("knowledge_references")
         sources = aggregation_record.get("source_registry_references")
-        if not isinstance(references, list) or len(references) < 2:
-            findings.append("knowledge_references: requires at least two independent references")
-        if not isinstance(sources, list) or len(sources) != len(references or []):
-            findings.append("source_registry_references: one source reference is required for each Knowledge reference")
-        if isinstance(references, list) and isinstance(sources, list) and len(references) == len(sources):
-            for index, (record, source) in enumerate(zip(references, sources, strict=True)):
-                if not isinstance(record, Mapping) or not isinstance(source, Mapping):
-                    findings.append(f"reference[{index}]: must be an object")
-                    continue
-                if record.get("source_registry_id") != source.get("source_id"):
-                    findings.append(f"reference[{index}]: source_registry_id mismatch")
-                if record.get("source_registry_version") != source.get("version"):
-                    findings.append(f"reference[{index}]: source_registry_version mismatch")
+        if isinstance(references, list) and isinstance(sources, list):
+            if len(sources) != len(references):
+                findings.append("source_registry_references: one source reference is required for each Knowledge reference")
+            else:
+                for index, (record, source) in enumerate(zip(references, sources, strict=True)):
+                    if not isinstance(record, Mapping) or not isinstance(source, Mapping):
+                        # Reported by the schema as `schema:knowledge_references[i]: type` or
+                        # `schema:source_registry_references[i]: type`; skip the positional compare.
+                        continue
+                    if record.get("source_registry_id") != source.get("source_id"):
+                        findings.append(f"reference[{index}]: source_registry_id mismatch")
+                    if record.get("source_registry_version") != source.get("version"):
+                        findings.append(f"reference[{index}]: source_registry_version mismatch")
         findings.extend(_provenance_findings(aggregation_record.get("provenance"), references))
         findings.extend(_declaration_findings(aggregation_record, references))
         expected_hash = _hash(_hash_material(aggregation_record))
@@ -286,8 +275,9 @@ def _schema_findings(aggregation_record: Any) -> list[str]:
 
     Each finding names the failing location and the JSON Schema keyword that rejected it, so the
     text stays stable across library message wording. Results are de-duplicated and sorted, so the
-    output never depends on the validator's iteration order. ET-027 S4 adds these findings
-    alongside the existing Python checks; S5 removes the checks the schema already covers.
+    output never depends on the validator's iteration order. These findings are now the sole
+    source of structural/format enforcement; the Python checks the schema already covered were
+    removed at ET-027 S5, leaving only the semantic rules the schema cannot express.
     """
     return sorted(
         {
@@ -323,22 +313,21 @@ def _edges(references: Any) -> list[tuple[str, str]] | None:
 
 def _provenance_findings(provenance: Any, references: Any) -> list[str]:
     if not isinstance(provenance, Mapping):
-        return ["provenance: must be an object"]
-    findings: list[str] = []
-    if provenance.get("aggregation_mode") != "reference_graph_only":
-        findings.append("provenance.aggregation_mode: must be reference_graph_only")
-    for flag in _NON_ACTION_FLAGS:
-        if provenance.get(flag) is not False:
-            findings.append(f"provenance.{flag}: must be exactly False")
+        # Reported by the schema as `schema:provenance: type`; skip the semantic checks.
+        return []
     evidence = provenance.get("constituent_validation")
     if not isinstance(evidence, list):
-        return [*findings, "provenance.constituent_validation: must be an array"]
+        # Reported by the schema as `schema:provenance.constituent_validation: type`; skip.
+        return []
     edges = _edges(references)
     if edges is None or len(evidence) != len(edges):
-        return [*findings, "provenance.constituent_validation: requires one entry for each Knowledge reference"]
+        return ["provenance.constituent_validation: requires one entry for each Knowledge reference"]
+    findings: list[str] = []
     observed: list[tuple[str, str]] = []
     for index, item in enumerate(evidence):
         if not isinstance(item, Mapping):
+            # The schema declares no `items` sub-schema for `constituent_validation`, so it cannot
+            # express this shape rule; it remains an independent Python protection.
             findings.append(f"provenance.constituent_validation[{index}]: must be an object")
             continue
         if item.get("overall_status") != KnowledgeValidationStatus.VALID.value:
@@ -356,15 +345,15 @@ def _declaration_findings(record: Mapping[str, Any], references: Any) -> list[st
     for field in _RECORD_SCOPED_DECLARATIONS:
         entries = record.get(field)
         if not isinstance(entries, list):
-            findings.append(f"{field}: must be an array")
+            # Reported by the schema as `schema:{field}: type`; skip the semantic check.
             continue
         if expected is None or len(entries) != len(expected):
             findings.append(f"{field}: requires one declaration for each Knowledge reference")
             continue
         observed: list[str] = []
-        for index, entry in enumerate(entries):
+        for entry in entries:
             if not isinstance(entry, Mapping):
-                findings.append(f"{field}[{index}]: must be an object")
+                # Reported by the schema as `schema:{field}[i]: type`; skip.
                 continue
             observed.append(str(entry.get("knowledge_id")))
         if len(observed) == len(expected) and sorted(observed) != expected:
