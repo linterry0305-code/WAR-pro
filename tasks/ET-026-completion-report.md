@@ -3,15 +3,24 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-026 |
-| Status | **Completed — pending IR-021 review** |
+| Status | **Closed — IR-021 approved** |
 | Date | 2026-07-22 |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-001, Approved 2026-07-22, commit `4fb204d` |
 | Related requirements | REQ-11801 through REQ-11808 |
-| Review | IR-021 — **evidence submitted below; decision not made by the implementer** |
+| Review | IR-021 — **Approved (unconditional) by Architecture / Implementation Review** |
 
-**This report records what was implemented and tested. It is not a closure record.** ET-026 is not closed. IR-021 has not issued a decision. No approval is declared here.
+## Closure
+
+| Field | Value |
+|---|---|
+| IR-021 decision | **Approve** (unconditional) |
+| Decided by | Architecture / Implementation Review |
+| Evidence baseline | S8 submission commit `35a98c250fb559869d174ca1276edfcec7b1562f` |
+| Independent verification | `pip check` clean; `pytest -q` — **156 passed** |
+
+This report originally recorded S1 through S7 implementation evidence and the S8 evidence submission, before any decision existed. That evidence is unchanged below. **The decision above was issued by Architecture / Implementation Review; it is not, and has never been, self-declared by the ET-026 implementer.** Full detail is in `tasks/IR-021-et-026-research-record-schema-runtime-validation-pilot.md` Decision Record.
 
 ## Purpose
 
@@ -40,7 +49,7 @@ ADR-0008 records the architecture judgement; IR-021 does not re-open it. RCR-001
 | S5 | `4bc5708` — `feat(et-026): enforce research schema at runtime` | `ResearchValidator.validate()` executes the schema validator and routes structural/format violations into `findings` as sorted `schema:{path}: {keyword}` entries; the two REQ-11803 checks proven still Python-only and effective | Same files; focused 28 passed, full regression 133 passed |
 | S6 | `9e02766` — `refactor(et-026): consolidate research validation under schema` | 13 duplicated Python structure checks removed, matched one-to-one to the schema constraint that replaces each; the two REQ-11803 checks and four other semantic-only groups retained | Same files; 19-row removal matrix; focused 44 passed, full regression 149 passed |
 | S7 | `44f9c44` — `test(et-026): complete schema validation coverage` | 24/24 schema constraint coverage matrix; format, retrieval-boundary, and no-network-I/O tests added; no production code changed | `tests/test_research_foundation.py` only; focused 51 passed, full regression 156 passed |
-| S8 | Not yet committed | This report, IR-021 evidence, and traceability update | `tasks/ET-026-completion-report.md`, `tasks/IR-021-...md`, `spec/governance/traceability-matrix.md` |
+| S8 | `35a98c25` — `docs(et-026): submit IR-021 evidence package` (evidence submission); closure decision recorded 2026-07-22, not itself a code commit | This report, IR-021 evidence, and traceability update | `tasks/ET-026-completion-report.md`, `tasks/IR-021-...md`, `spec/governance/traceability-matrix.md` |
 
 Full detail for each stage, including design notes, boundary proofs, and per-stage outcome statements, is recorded in `tasks/ET-026-research-record-schema-runtime-validation-pilot.md`. This report does not restate it; it summarizes and cross-references it.
 
@@ -121,23 +130,23 @@ No production code, test, schema, manifest, or `wheelhouse/` file was touched at
 
 ## What this report does not do
 
-- It does not declare IR-021 approved, conditionally approved, or returned. That decision belongs to the reviewer.
-- It does not close ET-026.
+- It does not itself decide IR-021's outcome. The Decision recorded in the Closure section above was issued by Architecture / Implementation Review; this report transcribes that recorded decision, it does not declare it.
 - It does not modify `war_pro/research/foundation.py`, `tests/test_research_foundation.py`, any file under `schemas/`, `pyproject.toml`, `requirements-et026.txt`, or `wheelhouse/`.
 - It does not begin, plan, or scope any work beyond ET-026, including the second pilot on the Aggregation contract.
 
 ## Self review
 
-- [x] EDS-001 lifecycle and ET boundary followed; S1 through S7 completed in order before this report was written.
+- [x] EDS-001 lifecycle and ET boundary followed; S1 through S7 completed in order before this report was written, and S8 evidence was submitted before any decision existed.
 - [x] Every S1–S7 outcome cited here matches the corresponding stage record in `tasks/ET-026-research-record-schema-runtime-validation-pilot.md`; no figure is restated differently.
 - [x] The S6 removal matrix and the S7 coverage matrix are cited, not repeated in full, to avoid a second, divergent copy.
 - [x] The `content_hash` logical limitation is recorded as a documented limitation, not omitted or claimed solved.
 - [x] Advisory results are recorded without being described as zero risk.
 - [x] No prohibited runtime capability was found on inspection.
-- [x] No self-approval: `Status` is recorded as **Completed — pending IR-021 review**, not Closed or Approved, and no IR-021 decision is entered anywhere in this report.
+- [x] No self-approval: the Closure section's Decision — Approve, unconditional — was issued by Architecture / Implementation Review, cited here with its evidence baseline commit and independent verification figures; it was not entered, declared, or self-graded by the ET-026 implementer.
 
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-07-22 | Initial ET-026 Completion Report. Records S1 through S7 evidence and the S8 documentation deliverables. Status: Completed — pending IR-021 review. No IR-021 decision recorded. |
+| 1.1.0 | 2026-07-22 | Recorded IR-021's Decision Record: Approve, unconditional, decided by Architecture / Implementation Review, evidence baseline commit `35a98c25`, all 19 checks Pass, independent verification `pip check` clean and `pytest -q` 156 passed. Status changed to Closed — IR-021 approved. All S1–S7 evidence and figures above are unchanged. This decision was issued by the reviewer, not self-declared by the ET-026 implementer. |
