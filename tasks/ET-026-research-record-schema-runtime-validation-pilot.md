@@ -3,7 +3,7 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-026 |
-| Status | **In progress — S2 completed; awaiting authorization for S3** |
+| Status | **In progress — S3 completed; awaiting authorization for S4** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-001, Approved 2026-07-22, commit `4fb204d` |
@@ -12,7 +12,7 @@
 | Architecture impact | Low and contained — see `ET-026-architecture-impact-assessment.md` |
 | Backward compatibility | Maintained |
 
-**S1 and S2 are complete. S3 through S8 have not started.** The approved closure is declared in `pyproject.toml`, a hash-verified wheelhouse exists, and the closure is installed in `.venv`. **No module, test, or schema has been modified**, and no schema execution or `FormatChecker` has been wired into any validator. S3 requires a separate authorization.
+**S1 to S3 are complete. S4 through S8 have not started.** The approved closure is declared in `pyproject.toml` and installed in `.venv`, and the Research Record schema is loaded once from a fixed in-repository path. **No schema is executed during validation**: `FormatChecker` is not enabled, `date-time` is not checked, `jsonschema.validate` and `iter_errors` are never called, and no structural result reaches `findings`. Files under `schemas/` are unchanged. S4 requires a separate authorization.
 
 ## Background
 
@@ -65,7 +65,7 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 | **Git artifacts** | `requirements-et026.txt` is **version controlled** as the S2 reproducible install artifact; it is hash-pinned and auditable, and it is **not** a lockfile policy, which remains `TBD` under DR-002-G. `wheelhouse/` is an **untracked local binary artifact**, never staged and never committed, since it is fully reconstructible from `requirements-et026.txt` and official PyPI. `.gitignore` was **not** modified, so `wheelhouse/` stays visible in `git status` rather than being silently hidden. |
 | **Not done** | No module, test, or schema was modified. No `FormatChecker` was wired into any validator. S3 through S8 remain unauthorized. |
 
-### S3 — Fixed local schema loading — NOT STARTED
+### S3 — Fixed local schema loading — **COMPLETED 2026-07-22**
 
 | Field | Value |
 |---|---|
@@ -73,6 +73,12 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 | Deliverable | A single, centralized schema-loading and validation call site. |
 | Acceptance | The loadable set is closed and declared in code; the schema is read once and reused; no public interface accepts a schema parameter; no caller can supply, override, inject, or select a schema; disabling schema execution is a one-line change. |
 | Prohibited | Remote `$ref` resolution; HTTP or HTTPS retrieval; dynamic or caller-derived URIs; externally sourced schema documents; re-reading the schema per record; caching outside process memory. |
+| **Files changed** | `war_pro/research/foundation.py`, `tests/test_research_foundation.py` |
+| **Design** | `_SCHEMA_DIRECTORY = Path(__file__).resolve().parents[2] / "schemas" / "research"` derives the location from this module's own file, so it does not depend on the working directory, an environment variable, a configuration file, or any caller input. `_SCHEMA_PATHS` is a `MappingProxyType` holding exactly one entry, `research_record`, making the loadable set closed, readable in code, and immutable at runtime. `_RESEARCH_RECORD_SCHEMA` is parsed **once at module import** and returned by the private accessor `_research_record_schema()`, which is the single attachment point where S4 will enable `FormatChecker` and S5 will let structural results reach `findings`. |
+| **Outcome** | **PASS.** The schema resolves to the one in-repository file and is loaded once; repeated access returns the identical object. `validate()` **does not call the accessor**, proven by a test that replaces it with a function that raises and still observes a `valid` result. `jsonschema` is **not imported** by the module and appears in no attribute, so no schema execution is reachable. Validation outcomes are byte-for-byte unchanged. |
+| **Boundary** | No registry, resolver, version negotiation, dynamic URI, remote `$ref`, HTTP or HTTPS retrieval, or network I/O. No per-record re-read and no cache outside process memory. Schema content, data contract, Builder, public interfaces, and the `status` / `validation_version` / `findings` report shape are all unchanged. |
+| **Tests** | 6 added: closed path set derived from the package and immutable; single load with identical reuse; zero schema file reads during validation and building; no public interface exposes a schema parameter and `war_pro.research.__all__` is unchanged; the accessor is never called during validation; validation outcomes unchanged. Focused file **17 passed**, full regression **122 passed** (116 pre-existing plus 6 new). |
+| **Not done** | `FormatChecker` not enabled, `date-time` not checked, `jsonschema.validate` and `iter_errors` never called, no structural result reaches `findings`. S4 through S8 remain unauthorized. |
 
 ### S4 — FormatChecker and `date-time` fail-closed — NOT STARTED
 
@@ -126,7 +132,7 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 | 1 | Pinned install record with per-artifact hashes | **Delivered 2026-07-22** — `docs/et-026-s1-supply-chain-and-wheelhouse-record.md` sections 1 to 4; hashes from PyPI metadata, byte-level confirmation deferred to S2 |
 | 2 | Windows CPython 3.11+ wheelhouse procedure | **Delivered 2026-07-22 as design only** — same record, section 6; not executed |
 | 3 | `pyproject.toml` `[project.dependencies]` declaration | **Delivered 2026-07-22** — eight approved packages at approved pins; supported by the version-controlled `requirements-et026.txt` and by a hash-verified `wheelhouse/` that stays local and untracked |
-| 4 | Schema-executing `ResearchValidator` in `war_pro/research/foundation.py` | Not started |
+| 4 | Schema-executing `ResearchValidator` in `war_pro/research/foundation.py` | **Partial, S3 portion delivered 2026-07-22** — closed fixed-path loading, single load with in-process reuse, and the centralized accessor that S4 and S5 will attach to. Schema execution itself is not delivered and is not authorized. |
 | 5 | Extended `tests/test_research_foundation.py` | Not started |
 | 6 | ET-026 Completion Report | Not started |
 | 7 | IR-021 evidence package | Not started |
@@ -136,7 +142,7 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 
 - [x] S1 dependency verification and wheelhouse procedure complete. — 2026-07-22, evidence `docs/et-026-s1-supply-chain-and-wheelhouse-record.md`
 - [x] S2 manifest declares exactly the approved closure and installs reproducibly. — 2026-07-22, evidence `docs/et-026-s2-manifest-and-wheelhouse-install-record.md`
-- [ ] S3 schema loads only from the closed set of fixed in-repository paths.
+- [x] S3 schema loads only from the closed set of fixed in-repository paths. — 2026-07-22, 6 tests, full regression 122 passed
 - [ ] S4 `FormatChecker` enabled, `date-time` registration asserted, fail-closed proven.
 - [ ] S5 structure and semantic split established, including the two REQ-11803 retentions.
 - [ ] S6 superseded Python structure checks removed with no duplication remaining.
@@ -203,3 +209,4 @@ REQ-11801 through REQ-11808; RCR-001 (`4fb204d`); ADR-0008 (`ae69bfe`); EDS-001,
 | 1.1.1 | 2026-07-22 | Recorded that the ADR-0008 `rpds-py` sdist finding was resolved by a separately authorized narrow factual erratum, ADR-0008 revision `1.0.1-accepted`. No S1 verification result changed. S2 through S8 remain not started and still require separate authorization. |
 | 1.2.0 | 2026-07-22 | S2 executed and recorded as completed; evidence in `docs/et-026-s2-manifest-and-wheelhouse-install-record.md`. Manifest declared, wheelhouse built and hash-verified, offline install completed, `pip check` clean, 116 regression tests passing. Recorded the pip environment-marker finding and its no-relaxation resolution. No module, test, or schema was modified. S3 through S8 remain not started and still require separate authorization. |
 | 1.2.1 | 2026-07-22 | Recorded the version-control decision for the S2 artifacts: `requirements-et026.txt` is committed as the reproducible install artifact and is not a lockfile policy; `wheelhouse/` stays an untracked local binary artifact with `.gitignore` unchanged. No technical evidence, test figure, closure member, or stage status changed. |
+| 1.3.0 | 2026-07-22 | S3 executed and recorded as completed. Fixed in-repository schema path derived from the module location, closed and immutable path set, single load at import with in-process reuse, and a centralized accessor left deliberately unwired. 6 tests added; focused 17 passed, full regression 122 passed. Schema is not executed during validation, `FormatChecker` is not enabled, and `jsonschema` is not imported. S4 through S8 remain not started and still require separate authorization. |

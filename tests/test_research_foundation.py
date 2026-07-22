@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from copy import deepcopy
 from datetime import datetime, timezone
+import inspect
 import json
 from pathlib import Path
+from typing import Mapping
 
 import pytest
 
@@ -11,6 +13,7 @@ from war_pro.knowledge.aggregation import AggregationInput, KnowledgeAggregation
 from war_pro.knowledge.historical import HistoricalDataAdapter, HistoricalMarketDataInput
 from war_pro.knowledge.macro import MacroDataAdapter, MacroEconomicDataInput
 from war_pro.research import ResearchBuilder, ResearchValidator
+from war_pro.research import foundation
 from war_pro.research.foundation import _hash, _hash_material
 from war_pro.platform import ContractError
 
@@ -187,6 +190,82 @@ def test_validator_accepts_an_untampered_research_record() -> None:
 
     assert report.status == "valid"
     assert report.findings == ()
+
+
+def test_s3_schema_path_is_closed_and_derived_from_the_package() -> None:
+    expected = Path(foundation.__file__).resolve().parents[2] / "schemas" / "research" / "research_record.schema.json"
+
+    assert list(foundation._SCHEMA_PATHS) == ["research_record"]
+    assert foundation._SCHEMA_PATHS["research_record"] == expected
+    assert expected.is_file()
+
+    with pytest.raises(TypeError):
+        foundation._SCHEMA_PATHS["anything_else"] = expected
+
+
+def test_s3_schema_is_loaded_once_and_reused() -> None:
+    first = foundation._research_record_schema()
+    second = foundation._research_record_schema()
+
+    assert first is second
+    assert first is foundation._RESEARCH_RECORD_SCHEMA
+    assert first["$id"] == "war-pro/research/research-record/1.0"
+
+
+def test_s3_validation_never_re_reads_the_schema_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    reads: list[str] = []
+    original = Path.read_text
+
+    def counting_read_text(self: Path, *args: object, **kwargs: object) -> str:
+        reads.append(str(self))
+        return original(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Path, "read_text", counting_read_text)
+
+    record = _record()
+    for _ in range(3):
+        assert ResearchValidator().validate(record).status == "valid"
+    ResearchBuilder().build(_aggregation(), TIME)
+
+    assert reads == []
+
+
+def test_s3_no_public_interface_can_supply_or_select_a_schema() -> None:
+    from war_pro import research
+
+    for callable_under_test in (ResearchBuilder.__init__, ResearchBuilder.build, ResearchValidator.validate):
+        names = list(inspect.signature(callable_under_test).parameters)
+        assert not [name for name in names if "schema" in name.lower()]
+
+    assert research.__all__ == [
+        "ResearchBuilder",
+        "ResearchRecordArtifact",
+        "ResearchValidationReport",
+        "ResearchValidator",
+    ]
+    assert not [name for name in dir(research) if "schema" in name.lower()]
+
+
+def test_s3_schema_is_not_executed_during_validation(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail_if_called() -> Mapping[str, object]:
+        raise AssertionError("schema execution is S4/S5 work and is not authorized in S3")
+
+    monkeypatch.setattr(foundation, "_research_record_schema", fail_if_called)
+
+    report = ResearchValidator().validate(_record())
+
+    assert report.status == "valid"
+    assert report.findings == ()
+
+
+def test_s3_leaves_validation_outcomes_unchanged() -> None:
+    valid = ResearchValidator().validate(_record())
+    assert valid.status == "valid" and valid.findings == ()
+
+    tampered = _record()
+    tampered["ranking_score"] = 0.91
+
+    assert "ranking_score: is not a Research Record field" in _findings(_rehashed(tampered))
 
 
 def test_research_schema_is_versioned() -> None:

@@ -7,7 +7,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
 import json
+from pathlib import Path
 import re
+from types import MappingProxyType
 from typing import Any, Mapping
 
 from war_pro.knowledge.aggregation import (
@@ -30,6 +32,29 @@ _CONTRACT_FIELDS = (
 )
 _RECORD_SCOPED_DECLARATIONS = ("citation_references", "coverage_declarations", "gap_declarations")
 _VALIDATION_EVIDENCE_FIELDS = ("aggregation_validation_version", "aggregation_validation_status", "constituent_validation")
+
+# The loadable schema set is closed and resolved from this module's own location. There is no
+# registry, resolver, version negotiation, dynamic URI, remote $ref, or network retrieval, and
+# no caller may supply, override, or select a schema.
+_SCHEMA_DIRECTORY = Path(__file__).resolve().parents[2] / "schemas" / "research"
+_SCHEMA_PATHS: Mapping[str, Path] = MappingProxyType(
+    {"research_record": _SCHEMA_DIRECTORY / "research_record.schema.json"}
+)
+# Read once at import and reused for the life of the process; never re-read per record and
+# never cached outside process memory.
+_RESEARCH_RECORD_SCHEMA: dict[str, Any] = json.loads(
+    _SCHEMA_PATHS["research_record"].read_text(encoding="utf-8-sig")
+)
+
+
+def _research_record_schema() -> Mapping[str, Any]:
+    """Return the single in-process Research Record schema.
+
+    This is the one place schema execution will be attached: S4 enables `FormatChecker` here and
+    S5 lets structural results reach `findings`. Neither is authorized yet, so nothing on the
+    validation path calls this function.
+    """
+    return _RESEARCH_RECORD_SCHEMA
 
 
 @dataclass(frozen=True, slots=True)
