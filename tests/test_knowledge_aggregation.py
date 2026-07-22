@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 import inspect
 import json
 from pathlib import Path
+import re
+import socket
 from typing import Mapping
 
 import pytest
@@ -735,3 +737,174 @@ def test_s5_valid_record_still_passes_with_no_findings_after_removal() -> None:
 
     assert report.status == "valid"
     assert report.findings == ()
+
+
+# --- S6: full 35-constraint schema coverage matrix, local-$ref traversal, no-network proof --------
+#
+# The schema declares 35 non-`type` structural/format keyword occurrences (additionalProperties x7,
+# required x7, pattern x5, const x8, minItems x7, format x1), each capable of independently raising
+# a jsonschema ValidationError, plus 6 local `#/$defs/...` `$ref` occurrences and 33 `type`
+# declarations (verified programmatically by walking the schema document). See the S6 coverage
+# matrix in the ET-027 task document for the full 35-row table mapping each occurrence to its
+# trigger, expected finding, and test.
+
+
+@pytest.mark.parametrize(
+    "field",
+    ("knowledge_references", "source_registry_references", "citation_references", "coverage_declarations", "gap_declarations"),
+)
+def test_s6_nested_reference_additionalProperties_is_independently_rejected(field: str) -> None:
+    record = _valid_record()
+    record[field][0]["unexpected_extra_field"] = "x"
+
+    findings = _findings(_rehashed(record))
+
+    assert f"schema:{field}[0]: additionalProperties" in findings
+
+
+def test_s6_provenance_additionalProperties_is_independently_rejected() -> None:
+    record = _valid_record()
+    record["provenance"]["unexpected_extra_field"] = "x"
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:provenance: additionalProperties" in findings
+
+
+_LOCAL_REF_REQUIRED_TRIGGERS = (
+    ("knowledge_references", 0, "knowledge_id", "knowledge_references[0]"),
+    ("source_registry_references", 0, "source_id", "source_registry_references[0]"),
+    ("citation_references", 0, "citations", "citation_references[0]"),
+    ("coverage_declarations", 0, "coverage", "coverage_declarations[0]"),
+    ("gap_declarations", 0, "gaps", "gap_declarations[0]"),
+)
+
+
+@pytest.mark.parametrize("field,index,missing_key,pointer", _LOCAL_REF_REQUIRED_TRIGGERS)
+def test_s6_local_ref_is_resolved_and_executed_against_instance_data(field: str, index: int, missing_key: str, pointer: str) -> None:
+    # Each `$ref` target's own `required` constraint only fires if jsonschema actually resolves and
+    # executes that reference against the corresponding instance location — direct traversal proof
+    # for five of the six local `#/$defs/...` references (the sixth, `provenance`, is proven below).
+    # This also serves as the coverage-matrix evidence for each `$defs`' `required` keyword.
+    record = _valid_record()
+    del record[field][index][missing_key]
+
+    findings = _findings(_rehashed(record))
+
+    assert f"schema:{pointer}: required" in findings
+
+
+def test_s6_provenance_ref_is_resolved_and_executed_against_instance_data() -> None:
+    record = _valid_record()
+    del record["provenance"]["aggregation_mode"]
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:provenance: required" in findings
+
+
+def test_s6_knowledge_content_hash_pattern_is_independently_rejected() -> None:
+    record = _valid_record()
+    record["knowledge_references"][0]["knowledge_content_hash"] = "not-a-hash"
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:knowledge_references[0].knowledge_content_hash: pattern" in findings
+
+
+def test_s6_source_metadata_hash_pattern_is_independently_rejected() -> None:
+    record = _valid_record()
+    record["source_registry_references"][0]["source_metadata_hash"] = "not-a-hash"
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:source_registry_references[0].source_metadata_hash: pattern" in findings
+
+
+def test_s6_knowledge_contract_version_const_is_independently_rejected() -> None:
+    record = _valid_record()
+    record["knowledge_references"][0]["knowledge_contract_version"] = "war-pro/other-contract/9.9"
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:knowledge_references[0].knowledge_contract_version: const" in findings
+
+
+@pytest.mark.parametrize(
+    "field", ("source_registry_references", "citation_references", "coverage_declarations", "gap_declarations")
+)
+def test_s6_declaration_collection_minItems_is_independently_rejected(field: str) -> None:
+    record = _valid_record()
+    record[field] = record[field][:1]
+
+    findings = _findings(_rehashed(record))
+
+    assert f"schema:{field}: minItems" in findings
+
+
+def test_s6_citations_minItems_is_independently_rejected() -> None:
+    record = _valid_record()
+    record["citation_references"][0]["citations"] = []
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:citation_references[0].citations: minItems" in findings
+
+
+def test_s6_constituent_validation_minItems_is_independently_rejected() -> None:
+    record = _valid_record()
+    record["provenance"]["constituent_validation"] = record["provenance"]["constituent_validation"][:1]
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:provenance.constituent_validation: minItems" in findings
+
+
+def test_s6_schema_declares_only_the_six_local_ref_targets_and_no_dynamic_reference_keywords() -> None:
+    schema = json.loads(Path("schemas/knowledge/aggregated_knowledge_record.schema.json").read_text(encoding="utf-8"))
+    forbidden = ("$dynamicRef", "$recursiveRef", "$dynamicAnchor", "$recursiveAnchor")
+    refs: list[str] = []
+
+    def scan(node: object) -> None:
+        if isinstance(node, dict):
+            for keyword in forbidden:
+                assert keyword not in node, f"{keyword} present in schema"
+            if "$ref" in node:
+                refs.append(node["$ref"])
+            for value in node.values():
+                scan(value)
+        elif isinstance(node, list):
+            for item in node:
+                scan(item)
+
+    scan(schema)
+
+    assert sorted(refs) == sorted(
+        [
+            "#/$defs/knowledge_reference",
+            "#/$defs/source_reference",
+            "#/$defs/citation_reference",
+            "#/$defs/coverage",
+            "#/$defs/gaps",
+            "#/$defs/provenance",
+        ]
+    )
+    assert all(re.fullmatch(r"#/\$defs/[A-Za-z_][A-Za-z0-9_]*", ref) for ref in refs)
+
+
+def test_s6_validation_and_aggregation_perform_no_network_io(monkeypatch: pytest.MonkeyPatch) -> None:
+    def blocked(*args: object, **kwargs: object) -> None:
+        raise AssertionError("network socket construction attempted during validation or aggregation")
+
+    monkeypatch.setattr(socket, "socket", blocked)
+
+    valid_report = AggregatedKnowledgeValidator().validate(_valid_record())
+    assert valid_report.status == "valid"
+
+    invalid_record = _valid_record()
+    invalid_record["generated_at"] = "not-a-timestamp"
+    invalid_report = AggregatedKnowledgeValidator().validate(_rehashed(invalid_record))
+    assert invalid_report.status == "invalid"
+
+    artifact = KnowledgeAggregationEngine().aggregate(_inputs(), TIME)
+    assert artifact.aggregation_validation.status == "valid"
