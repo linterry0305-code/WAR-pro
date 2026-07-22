@@ -1,0 +1,182 @@
+# ET-027 — Aggregation Contract JSON Schema Runtime Validation Pilot
+
+| Metadata | Value |
+|---|---|
+| Task | ET-027 |
+| Status | **Planned — work not started** |
+| Governing standard | EDS-001 |
+| Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
+| Requirement authorization | RCR-002, Approved 2026-07-22, commit `9ade957` |
+| Related requirements | REQ-11901 through REQ-11908 |
+| Review | IR-022 |
+| Architecture impact | Low and contained — see `ET-027-architecture-impact-assessment.md` |
+| Backward compatibility | Maintained (anticipated) |
+
+**No stage has started. This document records the planned stages only. Creating this planning document is not implementation authorization for any stage, and does not itself begin S1.** All facts about the schema, the current Python validator, and their relationship cited below were gathered in a read-only audit performed before RCR-002 and are re-verified, not assumed, at S1.
+
+## Background
+
+The Aggregation Contract currently has two independent interpretations: the published JSON Schema (`schemas/knowledge/aggregated_knowledge_record.schema.json`) and the hand-written `AggregatedKnowledgeValidator`. EDS-VAL-001 prohibits exactly that, requiring validation to consume existing authoritative rules and not create a second interpretation of the same contract.
+
+ADR-0008 named this contract the intended second pilot but explicitly deferred authorization to a separate requirement-change step. RCR-002 supplied that step and created REQ-11901 through REQ-11908, mirroring the ET-026 / RCR-001 pattern for the Research Record contract, which IR-019 and IR-020 had already shown the cost of this duplication for both hardened v1.1 contracts.
+
+RCR-002's own audit (2026-07-22) found the schema declares **68 keyword occurrences** capable of independently raising a `jsonschema` validation error — **33 `type`** and **35 non-`type`** structural/format constraints — of which at least **6 are enforced by the schema today but nowhere in the running Python validator** (`aggregation_id` pattern, `generated_at` format, nested `knowledge_content_hash` / `source_metadata_hash` patterns, nested `contract_version` consts, `citations` `minItems`, and nested `additionalProperties`). Beyond that verified-unenforced set, further Python checks *appear* duplicated with schema constraints on inspection, but the exact equivalence and any resulting removal is **not** established by that audit — it is this task's S5 obligation, proven check by check before deletion (REQ-11908).
+
+Unlike the Research Record schema (zero `$ref`), this schema contains **six local `$ref` occurrences**, all in the exact form `#/$defs/<name>`. RCR-002 approved same-document fragment resolution as a boundary condition, on the explicit requirement that this task prove, by test, that all six are traversed with no network I/O — not by inspection alone.
+
+## Objective
+
+Make the published Aggregation Contract JSON Schema executable at runtime for the Aggregation Contract only, and reduce `AggregatedKnowledgeValidator` to the semantic rules JSON Schema cannot express, without changing the contract, schema content, record shape, or public interface.
+
+## Architecture Boundary
+
+**Allowed:** `war_pro/knowledge/aggregation.py`; `tests/test_knowledge_aggregation.py`; ET-027 and IR-022 governance documents; traceability updates for REQ-11901 through REQ-11908.
+
+**Forbidden:** `war_pro/research/` and the Research Record contract, which ET-026 already closed; ET-018 through ET-023 and the Data Adapter foundations; the v1.0 frozen path `war_pro/data`, `war_pro/evidence`, `war_pro/presentation` and their schemas and tests; any file under `schemas/`; `pyproject.toml`, `requirements-et026.txt`, and `wheelhouse/`; CI configuration; lockfile policy; ADR-0008 and RCR-002 themselves; ET-024, ET-025, ET-026, IR-019, IR-020, IR-021; D5 (carrying Aggregation non-action provenance flags into the Research Record); any general-purpose validation framework, schema registry, schema resolver, or schema version negotiation; any remote, dynamic, or externally sourced schema reference; any AI, analysis, inference, summary, recommendation, decision, scoring, ranking, fusion, conflict resolution, trust decision, search, repository, scheduler, database, cache, or network capability.
+
+## Required Work
+
+All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin before its predecessor is complete and reviewable.
+
+### S1 — Dependency and schema-boundary re-verification (read-only) — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Re-confirm, without installing anything, that the approved eight-package closure has not drifted since RCR-002, and re-confirm the schema's `$ref` / dynamic-reference / `format` inventory exactly as RCR-002 recorded it. |
+| Deliverable | A re-verification record: `pip check` result, exact closure comparison against `pyproject.toml`, and a fresh programmatic scan of the schema for `$ref`, `$dynamicRef`, `$recursiveRef`, `$dynamicAnchor`, `$recursiveAnchor`, and `format`. |
+| Acceptance | The installed set matches the RCR-002 closure exactly, with no addition, removal, or re-pin; the schema scan reproduces RCR-002's findings (six `#/$defs/...` references, zero dynamic-reference keywords, one `format: date-time` on `generated_at`) byte for byte. |
+| Prohibited | Installing, upgrading, downgrading, or removing any package; building or touching `wheelhouse/`; modifying `pyproject.toml` or `requirements-et026.txt`; modifying any file under `schemas/`. |
+
+### S2 — Fixed local schema loading — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Load `schemas/knowledge/aggregated_knowledge_record.schema.json` from a closed set of fixed in-repository paths resolved relative to the package, mirroring the ET-026 S3 design in `war_pro/knowledge/aggregation.py`. Build the single module-level pre-configured schema validator. |
+| Deliverable | A single, centralized schema-loading and validator-construction call site. `validate()` is **not yet** modified to call it. |
+| Acceptance | The loadable set is closed and declared in code; the schema is read once and reused; no public interface accepts a schema parameter; no caller can supply, override, inject, or select a schema; the module-level validator resolves all six local `$ref` occurrences without error at construction time. |
+| Prohibited | Remote `$ref` resolution; HTTP or HTTPS retrieval; dynamic or caller-derived URIs; externally sourced schema documents; re-reading the schema per record; caching outside process memory; wiring the validator into `validate()`. |
+
+### S3 — FormatChecker and `date-time` fail-closed — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Enable `jsonschema.FormatChecker` explicitly on the S2 validator and guarantee the `date-time` checker is genuinely active for the `generated_at` constraint. |
+| Deliverable | Format enforcement wired into the S2 validator construction, with a runtime assertion that the `date-time` checker is registered. |
+| Acceptance | If the `date-time` checker is not registered, validator construction fails closed with `ContractError` rather than degrading to annotation-only behaviour, mirroring ET-026 S4. |
+| Prohibited | Relying on default `format` behaviour, which is annotation-only; executing the schema against any record at this stage. |
+
+### S4 — Structure to schema, semantics retained in Python — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Wire the S2/S3 validator into `AggregatedKnowledgeValidator.validate()`. Schema-derived findings are added to the report; **no existing Python check is removed yet.** |
+| Deliverable | `AggregatedKnowledgeValidator.validate()` executing the schema and routing structural/format violations into `findings` as sorted `schema:{path}: {keyword}` entries, alongside the unmodified existing Python findings. |
+| Acceptance | A valid record stays valid with schema findings empty; the six previously-unenforced constraints (identified in Background) newly produce schema findings when violated; every tampered-record test recomputes the canonical `content_hash` first and asserts no `content_hash` finding. |
+| Prohibited | Removing, relaxing, or rewriting any existing Python check; changing the `status` / `validation_version` / `findings` report shape. |
+
+### S5 — Equivalence and removal matrix — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | For each Python check that appears structurally duplicated with a schema constraint, gather measured equivalence evidence (byte-identical pattern comparison, `const`/falsy-lookalike probing, `required`/`additionalProperties` set comparison) **before** removing anything, mirroring ET-026 S6. Remove only checks proven duplicated; retain the eight REQ-11903 semantic checks unconditionally: (1) `source_registry_references` length correspondence to `knowledge_references`; (2) `source_registry_references[i].source_id` positional correspondence to `knowledge_references[i].source_registry_id`; (3) `source_registry_references[i].version` positional correspondence to `knowledge_references[i].source_registry_version`; (4) `provenance.constituent_validation` length correspondence to `knowledge_references`; (5) `provenance.constituent_validation` `(knowledge_id, source_registry_id)` multiset correspondence to `knowledge_references`; (6) every `constituent_validation[i].overall_status` exactly `valid`; (7) length correspondence of `citation_references`, `coverage_declarations`, and `gap_declarations` to `knowledge_references`; (8) `knowledge_id` multiset correspondence of those same three declaration collections to `knowledge_references`. Canonical `content_hash` recomputation is a separate Python semantic protection, retained unconditionally but not one of these eight. |
+| Deliverable | A removal matrix: Python check → schema pointer and keyword → decision (Removed / Retained) → reason → test, for every candidate identified in the RCR-002 audit and any others found during this stage. |
+| Acceptance | No structure rule is enforced in both places after this stage; every removal is matched to the schema constraint that replaces it with measured evidence, not inference; the eight REQ-11903 checks and canonical `content_hash` recomputation are demonstrably **not** removed. |
+| Prohibited | Leaving a duplicated check in place "for safety"; removing a check with no schema equivalent; removing a check based on apparent field-name similarity alone (REQ-11908). |
+
+### S6 — Tests: full coverage, local-`$ref` traversal, no-network proof — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Build a coverage matrix for every one of the schema's non-`type` structural/format constraints (35 at the RCR-002 audit; re-confirmed at S1). **34 of the 35 must be directly and independently triggerable to an invalid result through the formal `AggregatedKnowledgeValidator.validate()` path.** The 35th, `content_hash` `pattern`, is also rejected through that path, but there it necessarily co-occurs with the Python canonical-hash finding — a malformed hash can never simultaneously equal the canonical digest — so its `pattern` keyword must instead be proven independently using the module-level schema validator built at S2, bypassing canonical recomputation. This is a formal-path logical limitation, not a coverage gap. Prove the local-`$ref` boundary by traversing all six permitted references under a blocked-socket test. Re-verify the eight REQ-11903 checks and canonical `content_hash` recomputation remain effective and fire with zero schema findings. |
+| Deliverable | Extended `tests/test_knowledge_aggregation.py`. |
+| Acceptance | 34 non-`type` constraints have a documented trigger and expected finding through the formal validator path, mirroring ET-026 S7's matrix; the `content_hash` pattern constraint is proven instead by an isolated test against the module-level schema validator; a test traverses all six `#/$defs/...` references with `socket.socket` (or equivalent) blocked and asserts zero network I/O; a test scans the raw schema document and asserts no `$ref` value exists outside the `#/$defs/...` form and none of `$dynamicRef`/`$recursiveRef`/`$dynamicAnchor`/`$recursiveAnchor` is present; the existing 156 regression tests pass, with new tests counted separately. |
+| Prohibited | Asserting only that valid input passes; relying on hash mismatch to prove a contract violation; a single-reference spot check standing in for full six-reference traversal. |
+
+### S7 — Completion Report, IR-022 submission — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Evidence assembly and review submission. |
+| Deliverable | ET-027 Completion Report and the IR-022 evidence package. |
+| Acceptance | Traceability updated before IR submission per EDS-TRACE-001; IR-022 decision recorded by the reviewer. |
+| Prohibited | Self-approval; self-closure; writing the Completion Report before S1 through S6 are complete. |
+
+## Deliverables
+
+| # | Deliverable | State |
+|---|---|---|
+| 1 | Dependency-closure and schema-boundary re-verification record (S1) | Not started |
+| 2 | Fixed local schema loading and module-level validator (S2) | Not started |
+| 3 | `FormatChecker` / `date-time` fail-closed enforcement (S3) | Not started |
+| 4 | Schema-executing `AggregatedKnowledgeValidator` in `war_pro/knowledge/aggregation.py` (S4–S5) | Not started |
+| 5 | Extended `tests/test_knowledge_aggregation.py` (S6) | Not started |
+| 6 | ET-027 Completion Report (S7) | Not started |
+| 7 | IR-022 evidence package (S7) | Not started |
+| 8 | Traceability update for REQ-11901 through REQ-11908 (S7) | Not started |
+
+## Definition of Done
+
+- [ ] S1 dependency closure and schema-boundary re-verification complete, read-only, no drift.
+- [ ] S2 schema loads only from the closed set of fixed in-repository paths; module-level validator resolves all six local `$ref`.
+- [ ] S3 `FormatChecker` enabled, `date-time` registration asserted, fail-closed proven.
+- [ ] S4 schema findings routed into `AggregatedKnowledgeValidator.validate()`; no existing Python check removed yet.
+- [ ] S5 equivalence and removal matrix complete; superseded Python structure checks removed with no duplication remaining; the eight REQ-11903 checks and canonical `content_hash` recomputation retained.
+- [ ] S6 full constraint coverage, six-reference `$ref` traversal, and no-network-I/O proof complete; existing 156 regression tests pass.
+- [ ] S7 Completion Report and IR-022 package submitted.
+- [ ] IR-022 approval recorded by the reviewer.
+
+## Runtime Boundary
+
+ET-027 introduces **no** new runtime capability class: it reuses the closure and execution pattern ADR-0008 already approved and ET-026 already exercised. It introduces no AI, LLM, analysis, inference, summary, recommendation, decision, scoring, ranking, fusion, conflict resolution, trust decision, search, repository, scheduler, database, cache, or network capability. Validation must produce no network I/O, including while resolving the schema's six local `$ref` occurrences; this preserves the EDS-RUNTIME-001 prohibition.
+
+## Backward Compatibility
+
+**Maintained (anticipated).** No schema content, `$id`, `schema_version`, record shape, or public interface changes. `KnowledgeAggregationEngine` and the `status` / `validation_version` / `findings` report shape are unchanged. The only anticipated behavioural change is that records invalid under the published schema, which currently pass, will be rejected — a tightening of an already-published contract, not a breaking change. No persistent state or serialization format is affected, so no migration plan is anticipated under GOV-003 normative statement 7.
+
+## Architecture Impact
+
+**Low and contained. Not `None`.** The source of truth for structural validation moves, as it did for ET-026, but this pilot introduces **no new runtime dependency and no new native package** — the closure is reused exactly as declared. The architectural judgement was made in ADR-0008 and RCR-002 and is cited rather than re-argued. See `ET-027-architecture-impact-assessment.md`.
+
+## Validation plan
+
+| Check | Method |
+|---|---|
+| Dependency closure re-verification | `pip check`; exact comparison against the RCR-002 closure table; no install |
+| Schema constraint coverage | Enumerate the schema's non-`type` constraints (35 at RCR-002; re-confirmed at S1); assert 34 can be triggered to an invalid result directly through the formal `AggregatedKnowledgeValidator.validate()` path, and that the `content_hash` pattern constraint is proven independently via the module-level schema validator |
+| Format enforcement | Invalid `generated_at` fails closed; `date-time` checker registration asserted |
+| Contract-grounded failure | Every tampered case recomputes the canonical hash and asserts no `content_hash` finding |
+| No duplicated interpretation | Diff review of removals against the schema constraints that replace them, backed by the S5 equivalence matrix |
+| REQ-11903 retention | Explicit tests for all eight semantic checks named in REQ-11903 |
+| Local-`$ref` boundary | Test traverses all six permitted references with network-socket construction blocked; schema-document scan confirms no reference outside `#/$defs/...` and no dynamic-reference keyword |
+| Runtime boundary | Import and dependency inspection recorded in the Completion Report, mirroring ET-026 |
+
+## Regression plan
+
+Full `pytest -q` must pass. The existing **156** tests (post–ET-026 closure baseline) are the regression baseline; new ET-027 tests are counted separately. No test outside `tests/test_knowledge_aggregation.py` may be modified. Files under `war_pro/data`, `war_pro/evidence`, `war_pro/presentation`, `war_pro/research`, and `schemas/` must show no change, evidenced by `git show --name-only`.
+
+## Risks
+
+| ID | Risk | Severity | Mitigation |
+|---|---|---|---|
+| E1 | The six previously-unenforced schema constraints make currently-valid Aggregation records invalid once wired in | High | S4 wires findings without removing anything first; S5 proves every existing fixture already satisfies the schema before any removal |
+| E2 | S5 removes one of the eight REQ-11903 checks or canonical `content_hash` recomputation, neither of which has a schema equivalent | High | Named explicitly in RCR-002, this document, and the validation plan; IR-022 checks them item by item |
+| E3 | `date-time` silently unenforced because `FormatChecker` is misconfigured | High | S3 runtime registration assertion plus an invalid-value test, mirroring ET-026 S4 |
+| E4 | Local `$ref` resolution is later found to reach outside the schema document, or a future edit to the schema introduces a remote/dynamic reference undetected | High | S6 full six-reference traversal test plus a schema-document scan asserting the closed reference set; re-run at S1 of any future extension |
+| E5 | The schema library becomes an unintended network egress path | High | Closed path set; retrieval prohibitions inherited from ADR-0008 and RCR-002; runtime boundary inspection |
+| E6 | Someone adds, removes, or re-pins a package in the closure without a new architecture decision | Medium | S1 explicitly re-verifies the closure has not drifted; REQ-11905 prohibits any change |
+| E7 | Findings volume grows and makes strict-equality assertions brittle | Low | Finding provenance prefix and coverage matrix, mirroring ET-026 S7 |
+| E8 | The removal matrix relies on apparent field-name similarity instead of measured equivalence | Medium | REQ-11908 and S5 acceptance require documented, line-by-line proof before any removal |
+
+## Explicit prohibitions
+
+ET-027 shall not: install, upgrade, downgrade, or remove any package; build or touch `wheelhouse/`; modify `pyproject.toml` or `requirements-et026.txt`; modify any file under `schemas/`; touch the v1.0 frozen path; touch `war_pro/research/` or reopen the Research Record contract; implement D5; touch ET-018 through ET-023; create CI; decide lockfile policy; introduce cross-file `$ref`, a schema registry, a schema resolver, or schema version negotiation; permit any `$ref` outside the `#/$defs/...` form or any `$dynamicRef`/`$recursiveRef`/`$dynamicAnchor`/`$recursiveAnchor`; self-approve or self-close.
+
+## Traceability
+
+REQ-11901 through REQ-11908; RCR-002 (`9ade957`); ADR-0008 (`ae69bfe`); EDS-001, EDS-ET-001, EDS-VAL-001, EDS-RUNTIME-001, EDS-TRACE-001, EDS-LC-001; reviewed under IR-022.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0.0 | 2026-07-22 | Initial ET-027 planning baseline. All stages recorded as not started. No implementation performed. |

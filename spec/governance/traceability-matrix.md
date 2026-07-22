@@ -277,7 +277,7 @@ ET-026 and IR-021 planning documents were created on 2026-07-22. ET-026 implemen
 
 Approved 2026-07-22 by Product Owner and Architecture Review, under ADR-0008 accepted at commit `ae69bfe`. RCR-002 authorizes the requirement baseline for the second ADR-0008 pilot; the requirement text is unchanged by any later planning step.
 
-ET-027 and IR-022 planning documents have **not** been created. **No requirement below is implemented. ET-027 has not started, IR-022 holds no evidence, and no implementation, installation, or manifest change has occurred.** REQ-11601 through REQ-11610 above are unchanged. Implementation and test locations will be recorded here before IR-022 submission, as required by EDS-TRACE-001.
+ET-027 and IR-022 planning documents were created 2026-07-22 (`tasks/ET-027-aggregation-contract-schema-runtime-validation-pilot.md`, `tasks/IR-022-et-027-aggregation-contract-schema-runtime-validation-pilot.md`, `tasks/ET-027-architecture-impact-assessment.md`). **Creating these planning documents is not implementation authorization. No requirement below is implemented. ET-027 has not started, IR-022 holds no evidence, and no implementation, installation, or manifest change has occurred.** REQ-11601 through REQ-11610 above are unchanged. Implementation and test locations will be recorded here before IR-022 submission, as required by EDS-TRACE-001.
 
 | Requirement | Specification | Implementation / verification | Status |
 |---|---|---|---|
