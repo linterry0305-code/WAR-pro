@@ -3,7 +3,7 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-026 |
-| Status | **Planned — work not started** |
+| Status | **In progress — S1 completed; awaiting authorization for S2** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-001, Approved 2026-07-22, commit `4fb204d` |
@@ -12,7 +12,7 @@
 | Architecture impact | Low and contained — see `ET-026-architecture-impact-assessment.md` |
 | Backward compatibility | Maintained |
 
-**No work item in this task has been executed.** This document is the planning baseline only. No package is installed, no manifest is changed, and no module, test, or schema is modified.
+**S1 is complete and verification-only. S2 through S8 have not started.** No package has been downloaded, installed, vendored, or built; no wheelhouse exists; `pyproject.toml`, `.venv`, and every module, test, and schema are unchanged. S2 requires a separate authorization before any of that may change.
 
 ## Background
 
@@ -36,7 +36,7 @@ Make the published Research Record JSON Schema executable at runtime for the Res
 
 All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin before its predecessor is complete and reviewable.
 
-### S1 — Dependency and supply-chain verification, Windows wheelhouse design — NOT STARTED
+### S1 — Dependency and supply-chain verification, Windows wheelhouse design — **COMPLETED 2026-07-22**
 
 | Field | Value |
 |---|---|
@@ -44,6 +44,11 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 | Deliverable | A pinned install record with hashes, and a written wheelhouse procedure for Windows CPython 3.11+. |
 | Acceptance | Closure matches ADR-0008 exactly; hashes captured on the target platform; OSV and GitHub Advisory re-checked at the pinned versions and the result recorded, without describing an empty result as zero risk; the `rpds-py` Windows wheel for the target interpreter is confirmed to exist. |
 | Prohibited | Adding, removing, or re-pinning any package; using the `format` or `format-nongpl` extra; deciding lockfile policy; creating CI. |
+| **Evidence** | `docs/et-026-s1-supply-chain-and-wheelhouse-record.md`, verified 2026-07-22 from official PyPI, the PyPI Integrity API, OSV, and the GitHub Advisory Database. |
+| **Outcome** | **PASS with recorded limitations.** The eight-package closure matches ADR-0008 exactly; nothing was added, removed, or re-pinned. Licenses are seven MIT and one PSF-2.0, with no copyleft. The closure is self-consistent: every declared runtime dependency resolves inside it. Windows wheels exist for CPython 3.11 through 3.15 on `win_amd64`, `win32`, and `win_arm64`; the current target CPython 3.14.2 AMD64 is served by `rpds_py-2026.6.3-cp314-cp314-win_amd64.whl`, so no local Rust or MSVC toolchain is required. OSV and the GitHub Advisory Database returned no advisory for any pinned version, validated against control packages; that result is explicitly **not** recorded as zero risk. Six of eight artifacts carry PEP 740 provenance matching their upstream repositories; `rfc3339-validator` and `six` have none, which remains an accepted risk under ADR-0008 R12. Both `format` extras are confirmed prohibited. The wheelhouse procedure is **designed and unexecuted**. |
+| **Limitations** | Hashes were read from PyPI metadata rather than computed from downloaded bytes, because S1 prohibits downloading; byte-level confirmation is an S2 step. The advisory result is a 2026-07-22 snapshot and must be re-run before installation. Package source code was not audited. Full detail in section 7 of the evidence record. |
+| **Finding, resolved** | ADR-0008 stated that the `rpds-py` release publishes no sdist. That was incorrect: `rpds_py-2026.6.3.tar.gz` exists on PyPI. A **separately authorized narrow factual erratum** was applied to ADR-0008 on 2026-07-22, revision `1.0.1-accepted`: the closure row now records that an sdist exists, that installing from source would require a Rust and MSVC toolchain, that `--only-binary=:all:` is a necessary fail-closed control against selecting it, and that a platform without a compatible wheel must fail rather than fall back to a source build. The erratum changed no closure member, pin, license, risk acceptance, or Security and Execution Design rule, and the Windows CPython 3.11+ wheel conclusion is unchanged. **It grants no authorization for S2 or any later stage.** |
+| **Executed** | Nothing. No package was downloaded, installed, vendored, or built; no wheelhouse was created; `.venv`, `pyproject.toml`, code, tests, and schemas are unchanged. |
 
 ### S2 — Manifest change and installation — NOT STARTED
 
@@ -112,8 +117,8 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 
 | # | Deliverable | State |
 |---|---|---|
-| 1 | Pinned install record with per-artifact hashes | Not started |
-| 2 | Windows CPython 3.11+ wheelhouse procedure | Not started |
+| 1 | Pinned install record with per-artifact hashes | **Delivered 2026-07-22** — `docs/et-026-s1-supply-chain-and-wheelhouse-record.md` sections 1 to 4; hashes from PyPI metadata, byte-level confirmation deferred to S2 |
+| 2 | Windows CPython 3.11+ wheelhouse procedure | **Delivered 2026-07-22 as design only** — same record, section 6; not executed |
 | 3 | `pyproject.toml` `[project.dependencies]` declaration | Not started |
 | 4 | Schema-executing `ResearchValidator` in `war_pro/research/foundation.py` | Not started |
 | 5 | Extended `tests/test_research_foundation.py` | Not started |
@@ -123,7 +128,7 @@ All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin
 
 ## Definition of Done
 
-- [ ] S1 dependency verification and wheelhouse procedure complete.
+- [x] S1 dependency verification and wheelhouse procedure complete. — 2026-07-22, evidence `docs/et-026-s1-supply-chain-and-wheelhouse-record.md`
 - [ ] S2 manifest declares exactly the approved closure and installs reproducibly.
 - [ ] S3 schema loads only from the closed set of fixed in-repository paths.
 - [ ] S4 `FormatChecker` enabled, `date-time` registration asserted, fail-closed proven.
@@ -188,3 +193,5 @@ REQ-11801 through REQ-11808; RCR-001 (`4fb204d`); ADR-0008 (`ae69bfe`); EDS-001,
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-07-22 | Initial ET-026 planning baseline. All stages recorded as not started. No implementation performed. |
+| 1.1.0 | 2026-07-22 | S1 executed and recorded as completed; evidence in `docs/et-026-s1-supply-chain-and-wheelhouse-record.md`. Verification only — nothing downloaded, installed, or built. Recorded the ADR-0008 `rpds-py` sdist correction as needing a separate decision. S2 through S8 remain not started and await authorization. |
+| 1.1.1 | 2026-07-22 | Recorded that the ADR-0008 `rpds-py` sdist finding was resolved by a separately authorized narrow factual erratum, ADR-0008 revision `1.0.1-accepted`. No S1 verification result changed. S2 through S8 remain not started and still require separate authorization. |
