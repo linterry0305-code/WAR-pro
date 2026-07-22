@@ -268,6 +268,77 @@ def test_s3_leaves_validation_outcomes_unchanged() -> None:
     assert "ranking_score: is not a Research Record field" in _findings(_rehashed(tampered))
 
 
+def test_s4_format_checker_is_attached_to_the_fixed_schema_validator() -> None:
+    validator = foundation._RESEARCH_RECORD_SCHEMA_VALIDATOR
+
+    assert validator.format_checker is not None
+    assert "date-time" in validator.format_checker.checkers
+    assert validator.schema is foundation._research_record_schema()
+    assert foundation._REQUIRED_FORMAT_CHECKERS == ("date-time",)
+
+
+def test_s4_schema_validator_accepts_a_valid_created_at() -> None:
+    record = _record()
+
+    assert list(foundation._RESEARCH_RECORD_SCHEMA_VALIDATOR.iter_errors(record)) == []
+
+
+def test_s4_schema_validator_rejects_an_invalid_created_at() -> None:
+    record = _rehashed({**_record(), "created_at": "not-a-timestamp"})
+
+    errors = list(foundation._RESEARCH_RECORD_SCHEMA_VALIDATOR.iter_errors(record))
+
+    assert [e for e in errors if e.validator == "format" and list(e.absolute_path) == ["created_at"]]
+
+
+def test_s4_builder_fails_closed_when_the_date_time_checker_is_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    class _CheckerWithoutDateTime:
+        checkers = {"email": object()}
+
+    monkeypatch.setattr(foundation, "FormatChecker", lambda: _CheckerWithoutDateTime())
+
+    with pytest.raises(ContractError) as excinfo:
+        foundation._build_schema_validator()
+
+    assert "date-time" in str(excinfo.value)
+    assert "annotation-only" in str(excinfo.value)
+
+
+def test_s4_schema_validator_is_module_level_and_not_rebuilt(monkeypatch: pytest.MonkeyPatch) -> None:
+    builds = []
+    original = foundation._build_schema_validator
+
+    def counting_build() -> object:
+        builds.append(1)
+        return original()
+
+    monkeypatch.setattr(foundation, "_build_schema_validator", counting_build)
+
+    record = _record()
+    for _ in range(3):
+        assert ResearchValidator().validate(record).status == "valid"
+    ResearchBuilder().build(_aggregation(), TIME)
+
+    assert builds == []
+
+
+def test_s4_validation_still_does_not_execute_the_schema(monkeypatch: pytest.MonkeyPatch) -> None:
+    class _ExplodingValidator:
+        def __getattr__(self, name: str) -> object:
+            raise AssertionError("schema execution reaching findings is S5 work and is not authorized")
+
+    monkeypatch.setattr(foundation, "_RESEARCH_RECORD_SCHEMA_VALIDATOR", _ExplodingValidator())
+
+    valid = ResearchValidator().validate(_record())
+    assert valid.status == "valid" and valid.findings == ()
+
+    tampered = _rehashed({**_record(), "created_at": "not-a-timestamp"})
+    report = ResearchValidator().validate(tampered)
+
+    assert report.status == "valid"
+    assert report.findings == ()
+
+
 def test_research_schema_is_versioned() -> None:
     schema = json.loads(Path("schemas/research/research_record.schema.json").read_text(encoding="utf-8"))
 

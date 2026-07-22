@@ -12,6 +12,9 @@ import re
 from types import MappingProxyType
 from typing import Any, Mapping
 
+from jsonschema import FormatChecker
+from jsonschema.validators import validator_for
+
 from war_pro.knowledge.aggregation import (
     AGGREGATION_CONTRACT_VERSION,
     AggregatedKnowledgeValidator,
@@ -50,11 +53,40 @@ _RESEARCH_RECORD_SCHEMA: dict[str, Any] = json.loads(
 def _research_record_schema() -> Mapping[str, Any]:
     """Return the single in-process Research Record schema.
 
-    This is the one place schema execution will be attached: S4 enables `FormatChecker` here and
-    S5 lets structural results reach `findings`. Neither is authorized yet, so nothing on the
-    validation path calls this function.
+    This is the one place schema execution is attached. S4 has built the pre-configured schema
+    validator below; S5 will let its structural results reach `findings`. Nothing on the
+    validation path calls either of them yet.
     """
     return _RESEARCH_RECORD_SCHEMA
+
+
+# `format` is annotation-only in JSON Schema unless a checker is supplied, so a validator built
+# without one would report success while checking nothing. The contract declares `date-time` on
+# `created_at`, and jsonschema registers that checker only when `rfc3339-validator` is importable.
+_REQUIRED_FORMAT_CHECKERS = ("date-time",)
+
+
+def _build_schema_validator() -> Any:
+    """Build the single pre-configured Research Record schema validator, or fail closed.
+
+    Uses the already-loaded schema; no file is read, no schema is selected, and no registry,
+    resolver, dynamic URI, or network retrieval is involved.
+    """
+    format_checker = FormatChecker()
+    missing = tuple(name for name in _REQUIRED_FORMAT_CHECKERS if name not in format_checker.checkers)
+    if missing:
+        raise ContractError(
+            "Research Record schema validation requires these format checkers, which are not "
+            f"registered: {', '.join(missing)}. Install the approved runtime closure, which pins "
+            "rfc3339-validator for date-time. Validation must fail closed rather than degrade to "
+            "annotation-only behaviour."
+        )
+    schema = _research_record_schema()
+    return validator_for(schema)(schema, format_checker=format_checker)
+
+
+# Built once at import and reused; never rebuilt per record.
+_RESEARCH_RECORD_SCHEMA_VALIDATOR = _build_schema_validator()
 
 
 @dataclass(frozen=True, slots=True)
