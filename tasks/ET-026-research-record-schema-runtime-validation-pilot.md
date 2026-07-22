@@ -3,7 +3,7 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-026 |
-| Status | **In progress — S6 completed; awaiting authorization for S7** |
+| Status | **Completed — pending IR-021 review** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-001, Approved 2026-07-22, commit `4fb204d` |
@@ -12,7 +12,7 @@
 | Architecture impact | Low and contained — see `ET-026-architecture-impact-assessment.md` |
 | Backward compatibility | Maintained |
 
-**S1 to S6 are complete. S7 and S8 have not started.** The approved closure is declared in `pyproject.toml` and installed in `.venv`; the Research Record schema is loaded once from a fixed in-repository path; a single pre-configured validator has `FormatChecker` attached with `date-time` proven registered and fails closed at import if it is not; `ResearchValidator.validate()` executes that validator and routes violations into `findings` as sorted `schema:` entries; and every Python structure check the schema already enforces has been removed, along with the field whitelists behind them. **Python now holds only rules the schema cannot express**: both REQ-11803 checks, canonical hash recomputation, validation-evidence semantics, and retention multisets. Files under `schemas/` are unchanged. S7 requires a separate authorization.
+**S1 to S7 are complete. S8's documentation deliverables — the Completion Report, the IR-021 evidence package, and the traceability update — are assembled below, but IR-021 has not issued a decision and ET-026 is not closed.** The approved closure is declared in `pyproject.toml` and installed in `.venv`; the Research Record schema is loaded once from a fixed in-repository path; a single pre-configured validator has `FormatChecker` attached with `date-time` proven registered and fails closed at import if it is not; `ResearchValidator.validate()` executes that validator and routes violations into `findings` as sorted `schema:` entries; and every Python structure check the schema already enforces has been removed, along with the field whitelists behind them. **Python now holds only rules the schema cannot express**: both REQ-11803 checks, canonical hash recomputation, validation-evidence semantics, and retention multisets. Files under `schemas/` are unchanged. All 24 schema constraints are covered by tests. See `tasks/ET-026-completion-report.md` for the consolidated evidence record.
 
 ## Background
 
@@ -241,7 +241,7 @@ REQ-11803 (`test_s6_req_11803_checks_are_retained_and_not_replaced_by_the_schema
 | **Tests** | 7 added, 2 updated. Focused file **51 passed**, full regression **156 passed**. |
 | **Not done** | No schema, record shape, Builder, public interface, report shape, schema finding format, ordering rule, or production code (`war_pro/research/foundation.py`) was changed. No Completion Report or IR-021 evidence package was written. S8 was not started. |
 
-### S8 — Completion Report, IR-021 submission, closure — NOT STARTED
+### S8 — Completion Report, IR-021 submission, closure — **Evidence submitted 2026-07-22; awaiting IR-021 reviewer decision**
 
 | Field | Value |
 |---|---|
@@ -249,6 +249,9 @@ REQ-11803 (`test_s6_req_11803_checks_are_retained_and_not_replaced_by_the_schema
 | Deliverable | ET-026 Completion Report and the IR-021 evidence package. |
 | Acceptance | Traceability updated before IR submission per EDS-TRACE-001; IR-021 decision recorded by the reviewer. |
 | Prohibited | Self-approval; self-closure; writing the Completion Report before S1 through S7 are complete. |
+| **Files changed** | `tasks/ET-026-completion-report.md` (new); `tasks/ET-026-research-record-schema-runtime-validation-pilot.md`; `tasks/IR-021-et-026-research-record-schema-runtime-validation-pilot.md`; `spec/governance/traceability-matrix.md`; `tasks/ET-026-architecture-impact-assessment.md` (reconfirmed against delivered implementation). |
+| **Outcome** | S1 through S7 were complete before this stage began. The Completion Report consolidates the S1–S7 evidence with commit references; the IR-021 evidence package is populated with implementation, test, and traceability evidence, with commit SHAs and Architecture Impact citation, while its Decision and Recommendation fields are left unfilled and marked as reserved for the reviewer; the traceability matrix records REQ-11801 through REQ-11808 as **Implemented — pending IR-021 review**, not Closed or Approved. **This stage does not record an IR-021 decision, does not close ET-026, and does not modify any production code, test, schema, manifest, or `wheelhouse/` file.** |
+| **Not done** | No IR-021 decision. No ET-026 closure. No self-approval. Nothing was committed or pushed by this stage. |
 
 ## Deliverables
 
@@ -257,11 +260,11 @@ REQ-11803 (`test_s6_req_11803_checks_are_retained_and_not_replaced_by_the_schema
 | 1 | Pinned install record with per-artifact hashes | **Delivered 2026-07-22** — `docs/et-026-s1-supply-chain-and-wheelhouse-record.md` sections 1 to 4; hashes from PyPI metadata, byte-level confirmation deferred to S2 |
 | 2 | Windows CPython 3.11+ wheelhouse procedure | **Delivered 2026-07-22 as design only** — same record, section 6; not executed |
 | 3 | `pyproject.toml` `[project.dependencies]` declaration | **Delivered 2026-07-22** — eight approved packages at approved pins; supported by the version-controlled `requirements-et026.txt` and by a hash-verified `wheelhouse/` that stays local and untracked |
-| 4 | Schema-executing `ResearchValidator` in `war_pro/research/foundation.py` | **Delivered 2026-07-22 through S6** — closed fixed-path loading with in-process reuse, a single pre-configured `Draft202012Validator` with `FormatChecker` that fails closed if `date-time` is unregistered, and `validate()` executing it with violations routed into `findings` as sorted `schema:` entries. Every Python structure check the schema already covers has been removed. The only Python rules retained are the two REQ-11803 checks, canonical `content_hash` recomputation, validation-evidence semantics, and retention multisets. S7 and S8 are not started. |
+| 4 | Schema-executing `ResearchValidator` in `war_pro/research/foundation.py` | **Delivered 2026-07-22 through S6** — closed fixed-path loading with in-process reuse, a single pre-configured `Draft202012Validator` with `FormatChecker` that fails closed if `date-time` is unregistered, and `validate()` executing it with violations routed into `findings` as sorted `schema:` entries. Every Python structure check the schema already covers has been removed. The only Python rules retained are the two REQ-11803 checks, canonical `content_hash` recomputation, validation-evidence semantics, and retention multisets. This code deliverable itself was complete at S6; S7 delivered its test coverage (see deliverable #5); S8 evidence — the Completion Report and IR-021 evidence package — was submitted 2026-07-22 and remains pending the IR-021 reviewer's decision. |
 | 5 | Extended `tests/test_research_foundation.py` | **Delivered 2026-07-22** — all 24 schema structural/format constraints independently triggerable through the formal validator (one documented logical exception for `content_hash` pattern, covered by an isolated proof); format, path-closure, no-caller-supplied-schema, no-$ref/dynamic-resolution, and no-network-I/O coverage added; REQ-11803, canonical hash, retention multiset, and validation-evidence semantics re-verified. 7 tests added, 2 updated; focused 51 passed, full regression 156 passed. No production code changed. |
-| 6 | ET-026 Completion Report | Not started |
-| 7 | IR-021 evidence package | Not started |
-| 8 | Traceability update for REQ-11801 through REQ-11808 | Not started |
+| 6 | ET-026 Completion Report | **Submitted 2026-07-22** — `tasks/ET-026-completion-report.md`; consolidates S1–S7 evidence with commit references; Status recorded as Completed — pending IR-021 review, not Closed |
+| 7 | IR-021 evidence package | **Submitted 2026-07-22** — `tasks/IR-021-et-026-research-record-schema-runtime-validation-pilot.md`; implementation, test, commit SHA, Architecture Impact, and runtime-boundary evidence populated; Decision and Recommendation left unfilled for the reviewer |
+| 8 | Traceability update for REQ-11801 through REQ-11808 | **Submitted 2026-07-22** — `spec/governance/traceability-matrix.md`; all eight requirements recorded as Implemented — pending IR-021 review, not Closed or Approved |
 
 ## Definition of Done
 
@@ -272,7 +275,7 @@ REQ-11803 (`test_s6_req_11803_checks_are_retained_and_not_replaced_by_the_schema
 - [x] S5 structure and semantic split established, including the two REQ-11803 retentions. — 2026-07-22, 6 tests added and 1 replaced, full regression 133 passed
 - [x] S6 superseded Python structure checks removed with no duplication remaining. — 2026-07-22, 16 tests added and 4 updated, full regression 149 passed
 - [x] S7 positive, negative, format, retrieval-prohibition, and regression tests pass; existing 116 regression tests pass. — 2026-07-22, 7 tests added and 2 updated, full regression 156 passed
-- [ ] S8 Completion Report and IR-021 package submitted.
+- [x] S8 Completion Report and IR-021 package submitted. — 2026-07-22, `tasks/ET-026-completion-report.md` and `tasks/IR-021-et-026-research-record-schema-runtime-validation-pilot.md` evidence populated; no decision recorded
 - [ ] IR-021 approval recorded by the reviewer.
 
 ## Runtime Boundary
@@ -339,3 +342,4 @@ REQ-11801 through REQ-11808; RCR-001 (`4fb204d`); ADR-0008 (`ae69bfe`); EDS-001,
 | 1.5.0 | 2026-07-22 | S5 executed and recorded as completed. `validate()` now runs the single module-level schema validator and converts structure and format violations into sorted, de-duplicated `schema:{path}: {keyword}` findings; report shape unchanged. `research_id` pattern and `metadata` type become newly enforced. The two REQ-11803 Python-only checks are proven retained and effective, with the schema reporting nothing for those cases. 6 tests added and 1 superseded S4 boundary test replaced; focused 28 passed, full regression 133 passed. No Python check was removed, relaxed, or replaced. S6 through S8 remain not started and still require separate authorization. |
 | 1.6.0 | 2026-07-22 | S6 executed and recorded as completed. A 19-entry removal matrix was produced from measured equivalence evidence. 13 Python structure checks were removed, along with the `_CONTRACT_FIELDS` and `_VALIDATION_EVIDENCE_FIELDS` whitelists, the dead `_HASH` constant, and the unused `AGGREGATION_CONTRACT_VERSION` import, so no second `required` or `additionalProperties` implementation remains. 6 groups were retained, every one a rule the schema cannot express. Coarser schema wording was explicitly rejected as grounds for retention. 16 tests added and 4 updated; focused 44 passed, full regression 149 passed. S7 and S8 remain not started and still require separate authorization. |
 | 1.7.0 | 2026-07-22 | S7 executed and recorded as completed. A 24-row coverage matrix was derived from the schema's 41 keyword occurrences by excluding 17 bare `type` declarations, and every row is independently triggerable through the formal validator except `content_hash` pattern, whose formal-path co-occurrence with the canonical-hash finding is a documented logical impossibility, covered instead by an isolated direct-validator proof. Added coverage for schema loading only from `schemas/`, the raw schema document declaring no `$ref`/`$dynamicRef`/`$recursiveRef`/`$dynamicAnchor`/`$recursiveAnchor`, and no network socket construction across valid, invalid, and `ResearchBuilder` paths. REQ-11803, canonical hash, retention multisets, and validation-evidence semantics re-verified unchanged. 7 tests added and 2 updated; focused 51 passed, full regression 156 passed. No production code was changed. S8 remains not started and still requires separate authorization. |
+| 1.8.0 | 2026-07-22 | S8 documentation deliverables assembled: `tasks/ET-026-completion-report.md` created consolidating S1–S7 evidence with commit references; `tasks/IR-021-et-026-research-record-schema-runtime-validation-pilot.md` populated with implementation, test, commit SHA, Architecture Impact, and runtime-boundary evidence, Decision and Recommendation left unfilled; `spec/governance/traceability-matrix.md` REQ-11801 through REQ-11808 recorded as Implemented — pending IR-021 review; `tasks/ET-026-architecture-impact-assessment.md` reconfirmed against the delivered implementation as Low and contained. Overall status recorded as Completed — pending IR-021 review, not Closed. No production code, test, schema, manifest, or `wheelhouse/` file was changed. No IR-021 decision was recorded, and ET-026 is not closed. |
