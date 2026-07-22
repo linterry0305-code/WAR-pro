@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import inspect
 import json
 from pathlib import Path
+import socket
 from typing import Mapping
 
 import pytest
@@ -152,7 +153,9 @@ def test_validator_rejects_declarations_that_do_not_match_the_knowledge_referenc
     dropped = _record()
     dropped["gap_declarations"].pop()
 
-    assert "gap_declarations: must retain one declaration per Knowledge reference" in _findings(_rehashed(dropped))
+    dropped_findings = _findings(_rehashed(dropped))
+    assert "gap_declarations: must retain one declaration per Knowledge reference" in dropped_findings
+    assert "schema:gap_declarations: minItems" in dropped_findings
 
     resourced = _record()
     resourced["source_registry_references"][0]["source_id"] = "ksrc-not-in-this-record"
@@ -180,6 +183,7 @@ def test_validator_rejects_an_incomplete_aggregation_reference() -> None:
     record["aggregation_reference"]["version"] = "v1"
 
     findings = _findings(_rehashed(record))
+    assert "schema:aggregation_reference: required" in findings
     assert "aggregation_reference.aggregation_id: required" in findings
     assert "aggregation_reference.version: must be semantic version" in findings
 
@@ -600,6 +604,79 @@ def test_s6_valid_fixtures_still_pass_after_removals() -> None:
     artifact = ResearchBuilder().build(_aggregation(), TIME, metadata={"purpose": "s6"})
     assert artifact.research_validation.status == "valid"
     assert artifact.research_validation.findings == ()
+
+
+def test_s7_provenance_missing_member_is_rejected_by_the_schema() -> None:
+    record = _record()
+    del record["provenance"]["source_content_modified"]
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:provenance: required" in findings
+
+
+_S7_MIN_ITEMS_COLLECTIONS = ("citation_references", "source_registry_references", "coverage_declarations")
+
+
+@pytest.mark.parametrize("field", _S7_MIN_ITEMS_COLLECTIONS)
+def test_s7_record_scoped_collections_enforce_minimum_two_items(field: str) -> None:
+    record = _record()
+    record[field] = record[field][:1]
+
+    findings = _findings(_rehashed(record))
+
+    assert f"schema:{field}: minItems" in findings
+
+
+def test_s7_content_hash_pattern_is_independently_provable_at_the_schema_validator_level() -> None:
+    """A malformed `content_hash` can never equal the canonical SHA-256 digest, so the schema
+    `pattern` finding and the Python canonical-hash finding always fire together through the formal
+    `ResearchValidator.validate()` path (see
+    `test_s6_removed_content_hash_format_check_is_still_rejected_by_the_schema`); the two cannot be
+    observed in isolation there. This calls the module-level schema validator directly, bypassing
+    canonical recomputation, to prove the `pattern` keyword is independently effective on its own.
+    """
+    record = _record()
+    record["content_hash"] = "not-a-hash"
+
+    errors = list(foundation._RESEARCH_RECORD_SCHEMA_VALIDATOR.iter_errors(record))
+
+    matches = [e for e in errors if e.validator == "pattern" and list(e.absolute_path) == ["content_hash"]]
+    assert len(matches) == 1
+
+
+def test_s7_schema_declares_no_ref_or_dynamic_resolution_keywords() -> None:
+    schema = json.loads(Path("schemas/research/research_record.schema.json").read_text(encoding="utf-8"))
+    forbidden = ("$ref", "$dynamicRef", "$recursiveRef", "$dynamicAnchor", "$recursiveAnchor")
+
+    def scan(node: object) -> list[str]:
+        hits: list[str] = []
+        if isinstance(node, dict):
+            hits.extend(key for key in node if key in forbidden)
+            for value in node.values():
+                hits.extend(scan(value))
+        elif isinstance(node, list):
+            for item in node:
+                hits.extend(scan(item))
+        return hits
+
+    assert scan(schema) == []
+
+
+def test_s7_validation_and_build_perform_no_network_io(monkeypatch: pytest.MonkeyPatch) -> None:
+    def blocked(*args: object, **kwargs: object) -> None:
+        raise AssertionError("network socket construction attempted during validation or build")
+
+    monkeypatch.setattr(socket, "socket", blocked)
+
+    record = _record()
+    assert ResearchValidator().validate(record).status == "valid"
+
+    invalid = _rehashed({**_record(), "created_at": "not-a-timestamp"})
+    assert ResearchValidator().validate(invalid).status == "invalid"
+
+    artifact = ResearchBuilder().build(_aggregation(), TIME, metadata={"purpose": "s7-network-proof"})
+    assert artifact.research_validation.status == "valid"
 
 
 def test_research_schema_is_versioned() -> None:

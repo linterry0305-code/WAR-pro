@@ -169,7 +169,7 @@ Structure is the schema's responsibility. A rule is retained in Python only when
 | **Tests** | 16 added and 4 updated. Focused file **44 passed**, full regression **149 passed**. |
 | **Not done** | No schema, record shape, Builder, public interface, report shape, schema finding format, or ordering rule was changed. S7 and S8 remain unauthorized. |
 
-### S7 — Tests — NOT STARTED
+### S7 — Tests — **COMPLETED 2026-07-22**
 
 | Field | Value |
 |---|---|
@@ -177,6 +177,69 @@ Structure is the schema's responsibility. A rule is retained in Python only when
 | Deliverable | Extended `tests/test_research_foundation.py`. |
 | Acceptance | A valid record still validates; every one of the schema's 24 constraints can be triggered to produce an invalid result; tampered records recompute the canonical `content_hash` first and assert no `content_hash` finding; an invalid `date-time` fails closed and the `date-time` checker registration is asserted; tests prove schemas load only from the declared paths and that no interface accepts a caller-supplied schema; the absence of network behaviour is demonstrated by the same inspection method the Completion Report uses for the runtime boundary check; the existing **116** regression tests pass, with new tests counted separately. |
 | Prohibited | Asserting only that valid input passes; relying on hash mismatch to prove a contract violation. |
+| **Files changed** | `tests/test_research_foundation.py` only. No production code was changed: `war_pro/research/foundation.py` is untouched. |
+
+#### Deriving "24"
+
+The schema declares 41 individual keyword occurrences capable of independently raising a `jsonschema` `ValidationError` (`type`, `additionalProperties`, `required`, `const`, `pattern`, `minItems`, `format`, enumerated programmatically by walking `schemas/research/research_record.schema.json`). Of those, 17 are bare `type` declarations that gate a more specific keyword already present on the same schema node (e.g. `content_hash` carries both `type` and `pattern`; a non-string value is rejected by `type` without ever reaching `pattern`, and the reverse never happens for a correctly-typed value). Excluding those 17 leaves exactly **24** structural and format constraints, each independently triggerable without a `type` violation masking it. This matches the Acceptance criterion above.
+
+#### S7 coverage matrix (24/24)
+
+| # | Schema JSON Pointer | Keyword | Trigger | Expected finding | Test |
+|---|---|---|---|---|---|
+| 1 | `/` | `additionalProperties` | Add an undeclared top-level field | `schema:<root>: additionalProperties` | `test_validator_rejects_undeclared_top_level_runtime_fields`, `test_s5_non_format_schema_violations_produce_schema_findings`, `test_s5_schema_findings_are_sorted_and_reproducible` |
+| 2 | `/` | `required` | Delete a required root field (`metadata`, `validation_evidence`, `provenance`, `research_id`) | `schema:<root>: required` | `test_s6_missing_required_fields_are_enforced_only_by_the_schema` |
+| 3 | `/properties/research_id` | `pattern` | Set `research_id` to a non-matching string | `schema:research_id: pattern` | `test_s5_non_format_schema_violations_produce_schema_findings` |
+| 4 | `/properties/version` | `pattern` | Set `version` to `"v1"` | `schema:version: pattern` | `test_s6_removed_root_checks_are_still_rejected_by_the_schema[version]` |
+| 5 | `/properties/status` | `const` | Set `status` to `"draft"` | `schema:status: const` | `test_s6_removed_root_checks_are_still_rejected_by_the_schema[status]` |
+| 6 | `/properties/created_at` | `format` | Set `created_at` to `"not-a-timestamp"` | `schema:created_at: format` | `test_s5_invalid_date_time_produces_a_schema_format_finding`, `test_s4_schema_validator_rejects_an_invalid_created_at`, positive path via `test_s4_schema_validator_accepts_a_valid_created_at` |
+| 7 | `/properties/contract_version` | `const` | Set `contract_version` to `"war-pro/other/1.0"` | `schema:contract_version: const` | `test_s6_removed_root_checks_are_still_rejected_by_the_schema[contract_version]` |
+| 8 | `/properties/content_hash` | `pattern` | Set `content_hash` to `"not-a-hash"` | `schema:content_hash: pattern` | `test_s6_removed_content_hash_format_check_is_still_rejected_by_the_schema` (formal path, co-occurs with the canonical-hash finding); `test_s7_content_hash_pattern_is_independently_provable_at_the_schema_validator_level` (isolated proof — see exception note below) |
+| 9 | `/properties/aggregation_reference` | `required` | Delete `aggregation_reference.aggregation_id` | `schema:aggregation_reference: required` | `test_validator_rejects_an_incomplete_aggregation_reference` (assertion added in S7) |
+| 10 | `/properties/aggregation_reference/properties/contract_version` | `const` | Set `aggregation_reference.contract_version` to `"war-pro/other/1.0"` | `schema:aggregation_reference.contract_version: const` | `test_s6_removed_aggregation_reference_checks_are_still_rejected_by_the_schema` |
+| 11 | `/properties/aggregation_reference/properties/content_hash` | `pattern` | Set `aggregation_reference.content_hash` to `"not-a-hash"` | `schema:aggregation_reference.content_hash: pattern` | `test_s6_removed_aggregation_reference_checks_are_still_rejected_by_the_schema` |
+| 12 | `/properties/knowledge_references` | `minItems` | Shrink `knowledge_references` to 1 item | `schema:knowledge_references: minItems` | `test_s6_removed_knowledge_references_check_is_still_rejected_by_the_schema` |
+| 13 | `/properties/citation_references` | `minItems` | Shrink `citation_references` to 1 item | `schema:citation_references: minItems` | `test_s7_record_scoped_collections_enforce_minimum_two_items[citation_references]` |
+| 14 | `/properties/source_registry_references` | `minItems` | Shrink `source_registry_references` to 1 item | `schema:source_registry_references: minItems` | `test_s7_record_scoped_collections_enforce_minimum_two_items[source_registry_references]` |
+| 15 | `/properties/coverage_declarations` | `minItems` | Shrink `coverage_declarations` to 1 item | `schema:coverage_declarations: minItems` | `test_s7_record_scoped_collections_enforce_minimum_two_items[coverage_declarations]` |
+| 16 | `/properties/gap_declarations` | `minItems` | Pop one item from `gap_declarations`, leaving 1 | `schema:gap_declarations: minItems` | `test_validator_rejects_declarations_that_do_not_match_the_knowledge_references` (assertion added in S7) |
+| 17 | `/properties/validation_evidence` | `required` | Set `validation_evidence` to `{}` | `schema:validation_evidence: required` | `test_validator_rejects_missing_or_mismatched_constituent_validation_evidence` |
+| 18 | `/properties/provenance` | `required` | Delete `provenance.source_content_modified` | `schema:provenance: required` | `test_s7_provenance_missing_member_is_rejected_by_the_schema` |
+| 19 | `/properties/provenance/properties/research_mode` | `const` | Set `provenance.research_mode` to `"analysis"` | `schema:provenance.research_mode: const` | `test_s6_removed_provenance_checks_are_still_rejected_by_the_schema` |
+| 20 | `/properties/provenance/properties/source_content_modified` | `const` | Set to `True` | `schema:provenance.source_content_modified: const` | `test_s6_removed_provenance_checks_are_still_rejected_by_the_schema` |
+| 21 | `/properties/provenance/properties/analysis_performed` | `const` | Set to `True` (plus falsy lookalikes `0`, `"false"`, `None`, `[]`) | `schema:provenance.analysis_performed: const` | `test_s6_removed_provenance_checks_are_still_rejected_by_the_schema`, `test_s6_schema_const_rejects_falsey_lookalikes_the_removed_python_check_caught` |
+| 22 | `/properties/provenance/properties/inference_performed` | `const` | Set to `True` | `schema:provenance.inference_performed: const` | `test_s6_removed_provenance_checks_are_still_rejected_by_the_schema` |
+| 23 | `/properties/provenance/properties/conflicts_resolved` | `const` | Set to `True` | `schema:provenance.conflicts_resolved: const` | `test_s6_removed_provenance_checks_are_still_rejected_by_the_schema` |
+| 24 | `/properties/provenance/properties/trust_decision_made` | `const` | Set to `True` | `schema:provenance.trust_decision_made: const` | `test_s6_removed_provenance_checks_are_still_rejected_by_the_schema` |
+
+The shared positive case for all 24 rows — a valid record produces zero findings — is asserted by `test_validator_accepts_an_untampered_research_record`, `test_s5_valid_record_stays_valid_and_raises_no_schema_finding`, and `test_s6_valid_fixtures_still_pass_after_removals`.
+
+#### Exception note: `content_hash` pattern vs. canonical hash (row 8)
+
+A malformed `content_hash` can never simultaneously equal the canonical SHA-256 digest, because the canonical digest is always exactly 64 lowercase hex characters. Through the formal `ResearchValidator.validate()` path, the two findings (`schema:content_hash: pattern` and `content_hash: does not match canonical Research Record material`) therefore always fire together — there is no input that isolates one from the other at that layer, and this is a logical limitation, not a test gap. `test_s6_removed_content_hash_format_check_is_still_rejected_by_the_schema` proves both fire together and fail closed. `test_s7_content_hash_pattern_is_independently_provable_at_the_schema_validator_level` proves the `pattern` keyword is independently effective by calling the module-level schema validator directly, bypassing canonical recomputation. No test claims a malformed hash can pass canonical matching.
+
+#### Format, retrieval, and network coverage
+
+| Requirement | Test |
+|---|---|
+| Legal RFC 3339 `date-time` passes | `test_s4_schema_validator_accepts_a_valid_created_at`; implicitly, every valid-fixture test |
+| Illegal format produces `schema:created_at: format` via the formal validator | `test_s5_invalid_date_time_produces_a_schema_format_finding` |
+| `FormatChecker` / `date-time` registration fail-closed | `test_s4_format_checker_is_attached_to_the_fixed_schema_validator`, `test_s4_builder_fails_closed_when_the_date_time_checker_is_missing` |
+| Schema loads only from the declared fixed local path | `test_s3_schema_path_is_closed_and_derived_from_the_package`, `test_s3_validation_never_re_reads_the_schema_file` |
+| No interface accepts a caller-supplied schema | `test_s3_no_public_interface_can_supply_or_select_a_schema` |
+| No registry, resolver, dynamic URI, or remote `$ref` | `test_s7_schema_declares_no_ref_or_dynamic_resolution_keywords` (recursive scan of the raw schema document for `$ref`/`$dynamicRef`/`$recursiveRef`/`$dynamicAnchor`/`$recursiveAnchor`) |
+| No network I/O on the validation or build path | `test_s7_validation_and_build_perform_no_network_io` (patches `socket.socket` to raise if constructed; runs a valid `validate()`, an invalid `validate()`, and a full `ResearchBuilder().build()` through it) |
+
+#### Retained semantics re-verified (no new tests required — proven by continued regression)
+
+REQ-11803 (`test_s6_req_11803_checks_are_retained_and_not_replaced_by_the_schema`, `test_s5_req_11803_checks_remain_python_only_and_effective`), canonical hash recomputation (`test_s6_canonical_hash_remains_an_independent_python_protection`), retention multisets (`test_s6_retained_semantic_checks_still_fire_without_schema_help`, `test_validator_rejects_declarations_that_do_not_match_the_knowledge_references`), validation-evidence semantics (`test_validator_rejects_upstream_aggregation_validation_that_is_not_valid`, `test_validator_rejects_missing_or_mismatched_constituent_validation_evidence`), and the `ResearchBuilder` happy path (`test_s6_valid_fixtures_still_pass_after_removals`, `test_research_builder_preserves_aggregation_provenance`) all continue to pass unchanged.
+
+| Field | Value |
+|---|---|
+| **Added** | 7 new tests (1 provenance-required, 3 parametrized minItems cases, 1 content-hash-pattern isolation, 1 no-ref/dynamic-resolution scan, 1 no-network-I/O proof) and 2 existing tests strengthened with an added assertion (`test_validator_rejects_an_incomplete_aggregation_reference`, `test_validator_rejects_declarations_that_do_not_match_the_knowledge_references`). |
+| **Outcome** | **PASS.** All 24 schema constraints are independently triggerable through the formal `ResearchValidator.validate()` path except row 8, whose formal-path limitation is a logical impossibility documented above and covered by an isolated schema-validator-level proof instead. Format, path-closure, no-caller-supplied-schema, no-$ref/dynamic-resolution, and no-network-I/O coverage are all in place. REQ-11803, canonical hash, retention multisets, validation-evidence semantics, and the `ResearchBuilder` happy path remain proven intact. |
+| **Tests** | 7 added, 2 updated. Focused file **51 passed**, full regression **156 passed**. |
+| **Not done** | No schema, record shape, Builder, public interface, report shape, schema finding format, ordering rule, or production code (`war_pro/research/foundation.py`) was changed. No Completion Report or IR-021 evidence package was written. S8 was not started. |
 
 ### S8 — Completion Report, IR-021 submission, closure — NOT STARTED
 
@@ -195,7 +258,7 @@ Structure is the schema's responsibility. A rule is retained in Python only when
 | 2 | Windows CPython 3.11+ wheelhouse procedure | **Delivered 2026-07-22 as design only** — same record, section 6; not executed |
 | 3 | `pyproject.toml` `[project.dependencies]` declaration | **Delivered 2026-07-22** — eight approved packages at approved pins; supported by the version-controlled `requirements-et026.txt` and by a hash-verified `wheelhouse/` that stays local and untracked |
 | 4 | Schema-executing `ResearchValidator` in `war_pro/research/foundation.py` | **Delivered 2026-07-22 through S6** — closed fixed-path loading with in-process reuse, a single pre-configured `Draft202012Validator` with `FormatChecker` that fails closed if `date-time` is unregistered, and `validate()` executing it with violations routed into `findings` as sorted `schema:` entries. Every Python structure check the schema already covers has been removed. The only Python rules retained are the two REQ-11803 checks, canonical `content_hash` recomputation, validation-evidence semantics, and retention multisets. S7 and S8 are not started. |
-| 5 | Extended `tests/test_research_foundation.py` | Not started |
+| 5 | Extended `tests/test_research_foundation.py` | **Delivered 2026-07-22** — all 24 schema structural/format constraints independently triggerable through the formal validator (one documented logical exception for `content_hash` pattern, covered by an isolated proof); format, path-closure, no-caller-supplied-schema, no-$ref/dynamic-resolution, and no-network-I/O coverage added; REQ-11803, canonical hash, retention multiset, and validation-evidence semantics re-verified. 7 tests added, 2 updated; focused 51 passed, full regression 156 passed. No production code changed. |
 | 6 | ET-026 Completion Report | Not started |
 | 7 | IR-021 evidence package | Not started |
 | 8 | Traceability update for REQ-11801 through REQ-11808 | Not started |
@@ -208,7 +271,7 @@ Structure is the schema's responsibility. A rule is retained in Python only when
 - [x] S4 `FormatChecker` enabled, `date-time` registration asserted, fail-closed proven. — 2026-07-22, 6 tests, full regression 128 passed
 - [x] S5 structure and semantic split established, including the two REQ-11803 retentions. — 2026-07-22, 6 tests added and 1 replaced, full regression 133 passed
 - [x] S6 superseded Python structure checks removed with no duplication remaining. — 2026-07-22, 16 tests added and 4 updated, full regression 149 passed
-- [ ] S7 positive, negative, format, retrieval-prohibition, and regression tests pass; existing 116 regression tests pass.
+- [x] S7 positive, negative, format, retrieval-prohibition, and regression tests pass; existing 116 regression tests pass. — 2026-07-22, 7 tests added and 2 updated, full regression 156 passed
 - [ ] S8 Completion Report and IR-021 package submitted.
 - [ ] IR-021 approval recorded by the reviewer.
 
@@ -275,3 +338,4 @@ REQ-11801 through REQ-11808; RCR-001 (`4fb204d`); ADR-0008 (`ae69bfe`); EDS-001,
 | 1.4.0 | 2026-07-22 | S4 executed and recorded as completed. Single module-level `Draft202012Validator` built from the S3-loaded schema with an explicit `FormatChecker`; `date-time` registration asserted before construction and `ContractError` raised if absent. 6 tests added; focused 23 passed, full regression 128 passed. `validate()` still does not execute the schema and no schema result reaches `findings`. S5 through S8 remain not started and still require separate authorization. |
 | 1.5.0 | 2026-07-22 | S5 executed and recorded as completed. `validate()` now runs the single module-level schema validator and converts structure and format violations into sorted, de-duplicated `schema:{path}: {keyword}` findings; report shape unchanged. `research_id` pattern and `metadata` type become newly enforced. The two REQ-11803 Python-only checks are proven retained and effective, with the schema reporting nothing for those cases. 6 tests added and 1 superseded S4 boundary test replaced; focused 28 passed, full regression 133 passed. No Python check was removed, relaxed, or replaced. S6 through S8 remain not started and still require separate authorization. |
 | 1.6.0 | 2026-07-22 | S6 executed and recorded as completed. A 19-entry removal matrix was produced from measured equivalence evidence. 13 Python structure checks were removed, along with the `_CONTRACT_FIELDS` and `_VALIDATION_EVIDENCE_FIELDS` whitelists, the dead `_HASH` constant, and the unused `AGGREGATION_CONTRACT_VERSION` import, so no second `required` or `additionalProperties` implementation remains. 6 groups were retained, every one a rule the schema cannot express. Coarser schema wording was explicitly rejected as grounds for retention. 16 tests added and 4 updated; focused 44 passed, full regression 149 passed. S7 and S8 remain not started and still require separate authorization. |
+| 1.7.0 | 2026-07-22 | S7 executed and recorded as completed. A 24-row coverage matrix was derived from the schema's 41 keyword occurrences by excluding 17 bare `type` declarations, and every row is independently triggerable through the formal validator except `content_hash` pattern, whose formal-path co-occurrence with the canonical-hash finding is a documented logical impossibility, covered instead by an isolated direct-validator proof. Added coverage for schema loading only from `schemas/`, the raw schema document declaring no `$ref`/`$dynamicRef`/`$recursiveRef`/`$dynamicAnchor`/`$recursiveAnchor`, and no network socket construction across valid, invalid, and `ResearchBuilder` paths. REQ-11803, canonical hash, retention multisets, and validation-evidence semantics re-verified unchanged. 7 tests added and 2 updated; focused 51 passed, full regression 156 passed. No production code was changed. S8 remains not started and still requires separate authorization. |
