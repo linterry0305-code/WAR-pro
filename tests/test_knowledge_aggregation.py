@@ -2,11 +2,14 @@ from __future__ import annotations
 
 from copy import deepcopy
 from datetime import datetime, timezone
+import inspect
 import json
 from pathlib import Path
+from typing import Mapping
 
 import pytest
 
+from war_pro.knowledge import aggregation
 from war_pro.knowledge.aggregation import (
     AggregatedKnowledgeValidator,
     AggregationInput,
@@ -18,6 +21,7 @@ from war_pro.knowledge.historical import HistoricalDataAdapter, HistoricalMarket
 from war_pro.knowledge.macro import MacroDataAdapter, MacroEconomicDataInput
 from war_pro.knowledge.news import NewsDataAdapter, OfficialNewsInput
 from war_pro.platform import ContractError
+import war_pro.knowledge as knowledge_package
 
 
 TIME = datetime(2026, 7, 19, 0, 0, tzinfo=timezone.utc)
@@ -199,3 +203,91 @@ def test_aggregation_contract_schema_is_versioned() -> None:
     assert schema["schema_version"] == "1.0.0"
     assert schema["properties"]["knowledge_references"]["minItems"] == 2
     assert schema["$defs"]["provenance"]["properties"]["conflicts_resolved"]["const"] is False
+
+
+def test_s2_schema_path_is_closed_and_derived_from_the_package() -> None:
+    expected = Path(aggregation.__file__).resolve().parents[2] / "schemas" / "knowledge" / "aggregated_knowledge_record.schema.json"
+
+    assert list(aggregation._SCHEMA_PATHS) == ["aggregated_knowledge_record"]
+    assert aggregation._SCHEMA_PATHS["aggregated_knowledge_record"] == expected
+    assert expected.is_file()
+
+    with pytest.raises(TypeError):
+        aggregation._SCHEMA_PATHS["anything_else"] = expected
+
+
+def test_s2_schema_is_loaded_once_and_reused() -> None:
+    first = aggregation._aggregated_knowledge_record_schema()
+    second = aggregation._aggregated_knowledge_record_schema()
+
+    assert first is second
+    assert first is aggregation._AGGREGATED_KNOWLEDGE_RECORD_SCHEMA
+    assert first["$id"] == "war-pro/knowledge/aggregated-knowledge/1.0"
+
+
+def test_s2_validation_never_re_reads_the_schema_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    reads: list[str] = []
+    original = Path.read_text
+
+    def counting_read_text(self: Path, *args: object, **kwargs: object) -> str:
+        reads.append(str(self))
+        return original(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Path, "read_text", counting_read_text)
+
+    record = _valid_record()
+    for _ in range(3):
+        assert AggregatedKnowledgeValidator().validate(record).status == "valid"
+    KnowledgeAggregationEngine().aggregate(_inputs(), TIME)
+
+    assert reads == []
+
+
+def test_s2_no_public_interface_can_supply_or_select_a_schema() -> None:
+    for callable_under_test in (KnowledgeAggregationEngine.__init__, KnowledgeAggregationEngine.aggregate, AggregatedKnowledgeValidator.validate):
+        names = list(inspect.signature(callable_under_test).parameters)
+        assert not [name for name in names if "schema" in name.lower()]
+
+    assert not [name for name in knowledge_package.__all__ if "schema" in name.lower()]
+
+
+def test_s2_schema_accessor_is_not_called_directly_during_validation(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Validation does not use the schema at all yet (that is S4); the accessor must not be
+    # called by validate() or aggregate() at S2 either.
+    def fail_if_called() -> Mapping[str, object]:
+        raise AssertionError(
+            "no schema accessor call is authorized at S2; validate() and aggregate() must not "
+            "call it, and no schema result reaches findings until S4"
+        )
+
+    monkeypatch.setattr(aggregation, "_aggregated_knowledge_record_schema", fail_if_called)
+
+    report = AggregatedKnowledgeValidator().validate(_valid_record())
+
+    assert report.status == "valid"
+    assert report.findings == ()
+
+
+def test_s2_schema_validator_can_be_constructed_from_the_fixed_schema() -> None:
+    # Construction succeeding proves the schema loads safely and jsonschema accepts it as a
+    # valid Draft 2020-12 document. It does not prove the six local $ref occurrences have been
+    # resolved or traversed — jsonschema resolves $ref lazily against instance data, not eagerly
+    # at construction. Full traversal and the no-network proof are S6.
+    validator = aggregation._build_schema_validator()
+
+    assert type(validator).__name__ == "Draft202012Validator"
+    assert validator.schema is aggregation._aggregated_knowledge_record_schema()
+
+    module_level = aggregation._AGGREGATED_KNOWLEDGE_RECORD_SCHEMA_VALIDATOR
+    assert type(module_level).__name__ == "Draft202012Validator"
+    assert module_level.schema is aggregation._aggregated_knowledge_record_schema()
+
+
+def test_s2_valid_records_pass_and_undeclared_fields_are_rejected() -> None:
+    valid = AggregatedKnowledgeValidator().validate(_valid_record())
+    assert valid.status == "valid" and valid.findings == ()
+
+    tampered = _valid_record()
+    tampered["ranking_score"] = 0.87
+
+    assert "ranking_score: is not an Aggregation Contract field" in _findings(_rehashed(tampered))

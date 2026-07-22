@@ -3,7 +3,7 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-027 |
-| Status | **In progress — S1 completed; awaiting authorization for S2** |
+| Status | **In progress — S2 completed; awaiting authorization for S3** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-002, Approved 2026-07-22, commit `9ade957` |
@@ -12,7 +12,7 @@
 | Architecture impact | Low and contained — see `ET-027-architecture-impact-assessment.md` |
 | Backward compatibility | Maintained (anticipated) |
 
-**S1 is complete. S2 through S7 have not started.** S1 was a read-only re-verification only: no package was installed, upgraded, downgraded, or removed; no file under `schemas/` changed; `war_pro/knowledge/aggregation.py` and `tests/test_knowledge_aggregation.py` are untouched. Evidence is in `docs/et-027-s1-dependency-and-schema-boundary-reverification-record.md`. S2 requires a separate authorization. All facts about the schema, the current Python validator, and their relationship cited below were gathered in a read-only audit performed before RCR-002 and have now been re-verified, not merely assumed, at S1.
+**S1 and S2 are complete. S3 through S7 have not started.** S1 was a read-only re-verification only: no package was installed, upgraded, downgraded, or removed; no file under `schemas/` changed; `war_pro/knowledge/aggregation.py` and `tests/test_knowledge_aggregation.py` are untouched. Evidence is in `docs/et-027-s1-dependency-and-schema-boundary-reverification-record.md`. S2 requires a separate authorization. All facts about the schema, the current Python validator, and their relationship cited below were gathered in a read-only audit performed before RCR-002 and have now been re-verified, not merely assumed, at S1.
 
 ## Background
 
@@ -50,14 +50,19 @@ Stages are ordered; a later stage must not begin before its predecessor is compl
 | **Outcome** | **PASS.** `pip check` reports no broken requirements. All seven applicable closure members (`jsonschema==4.26.0`, `attrs==26.1.0`, `jsonschema-specifications==2025.9.1`, `referencing==0.37.0`, `rpds-py==2026.6.3`, `rfc3339-validator==0.1.4`, `six==1.17.0`) match `pyproject.toml` exactly with zero drift; `typing-extensions` is correctly absent under its `python_version < '3.13'` marker on the running Python 3.14.2 interpreter, not missing. The schema's six `$ref` occurrences are confirmed, all in the exact form `#/$defs/<name>`; zero `$dynamicRef`/`$recursiveRef`/`$dynamicAnchor`/`$recursiveAnchor`; exactly one `format` constraint, `date-time` on `generated_at`. The schema passes `Draft202012Validator.check_schema()` against the Draft 2020-12 metaschema. |
 | **Not done** | No validator was constructed for use against any Aggregation record; no schema-loading code was added to `war_pro/knowledge/aggregation.py`; no socket-blocked traversal of the six local references was attempted — both are S2/S6 obligations. `pyproject.toml`, `requirements-et026.txt`, `wheelhouse/`, every file under `schemas/`, and every test file are unchanged. S2 through S7 remain not started and require separate authorization. |
 
-### S2 — Fixed local schema loading — NOT STARTED
+### S2 — Fixed local schema loading — **COMPLETED 2026-07-22**
 
 | Field | Value |
 |---|---|
 | Scope | Load `schemas/knowledge/aggregated_knowledge_record.schema.json` from a closed set of fixed in-repository paths resolved relative to the package, mirroring the ET-026 S3 design in `war_pro/knowledge/aggregation.py`. Build the single module-level pre-configured schema validator. |
 | Deliverable | A single, centralized schema-loading and validator-construction call site. `validate()` is **not yet** modified to call it. |
-| Acceptance | The loadable set is closed and declared in code; the schema is read once and reused; no public interface accepts a schema parameter; no caller can supply, override, inject, or select a schema; the module-level validator resolves all six local `$ref` occurrences without error at construction time. |
-| Prohibited | Remote `$ref` resolution; HTTP or HTTPS retrieval; dynamic or caller-derived URIs; externally sourced schema documents; re-reading the schema per record; caching outside process memory; wiring the validator into `validate()`. |
+| Acceptance | The loadable set is closed and declared in code; the schema is read once and reused; no public interface accepts a schema parameter; no caller can supply, override, inject, or select a schema; a `Draft202012Validator` can be constructed from the fixed schema without error. **S2 proves only that the schema loads safely and a validator can be built from it — not that all six local `$ref` occurrences have been resolved or traversed.** `jsonschema` resolves `$ref` lazily, against instance data, not eagerly at validator construction. Full instance-level traversal of all six references, and the accompanying socket-blocked zero-network proof, are exclusively S6's responsibility and remain not started. |
+| Prohibited | Remote `$ref` resolution; HTTP or HTTPS retrieval; dynamic or caller-derived URIs; externally sourced schema documents; re-reading the schema per record; caching outside process memory; wiring the validator into `validate()`; claiming `$ref` traversal or a no-network proof at this stage. |
+| **Files changed** | `war_pro/knowledge/aggregation.py`, `tests/test_knowledge_aggregation.py` |
+| **Design** | `_SCHEMA_DIRECTORY = Path(__file__).resolve().parents[2] / "schemas" / "knowledge"` derives the location from this module's own file, independent of cwd, environment variables, configuration, or caller input. `_SCHEMA_PATHS` is a `MappingProxyType` holding exactly one entry, `aggregated_knowledge_record`, making the loadable set closed, declared in code, and immutable at runtime. `_AGGREGATED_KNOWLEDGE_RECORD_SCHEMA` is parsed **once at module import** (via `utf-8-sig`) and returned by the private accessor `_aggregated_knowledge_record_schema()`. `_build_schema_validator()` constructs a bare `Draft202012Validator` from that schema — no `FormatChecker`, mirroring the S2/S3 split this task's plan requires — and the result is held once at import as `_AGGREGATED_KNOWLEDGE_RECORD_SCHEMA_VALIDATOR`. |
+| **Outcome** | **PASS.** The schema resolves to the one in-repository file and is loaded once; repeated access returns the identical object. `validate()` and `aggregate()` **do not call the accessor**, proven by a test that replaces it with a function that raises and still observes a `valid` result. A `Draft202012Validator` is constructed successfully from the fixed schema at import, and again on demand from `_build_schema_validator()`, both bound to the identical schema object. AST and text scans of `AggregatedKnowledgeValidator.validate()` and the whole module confirm no `FormatChecker` import or call, no `iter_errors`, no `is_valid`, and no schema-execution call inside `validate()` — the two textual mentions of "FormatChecker" are explanatory docstring prose about the future S3 stage, not an import or invocation. Validation outcomes, `__all__`, public signatures, record shape, and finding shape are byte-for-byte unchanged. |
+| **Tests** | 7 added: closed path set derived from the package and immutable; single load with identical reuse; zero schema file reads during validation and building; no public interface exposes a schema parameter and `war_pro.knowledge.__all__` is unchanged; the accessor is never called during validation; a validator can be constructed from the fixed schema (construction only, not `$ref` traversal); validation outcomes unchanged. Focused file **19 passed**, full regression **163 passed** (156 plus 7 new). |
+| **Not done** | `FormatChecker` not enabled, `date-time` not checked, `iter_errors` and `is_valid` never called, no structural result reaches `findings`, no `$ref` traversal or socket-blocked no-network proof attempted. S3 through S7 remain unauthorized. |
 
 ### S3 — FormatChecker and `date-time` fail-closed — NOT STARTED
 
@@ -109,7 +114,7 @@ Stages are ordered; a later stage must not begin before its predecessor is compl
 | # | Deliverable | State |
 |---|---|---|
 | 1 | Dependency-closure and schema-boundary re-verification record (S1) | **Delivered 2026-07-22** — `docs/et-027-s1-dependency-and-schema-boundary-reverification-record.md`; zero closure drift; schema `$ref`/format inventory reproduced exactly; Draft 2020-12 metaschema check passed |
-| 2 | Fixed local schema loading and module-level validator (S2) | Not started |
+| 2 | Fixed local schema loading and module-level validator (S2) | **Delivered 2026-07-22** — closed fixed-path loading with in-process reuse; a bare `Draft202012Validator` constructed from the fixed schema (no `FormatChecker`); not yet wired into `validate()`; construction proven, not `$ref` traversal, which remains S6's obligation |
 | 3 | `FormatChecker` / `date-time` fail-closed enforcement (S3) | Not started |
 | 4 | Schema-executing `AggregatedKnowledgeValidator` in `war_pro/knowledge/aggregation.py` (S4–S5) | Not started |
 | 5 | Extended `tests/test_knowledge_aggregation.py` (S6) | Not started |
@@ -120,7 +125,7 @@ Stages are ordered; a later stage must not begin before its predecessor is compl
 ## Definition of Done
 
 - [x] S1 dependency closure and schema-boundary re-verification complete, read-only, no drift. — 2026-07-22, evidence `docs/et-027-s1-dependency-and-schema-boundary-reverification-record.md`
-- [ ] S2 schema loads only from the closed set of fixed in-repository paths; module-level validator resolves all six local `$ref`.
+- [x] S2 schema loads only from the closed set of fixed in-repository paths; a `Draft202012Validator` can be constructed from the fixed schema (construction proven, not six-reference traversal, which remains S6's obligation). — 2026-07-22, 7 tests, focused 19 passed, full regression 163 passed
 - [ ] S3 `FormatChecker` enabled, `date-time` registration asserted, fail-closed proven.
 - [ ] S4 schema findings routed into `AggregatedKnowledgeValidator.validate()`; no existing Python check removed yet.
 - [ ] S5 equivalence and removal matrix complete; superseded Python structure checks removed with no duplication remaining; the eight REQ-11903 checks and canonical `content_hash` recomputation retained.
@@ -184,3 +189,4 @@ REQ-11901 through REQ-11908; RCR-002 (`9ade957`); ADR-0008 (`ae69bfe`); EDS-001,
 |---|---|---|
 | 1.0.0 | 2026-07-22 | Initial ET-027 planning baseline. All stages recorded as not started. No implementation performed. |
 | 1.1.0 | 2026-07-22 | S1 executed and recorded as completed, read-only. Dependency closure re-verified with zero drift against `pyproject.toml`; `typing-extensions` confirmed correctly absent under its Python-version marker. Schema `$ref` inventory reproduced exactly (six `#/$defs/...` references, zero dynamic-reference keywords, one `format: date-time` on `generated_at`); schema passes the Draft 2020-12 metaschema check. No package installed; no schema, manifest, code, or test file changed. S2 through S7 remain not started and still require separate authorization. |
+| 1.2.0 | 2026-07-22 | S2 acceptance corrected before implementation: no claim that validator construction resolves or traverses the six local `$ref` occurrences, since `jsonschema` resolves `$ref` lazily against instance data, not eagerly at construction; that full traversal and its no-network proof remain exclusively S6's obligation. S2 then executed and recorded as completed. Fixed in-repository schema path derived from the module location; closed and immutable path set; single load at import with in-process reuse; a bare `Draft202012Validator` (no `FormatChecker`) constructed once at import and on demand, proven by construction only. 7 tests added; focused 19 passed, full regression 163 passed. `validate()` and `aggregate()` do not call the schema accessor; AST and text scans confirm no `FormatChecker`, `iter_errors`, or `is_valid` call inside `validate()` or elsewhere in the module beyond explanatory docstring prose about the future S3 stage. No public interface, `__all__`, record shape, or finding shape changed. S3 through S7 remain not started and still require separate authorization. |
