@@ -34,6 +34,7 @@ This catalog is the authoritative registry for Foundation Requirement IDs. Requi
 | REQ-04001..04008 | Knowledge sources, citation, approval, versioning, independence, disclosure | DOC-104 |
 | REQ-05001..05007 | Cross-layer contracts, integration, traceability, compatibility, migration, scope control | DOC-105 |
 | REQ-11801..11808 | Research Record schema runtime validation baseline: schema as the source of truth for structure, Python for semantics, `FormatChecker` and `date-time` registration, approved dependency closure, closed schema path set, no remote `$ref` or network I/O, installation integrity | RCR-001, ADR-0008, RES-V11-REQ-001, RES-V11-VALIDATION-001 |
+| REQ-11901..11908 | Aggregation Contract schema runtime validation baseline: schema as the source of truth for structure, Python for cross-field/cross-array semantics and ET-020 evidence, `FormatChecker` and `date-time` registration, unmodified reuse of the approved dependency closure, closed schema path set, local `#/$defs/...` fragment `$ref` permitted with all remote/dynamic forms prohibited, equivalence-proof-before-removal discipline | RCR-002, ADR-0008, AGG-V11-REQ-001, AGG-V11-VALIDATION-001 |
 
 ## Informative Notes
 
@@ -44,6 +45,7 @@ Detailed wording is owned by the source document. This catalog is an index, not 
 - Requirements for Review, Decision, and Presentation are `TBD` until their respective specifications exist.
 - REQ-11801..11808 is an **authorized requirement baseline with implementation not started**. Registration here does not authorize creating ET-026 or IR-021, nor any implementation.
 - The v1.1 blocks REQ-116xx and REQ-117xx were allocated by ET-024 and ET-025 and recorded in GOV-001 without being registered here. **Backfilling them remains an open governance item and is not resolved by RCR-001**, because it would reach into the baselines of two closed tasks.
+- REQ-11901..11908 is an **authorized requirement baseline with implementation not started**. Registration here does not authorize creating ET-027 or IR-022, nor any implementation.
 - Test identifiers, deployment requirements, and approver identity records are `TBD`.
 
 ## Acceptance Criteria
@@ -65,6 +67,7 @@ This document is the top-level input to the traceability matrix required by REQ-
 | 1.3.0-draft | 2026-07-19 | Added REQ-00045..00048 for DR-002 and Gate 3 review governance. |
 | 1.4.0-draft | 2026-07-19 | Added REQ-00049..00052 for ADR lifecycle, interface versioning, and Gate 3 authorization. |
 | 1.5.0 | 2026-07-22 | Registered REQ-11801..11808 under RCR-001. Requirement baseline only; implementation not started. Recorded the open REQ-116xx and REQ-117xx registration gap. |
+| 1.6.0 | 2026-07-22 | Registered REQ-11901..11908 under RCR-002. Requirement baseline only; implementation not started. |
 
 
 

@@ -273,3 +273,20 @@ ET-026 and IR-021 planning documents were created on 2026-07-22. ET-026 implemen
 | REQ-11807 | RCR-001 / ADR-0008 | No remote `$ref`, HTTP retrieval, dynamic URI, or network I/O during validation | `test_s7_schema_declares_no_ref_or_dynamic_resolution_keywords`, `test_s7_validation_and_build_perform_no_network_io` (commit `44f9c44`) — **Closed — IR-021 approved** |
 | REQ-11808 | RCR-001 / ADR-0008 | Exact pins, hash verification, single official PyPI source, `--only-binary=:all:`, Windows CPython 3.11+ wheelhouse | `docs/et-026-s1-supply-chain-and-wheelhouse-record.md`, `docs/et-026-s2-manifest-and-wheelhouse-install-record.md` (commits `54498bc`, `f671e2d`); `wheelhouse/` verified 12 `.whl`, 0 sdist — **Closed — IR-021 approved** |
 
+## RCR-002 — Aggregation Contract Schema Runtime Validation Pilot (requirement baseline)
+
+Approved 2026-07-22 by Product Owner and Architecture Review, under ADR-0008 accepted at commit `ae69bfe`. RCR-002 authorizes the requirement baseline for the second ADR-0008 pilot; the requirement text is unchanged by any later planning step.
+
+ET-027 and IR-022 planning documents have **not** been created. **No requirement below is implemented. ET-027 has not started, IR-022 holds no evidence, and no implementation, installation, or manifest change has occurred.** REQ-11601 through REQ-11610 above are unchanged. Implementation and test locations will be recorded here before IR-022 submission, as required by EDS-TRACE-001.
+
+| Requirement | Specification | Implementation / verification | Status |
+|---|---|---|---|
+| REQ-11901 | RCR-002 / AGG-V11-VALIDATION-001 | JSON Schema as the source of truth for Aggregation Contract structure | Planned — ET-027 / IR-022; implementation not started |
+| REQ-11902 | RCR-002 / AGG-V11-VALIDATION-001 | Python retains semantic rules only; no duplicated structure rule | Planned — ET-027 / IR-022; implementation not started |
+| REQ-11903 | RCR-002 / AGG-V11-VALIDATION-001 | Cross-field/cross-array correspondence, canonical hash, and ET-020 evidence semantics retained in Python (8 items — see AGG-V11-VALIDATION-001) | Planned — ET-027 / IR-022; implementation not started |
+| REQ-11904 | RCR-002 / ADR-0008 | `FormatChecker` enabled; `date-time` checker registration proven for `generated_at`; fail closed if absent | Planned — ET-027 / IR-022; implementation not started |
+| REQ-11905 | RCR-002 / ADR-0008 | Existing approved eight-package closure reused unmodified; no new package, pin, or install | Planned — ET-027 / IR-022; implementation not started |
+| REQ-11906 | RCR-002 / ADR-0008 | Closed set of fixed in-repository schema paths; no caller-supplied schema | Planned — ET-027 / IR-022; implementation not started |
+| REQ-11907 | RCR-002 | Local `#/$defs/...` fragment `$ref` permitted; remote/dynamic reference forms prohibited; full-traversal no-network-I/O proof required | Planned — ET-027 / IR-022; implementation not started |
+| REQ-11908 | RCR-002 | No Python check removed without a documented, line-by-line equivalence proof against its candidate schema constraint | Planned — ET-027 / IR-022; implementation not started |
+
