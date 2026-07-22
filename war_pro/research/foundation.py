@@ -29,6 +29,7 @@ _SEMVER = re.compile(r"^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(
 # whitelist is kept here. This tuple only names the collections whose multiset correspondence to
 # `knowledge_references` is a Python semantic rule the schema cannot express.
 _RECORD_SCOPED_DECLARATIONS = ("citation_references", "coverage_declarations", "gap_declarations")
+_AGGREGATION_PROVENANCE_FIELDS = ("aggregation_mode", "content_modified", "duplicates_removed", "conflicts_resolved", "trust_decision_made")
 
 # The loadable schema set is closed and resolved from this module's own location. There is no
 # registry, resolver, version negotiation, dynamic URI, remote $ref, or network retrieval, and
@@ -115,6 +116,20 @@ class ResearchValidator:
         return ResearchValidationReport("valid" if not findings else "invalid", RESEARCH_VALIDATION_VERSION, tuple(sorted(findings)))
 
 
+def _aggregation_provenance_for_research(aggregation: Mapping[str, Any]) -> dict[str, Any]:
+    "Transfer only the approved Aggregation provenance facts, without defaults."
+    source = aggregation.get("provenance")
+    if not isinstance(source, Mapping):
+        raise ContractError("Aggregation provenance is required for Research provenance transfer")
+    if any(field not in source for field in _AGGREGATION_PROVENANCE_FIELDS):
+        raise ContractError("Aggregation provenance transfer is incomplete")
+    if source.get("aggregation_mode") != "reference_graph_only":
+        raise ContractError("Aggregation provenance transfer requires reference_graph_only")
+    if any(source.get(field) is not False for field in _AGGREGATION_PROVENANCE_FIELDS[1:]):
+        raise ContractError("Aggregation provenance transfer requires all non-action flags to be False")
+    return {field: deepcopy(source[field]) for field in _AGGREGATION_PROVENANCE_FIELDS}
+
+
 class ResearchBuilder:
     """Build a deterministic Research Record from an already-valid Aggregation Record."""
 
@@ -169,6 +184,7 @@ class ResearchBuilder:
                 "contract_version": aggregation["contract_version"],
                 "content_hash": aggregation["content_hash"],
             },
+            "aggregation_provenance": _aggregation_provenance_for_research(aggregation),
             "knowledge_references": deepcopy(list(aggregation["knowledge_references"])),
             "citation_references": deepcopy(list(aggregation["citation_references"])),
             "source_registry_references": deepcopy(list(aggregation["source_registry_references"])),

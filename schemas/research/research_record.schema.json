@@ -5,7 +5,7 @@
   "description": "A validated provenance and reference record. It is not analysis, inference, summary, recommendation, decision, score, ranking, fusion, conflict resolution, or trust decision.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["research_id", "version", "status", "created_at", "contract_version", "content_hash", "aggregation_reference", "knowledge_references", "citation_references", "source_registry_references", "coverage_declarations", "gap_declarations", "metadata", "validation_evidence", "provenance"],
+  "required": ["research_id", "version", "status", "created_at", "contract_version", "content_hash", "aggregation_reference", "aggregation_provenance", "knowledge_references", "citation_references", "source_registry_references", "coverage_declarations", "gap_declarations", "metadata", "validation_evidence", "provenance"],
   "properties": {
     "research_id": {"type": "string", "pattern": "^res-[a-f0-9]{24}$"},
     "version": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"},
@@ -14,6 +14,7 @@
     "contract_version": {"const": "war-pro/research/research-record/1.0"},
     "content_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "aggregation_reference": {"type": "object", "required": ["aggregation_id", "version", "contract_version", "content_hash"], "properties": {"aggregation_id": {"type": "string"}, "version": {"type": "string"}, "contract_version": {"const": "war-pro/knowledge/aggregated-knowledge/1.0"}, "content_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}},
+    "aggregation_provenance": {"type": "object", "additionalProperties": false, "required": ["aggregation_mode", "content_modified", "duplicates_removed", "conflicts_resolved", "trust_decision_made"], "properties": {"aggregation_mode": {"const": "reference_graph_only"}, "content_modified": {"const": false}, "duplicates_removed": {"const": false}, "conflicts_resolved": {"const": false}, "trust_decision_made": {"const": false}}},
     "knowledge_references": {"type": "array", "minItems": 2},
     "citation_references": {"type": "array", "minItems": 2},
     "source_registry_references": {"type": "array", "minItems": 2},

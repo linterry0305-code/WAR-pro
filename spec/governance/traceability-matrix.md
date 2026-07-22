@@ -290,3 +290,22 @@ ET-027 and IR-022 planning documents were created 2026-07-22 (`tasks/ET-027-aggr
 | REQ-11907 | RCR-002 | Local `#/$defs/...` fragment `$ref` permitted; remote/dynamic reference forms prohibited; full-traversal no-network-I/O proof required | Closed -- IR-022 approved |
 | REQ-11908 | RCR-002 | No Python check removed without a documented, line-by-line equivalence proof against its candidate schema constraint | Closed -- IR-022 approved |
 
+## RCR-003 -- Aggregation Provenance Transfer to Research Record (requirement baseline)
+
+Approved 2026-07-22 by Product Owner and Architecture Review. RCR-003 authorized the D5 requirement baseline; ET-028 implementation and S6 evidence are complete, and IR-023 evidence is submitted pending reviewer decision. ET-024 / IR-019 and ET-025 / IR-020 remain Closed / Approved.
+
+| Requirement | Specification | Implementation / verification | Status |
+|---|---|---|---|
+| REQ-12001 | RCR-003 / RES-V11-REQ-001 | Preserve approved Aggregation provenance facts without changing the Aggregation record | Implemented -- pending IR-023 review |
+| REQ-12002 | RCR-003 / RES-V11-REQ-001 | Explicit source/meaning/type/absence/compatibility mapping for each transferred field | Implemented -- pending IR-023 review |
+| REQ-12003 | RCR-003 / RES-V11-REQ-001 | Reference-only transfer; no analysis, inference, ranking, recommendation, scoring, conflict resolution, or trust decision | Implemented -- pending IR-023 review |
+| REQ-12004 | RCR-003 / RES-V11-REQ-001 | Fail closed for absent, malformed, contradictory, or out-of-domain flags | Implemented -- pending IR-023 review |
+| REQ-12005 | RCR-003 / RES-V11-REQ-001 | ET-020 evidence semantics and REQ-11903 checks remain unchanged | Implemented -- pending IR-023 review |
+| REQ-12006 | RCR-003 / RES-V11-VALIDATION-001 | Research schema/Python boundary updated together with equivalence evidence | Implemented -- pending IR-023 review |
+| REQ-12007 | RCR-003 / RES-V11-REQ-001 | Deterministic material and canonical hash preserved with focused/full regression evidence | Implemented -- pending IR-023 review |
+| REQ-12008 | RCR-003 / RES-V11-REQ-001 | Isolated to Research provenance transfer; v1.0 path and dependency closure unchanged | Implemented -- pending IR-023 review |
+
+
+## ET-028 / IR-023 - D5 Aggregation Provenance Transfer
+
+RCR-003 approved the REQ-12001..12008 baseline on 2026-07-22. ET-028 implementation and S6 evidence are complete; IR-023 evidence was submitted 2026-07-22 and the reviewer decision remains pending. ET-025 / IR-020 remains Closed / Approved.

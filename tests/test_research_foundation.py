@@ -10,7 +10,7 @@ from typing import Mapping
 
 import pytest
 
-from war_pro.knowledge.aggregation import AggregationInput, KnowledgeAggregationEngine
+from war_pro.knowledge.aggregation import AggregatedKnowledgeValidator, AggregationInput, AggregationValidationReport, KnowledgeAggregationEngine
 from war_pro.knowledge.historical import HistoricalDataAdapter, HistoricalMarketDataInput
 from war_pro.knowledge.macro import MacroDataAdapter, MacroEconomicDataInput
 from war_pro.research import ResearchBuilder, ResearchValidator
@@ -64,6 +64,13 @@ def test_research_builder_preserves_aggregation_provenance() -> None:
     assert len(record["knowledge_references"]) == 2
     assert len(record["source_registry_references"]) == 2
     assert record["aggregation_reference"]["contract_version"] == "war-pro/knowledge/aggregated-knowledge/1.0"
+    assert record["aggregation_provenance"] == {
+        "aggregation_mode": "reference_graph_only",
+        "content_modified": False,
+        "duplicates_removed": False,
+        "conflicts_resolved": False,
+        "trust_decision_made": False,
+    }
     assert record["provenance"]["analysis_performed"] is False
     assert record["provenance"]["trust_decision_made"] is False
 
@@ -83,6 +90,137 @@ def test_research_builder_does_not_mutate_aggregation_record() -> None:
     ResearchBuilder().build(aggregation, TIME)
 
     assert aggregation == before
+
+
+def test_research_builder_copies_aggregation_provenance_without_aliasing() -> None:
+    aggregation = _aggregation()
+    record = ResearchBuilder().build(aggregation, TIME).research_record
+
+    record["aggregation_provenance"]["content_modified"] = True
+
+    assert aggregation["provenance"]["content_modified"] is False
+
+
+class _AlwaysValidAggregationValidator:
+    def validate(self, record: Mapping[str, object]) -> AggregationValidationReport:
+        return AggregationValidationReport("valid", "test", ())
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    (
+        ("missing", None),
+        ("aggregation_mode", "content_merge"),
+        ("content_modified", True),
+    ),
+)
+def test_research_builder_fails_closed_on_untrusted_aggregation_provenance(field: str, value: object) -> None:
+    aggregation = _aggregation()
+    if field == "missing":
+        del aggregation["provenance"]["trust_decision_made"]
+    else:
+        aggregation["provenance"][field] = value
+
+    with pytest.raises(ContractError):
+        ResearchBuilder(aggregation_validator=_AlwaysValidAggregationValidator()).build(aggregation, TIME)
+
+
+def test_research_builder_keeps_research_local_provenance_distinct() -> None:
+    record = ResearchBuilder().build(_aggregation(), TIME).research_record
+
+    assert record["aggregation_provenance"]["conflicts_resolved"] is False
+    assert record["aggregation_provenance"]["trust_decision_made"] is False
+    assert record["provenance"]["conflicts_resolved"] is False
+    assert record["provenance"]["trust_decision_made"] is False
+
+
+def test_s4_research_validator_accepts_transferred_aggregation_provenance() -> None:
+    record = _record()
+
+    report = ResearchValidator().validate(record)
+
+    assert report.status == "valid"
+    assert report.findings == ()
+    assert record["aggregation_provenance"]["aggregation_mode"] == "reference_graph_only"
+
+
+@pytest.mark.parametrize(
+    ("mutation", "expected"),
+    (
+        ("missing", "schema:aggregation_provenance: required"),
+        ("mode", "schema:aggregation_provenance.aggregation_mode: const"),
+        ("flag", "schema:aggregation_provenance.content_modified: const"),
+    ),
+)
+def test_s4_research_validator_rejects_tampered_transferred_provenance(mutation: str, expected: str) -> None:
+    record = _record()
+    if mutation == "missing":
+        del record["aggregation_provenance"]["trust_decision_made"]
+    elif mutation == "mode":
+        record["aggregation_provenance"]["aggregation_mode"] = "content_merge"
+    else:
+        record["aggregation_provenance"]["content_modified"] = True
+
+    findings = _findings(_rehashed(record))
+
+    assert expected in findings
+    assert [item for item in findings if item.startswith("content_hash")] == []
+
+
+def test_s4_research_validator_rejects_missing_transferred_provenance_object() -> None:
+    record = _record()
+    del record["aggregation_provenance"]
+
+    findings = _findings(_rehashed(record))
+
+    assert "schema:<root>: required" in findings
+
+
+def test_s4_transferred_provenance_findings_are_deterministic_and_hash_independent() -> None:
+    record = _record()
+    record["aggregation_provenance"]["trust_decision_made"] = "false"
+
+    first = ResearchValidator().validate(_rehashed(deepcopy(record)))
+    second = ResearchValidator().validate(_rehashed(deepcopy(record)))
+
+    assert first == second
+    assert first.status == "invalid"
+    assert first.findings == tuple(sorted(first.findings))
+    assert "schema:aggregation_provenance.trust_decision_made: const" in first.findings
+    assert [item for item in first.findings if item.startswith("content_hash")] == []
+
+
+@pytest.mark.parametrize("metadata", (None, {"purpose": "s5"}, {"nested": {"b": 2, "a": 1}}))
+def test_s5_builder_compatibility_preserves_shape_provenance_and_aggregation(metadata: Mapping[str, object] | None) -> None:
+    aggregation = _aggregation()
+    before = deepcopy(aggregation)
+
+    artifact = ResearchBuilder().build(aggregation, TIME, metadata=metadata)
+    record = artifact.research_record
+
+    assert artifact.research_validation.status == "valid"
+    assert set(record) == {
+        "research_id",
+        "version",
+        "status",
+        "created_at",
+        "contract_version",
+        "content_hash",
+        "aggregation_reference",
+        "aggregation_provenance",
+        "knowledge_references",
+        "citation_references",
+        "source_registry_references",
+        "coverage_declarations",
+        "gap_declarations",
+        "metadata",
+        "validation_evidence",
+        "provenance",
+    }
+    assert record["aggregation_provenance"]["aggregation_mode"] == "reference_graph_only"
+    assert record["provenance"]["research_mode"] == "reference_provenance_only"
+    assert aggregation == before
+    assert AggregatedKnowledgeValidator().validate(aggregation).status == "valid"
 
 
 def test_research_builder_fails_closed_for_invalid_aggregation() -> None:
