@@ -1,0 +1,190 @@
+# ET-026 — Research Record JSON Schema Runtime Validation Pilot
+
+| Metadata | Value |
+|---|---|
+| Task | ET-026 |
+| Status | **Planned — work not started** |
+| Governing standard | EDS-001 |
+| Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
+| Requirement authorization | RCR-001, Approved 2026-07-22, commit `4fb204d` |
+| Related requirements | REQ-11801 through REQ-11808 |
+| Review | IR-021 |
+| Architecture impact | Low and contained — see `ET-026-architecture-impact-assessment.md` |
+| Backward compatibility | Maintained |
+
+**No work item in this task has been executed.** This document is the planning baseline only. No package is installed, no manifest is changed, and no module, test, or schema is modified.
+
+## Background
+
+The Research Record contract currently has two independent interpretations: the published JSON Schema and the hand-written Python validator. EDS-VAL-001 prohibits exactly that, requiring validation to consume existing authoritative rules and not to create a second interpretation of the same contract.
+
+Two review cycles established the cost. IR-019 returned ET-024 and IR-020 returned ET-025, both because the hand-written validator accepted records the schema already prohibited. Both were repaired by hand, and residual unenforced constraints remained in both contracts afterwards.
+
+ADR-0008 decided that JSON Schema becomes the executable source of truth for contract structure, approved the eight-package runtime closure, and required a requirement-change step before implementation. RCR-001 supplied that step and created REQ-11801 through REQ-11808.
+
+## Objective
+
+Make the published Research Record JSON Schema executable at runtime for the Research Record contract only, and reduce `ResearchValidator` to the semantic rules that JSON Schema cannot express, without changing any contract, schema content, record shape, or public interface.
+
+## Architecture Boundary
+
+**Allowed:** `war_pro/research/foundation.py`; `tests/test_research_foundation.py`; `pyproject.toml` dependency declaration; ET-026 and IR-021 governance documents; the installation and wheelhouse procedure record; traceability updates for REQ-11801 through REQ-11808.
+
+**Forbidden:** ET-024 and the Aggregation contract; the second pilot; any file under `schemas/`; the v1.0 frozen path `war_pro/data`, `war_pro/evidence`, `war_pro/presentation` and their schemas and tests; D5; CI configuration; lockfile policy; DOC-004 backfill of REQ-116xx and REQ-117xx; ET-025 legacy metadata text; any AI, analysis, inference, summary, recommendation, decision, scoring, ranking, fusion, conflict resolution, trust decision, search, repository, scheduler, database, cache, or network capability; any general-purpose validation framework, schema registry, schema resolver, or schema version negotiation.
+
+## Required Work
+
+All stages are **NOT STARTED**. Stages are ordered; a later stage must not begin before its predecessor is complete and reviewable.
+
+### S1 — Dependency and supply-chain verification, Windows wheelhouse design — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Re-verify the eight-package closure at its approved pins; capture per-artifact SHA-256; design and document the offline wheelhouse procedure. |
+| Deliverable | A pinned install record with hashes, and a written wheelhouse procedure for Windows CPython 3.11+. |
+| Acceptance | Closure matches ADR-0008 exactly; hashes captured on the target platform; OSV and GitHub Advisory re-checked at the pinned versions and the result recorded, without describing an empty result as zero risk; the `rpds-py` Windows wheel for the target interpreter is confirmed to exist. |
+| Prohibited | Adding, removing, or re-pinning any package; using the `format` or `format-nongpl` extra; deciding lockfile policy; creating CI. |
+
+### S2 — Manifest change and installation — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Declare `[project.dependencies]` in `pyproject.toml` with the exact eight-package closure, and install it. |
+| Deliverable | Updated manifest; a reproducible install performed from a single official PyPI source. |
+| Acceptance | Installation uses exact pins, `--require-hashes`, one official index, and `--only-binary=:all:`; the resulting environment contains exactly the closure plus the pre-existing test tooling; `requires-python` remains `>=3.11`. |
+| Prohibited | Extras; extra index URLs; source builds; vendoring; lockfile creation as policy. |
+
+### S3 — Fixed local schema loading — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Load `schemas/research/research_record.schema.json` from a closed set of fixed in-repository paths resolved relative to the package. |
+| Deliverable | A single, centralized schema-loading and validation call site. |
+| Acceptance | The loadable set is closed and declared in code; the schema is read once and reused; no public interface accepts a schema parameter; no caller can supply, override, inject, or select a schema; disabling schema execution is a one-line change. |
+| Prohibited | Remote `$ref` resolution; HTTP or HTTPS retrieval; dynamic or caller-derived URIs; externally sourced schema documents; re-reading the schema per record; caching outside process memory. |
+
+### S4 — FormatChecker and `date-time` fail-closed — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Enable `jsonschema.FormatChecker` explicitly and guarantee the `date-time` checker is genuinely active. |
+| Deliverable | Format enforcement wired into the S3 call site, with a runtime assertion that the `date-time` checker is registered. |
+| Acceptance | An invalid `created_at` fails closed; if the `date-time` checker is not registered, validation fails closed rather than degrading to annotation-only behaviour. |
+| Prohibited | Relying on default `format` behaviour, which is annotation-only; substituting an extra for the pinned `rfc3339-validator`. |
+
+### S5 — Structure to schema, semantics retained in Python — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Establish the split defined by REQ-11801 through REQ-11803. |
+| Deliverable | `ResearchValidator` executing the schema for structure and retaining semantic rules. |
+| Acceptance | Python retains: multiset correspondence of `citation_references`, `coverage_declarations`, `gap_declarations`, and `source_registry_references` to `knowledge_references`; canonical `content_hash` recomputation; `aggregation_validation_status` exactly `valid`; constituent multiset and each `overall_status` exactly `valid`; **the semantic-version form of `aggregation_reference.version` and the non-empty form of `aggregation_reference.aggregation_id`, which REQ-11803 requires because the published schema does not constrain them**; fail-closed behaviour. |
+| Prohibited | Modifying the schema to absorb the two REQ-11803 checks; changing the `status`, `validation_version`, and `findings` shape of the validation report. |
+
+### S6 — Remove superseded Python structure checks — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Delete the Python checks that the schema now performs, so no structure rule has two interpretations. |
+| Deliverable | A diff demonstrating each removal. |
+| Acceptance | No structure rule is enforced in both places; every removal is matched to the schema constraint that replaces it; the two REQ-11803 checks are demonstrably **not** removed. |
+| Prohibited | Leaving a duplicated check in place "for safety"; removing a check with no schema equivalent. |
+
+### S7 — Tests — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Positive, negative, format, retrieval-prohibition, and regression coverage. |
+| Deliverable | Extended `tests/test_research_foundation.py`. |
+| Acceptance | A valid record still validates; every one of the schema's 24 constraints can be triggered to produce an invalid result; tampered records recompute the canonical `content_hash` first and assert no `content_hash` finding; an invalid `date-time` fails closed and the `date-time` checker registration is asserted; tests prove schemas load only from the declared paths and that no interface accepts a caller-supplied schema; the absence of network behaviour is demonstrated by the same inspection method the Completion Report uses for the runtime boundary check; the existing **116** regression tests pass, with new tests counted separately. |
+| Prohibited | Asserting only that valid input passes; relying on hash mismatch to prove a contract violation. |
+
+### S8 — Completion Report, IR-021 submission, closure — NOT STARTED
+
+| Field | Value |
+|---|---|
+| Scope | Evidence assembly and review submission. |
+| Deliverable | ET-026 Completion Report and the IR-021 evidence package. |
+| Acceptance | Traceability updated before IR submission per EDS-TRACE-001; IR-021 decision recorded by the reviewer. |
+| Prohibited | Self-approval; self-closure; writing the Completion Report before S1 through S7 are complete. |
+
+## Deliverables
+
+| # | Deliverable | State |
+|---|---|---|
+| 1 | Pinned install record with per-artifact hashes | Not started |
+| 2 | Windows CPython 3.11+ wheelhouse procedure | Not started |
+| 3 | `pyproject.toml` `[project.dependencies]` declaration | Not started |
+| 4 | Schema-executing `ResearchValidator` in `war_pro/research/foundation.py` | Not started |
+| 5 | Extended `tests/test_research_foundation.py` | Not started |
+| 6 | ET-026 Completion Report | Not started |
+| 7 | IR-021 evidence package | Not started |
+| 8 | Traceability update for REQ-11801 through REQ-11808 | Not started |
+
+## Definition of Done
+
+- [ ] S1 dependency verification and wheelhouse procedure complete.
+- [ ] S2 manifest declares exactly the approved closure and installs reproducibly.
+- [ ] S3 schema loads only from the closed set of fixed in-repository paths.
+- [ ] S4 `FormatChecker` enabled, `date-time` registration asserted, fail-closed proven.
+- [ ] S5 structure and semantic split established, including the two REQ-11803 retentions.
+- [ ] S6 superseded Python structure checks removed with no duplication remaining.
+- [ ] S7 positive, negative, format, retrieval-prohibition, and regression tests pass; existing 116 regression tests pass.
+- [ ] S8 Completion Report and IR-021 package submitted.
+- [ ] IR-021 approval recorded by the reviewer.
+
+## Runtime Boundary
+
+ET-026 introduces **one** new runtime capability class: executing an already-published JSON Schema against an in-process record. It introduces no AI, LLM, analysis, inference, summary, recommendation, decision, scoring, ranking, fusion, conflict resolution, trust decision, search, repository, scheduler, database, cache, or network capability. Validation must produce no network I/O; this preserves the EDS-RUNTIME-001 prohibition, which the introduction of a schema library must not erode.
+
+## Backward Compatibility
+
+**Maintained.** No schema content, `$id`, `schema_version`, record shape, or public interface changes. `ResearchBuilder` and the `status` / `validation_version` / `findings` report shape are unchanged. The only behavioural change is that records which are invalid under the published schema, and which currently pass, will be rejected. This is a tightening of an already-published contract, not a breaking change. No persistent state or serialization format is affected, so no migration plan is required under GOV-003 normative statement 7.
+
+## Architecture Impact
+
+**Low and contained. Not `None`.** ET-024 and ET-025 both recorded `None`; ET-026 must not copy that wording. The source of truth for structural validation moves, the project acquires its first third-party runtime dependency, and a natively compiled package enters the runtime. The architectural judgement was made in ADR-0008 and is cited rather than re-argued. See `ET-026-architecture-impact-assessment.md`.
+
+## Validation plan
+
+| Check | Method |
+|---|---|
+| Schema constraint coverage | Enumerate the 24 constraints and assert each can be triggered to produce an invalid result |
+| Format enforcement | Invalid `created_at` fails closed; `date-time` checker registration asserted |
+| Contract-grounded failure | Every tampered case recomputes the canonical hash and asserts no `content_hash` finding |
+| No duplicated interpretation | Diff review of removals against the schema constraints that replace them |
+| REQ-11803 retention | Explicit tests for `aggregation_reference.version` and `aggregation_reference.aggregation_id` |
+| Retrieval boundary | Tests prove the closed path set and the absence of a caller-supplied schema parameter |
+| Runtime boundary | Import and dependency inspection recorded in the Completion Report |
+| Installation integrity | Exact pins, hashes, single official PyPI source, `--only-binary=:all:`, wheelhouse |
+
+## Regression plan
+
+Full `pytest -q` must pass. The existing **116** tests are the regression baseline; new ET-026 tests are counted separately. No test outside `tests/test_research_foundation.py` may be modified. Files under `war_pro/data`, `war_pro/evidence`, `war_pro/presentation`, and `schemas/` must show no change, evidenced by `git show --name-only`.
+
+## Risks
+
+| ID | Risk | Severity | Mitigation |
+|---|---|---|---|
+| E1 | Schema proves stricter than the current implementation, so records valid today become invalid | High | Before S6, prove every existing fixture satisfies the schema |
+| E2 | S6 removes the two REQ-11803 checks that have no schema equivalent, causing a net loss of enforcement | High | Named explicitly in S5, S6, and the validation plan; IR-021 checks them item by item |
+| E3 | `date-time` silently unenforced because `rfc3339-validator` is missing or `FormatChecker` is not enabled | High | S4 runtime registration assertion plus an invalid-value test |
+| E4 | The schema library becomes an unintended network egress path | High | Closed path set; retrieval prohibitions; runtime boundary inspection |
+| E5 | Someone substitutes `jsonschema[format]` and pulls GPLv3+ `rfc3987` into an MIT and PSF runtime | Medium | Extras prohibited in S1 and S2; IR-021 inspects the installed set |
+| E6 | Offline environments cannot build because no wheelhouse exists | Medium | S1 delivers the wheelhouse procedure before S2 installs anything |
+| E7 | The pinned install record is read as deciding lockfile policy | Medium | Lockfile policy remains `TBD` under DR-002-G; stated as prohibited in S1 |
+| E8 | Findings text changes break existing strict-equality assertions | Low | S7 updates assertions within `tests/test_research_foundation.py` only |
+
+## Explicit prohibitions
+
+ET-026 shall not: install anything before S1 is complete; touch ET-024 or the Aggregation contract; begin the second pilot; modify any file under `schemas/`; touch the v1.0 frozen path; implement D5; backfill DOC-004 with REQ-116xx or REQ-117xx; correct ET-025 legacy metadata; create CI; decide lockfile policy; use `jsonschema[format]` or `jsonschema[format-nongpl]`; build a general-purpose validation framework, schema registry, resolver, or version negotiation; self-approve or self-close.
+
+## Traceability
+
+REQ-11801 through REQ-11808; RCR-001 (`4fb204d`); ADR-0008 (`ae69bfe`); EDS-001, EDS-ET-001, EDS-VAL-001, EDS-RUNTIME-001, EDS-TRACE-001, EDS-LC-001; reviewed under IR-021.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0.0 | 2026-07-22 | Initial ET-026 planning baseline. All stages recorded as not started. No implementation performed. |

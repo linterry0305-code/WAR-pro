@@ -258,16 +258,18 @@ The table above is aligned to the current approved state. Historical revision en
 
 ## RCR-001 — Research Record Schema Runtime Validation Pilot (requirement baseline)
 
-Approved 2026-07-22 by Product Owner and Architecture Review, under ADR-0008 accepted at commit `ae69bfe`. RCR-001 authorizes authoritative document updates only. **ET-026 and IR-021 have not been created and implementation is not authorized.** REQ-11701 through REQ-11710 above are unchanged.
+Approved 2026-07-22 by Product Owner and Architecture Review, under ADR-0008 accepted at commit `ae69bfe`. RCR-001 authorizes the requirement baseline; the requirement text is unchanged by any later planning step.
+
+ET-026 and IR-021 planning documents were created on 2026-07-22. **No requirement below is implemented. ET-026 has not started, IR-021 holds no evidence, and no implementation, installation, or manifest change has occurred.** REQ-11701 through REQ-11710 above are unchanged. Implementation and test locations will be recorded here before IR-021 submission, as required by EDS-TRACE-001.
 
 | Requirement | Specification | Implementation / verification | Status |
 |---|---|---|---|
-| REQ-11801 | RCR-001 / RES-V11-VALIDATION-001 | JSON Schema as the source of truth for contract structure | Authorized requirement baseline — implementation not started |
-| REQ-11802 | RCR-001 / RES-V11-VALIDATION-001 | Python retains semantic rules only; no duplicated structure rule | Authorized requirement baseline — implementation not started |
-| REQ-11803 | RCR-001 / RES-V11-VALIDATION-001 | `aggregation_reference` semantic-version and non-empty checks retained in Python | Authorized requirement baseline — implementation not started |
-| REQ-11804 | RCR-001 / ADR-0008 | `FormatChecker` enabled; `date-time` checker registration proven; fail closed if absent | Authorized requirement baseline — implementation not started |
-| REQ-11805 | RCR-001 / ADR-0008 | Approved eight-package closure at approved pins; no `format` or `format-nongpl` extra | Authorized requirement baseline — implementation not started |
-| REQ-11806 | RCR-001 / ADR-0008 | Closed set of fixed in-repository schema paths; no caller-supplied schema | Authorized requirement baseline — implementation not started |
-| REQ-11807 | RCR-001 / ADR-0008 | No remote `$ref`, HTTP retrieval, dynamic URI, or network I/O during validation | Authorized requirement baseline — implementation not started |
-| REQ-11808 | RCR-001 / ADR-0008 | Exact pins, hash verification, single official PyPI source, `--only-binary=:all:`, Windows CPython 3.11+ wheelhouse | Authorized requirement baseline — implementation not started |
+| REQ-11801 | RCR-001 / RES-V11-VALIDATION-001 | JSON Schema as the source of truth for contract structure | Planned — ET-026 / IR-021; implementation not started |
+| REQ-11802 | RCR-001 / RES-V11-VALIDATION-001 | Python retains semantic rules only; no duplicated structure rule | Planned — ET-026 / IR-021; implementation not started |
+| REQ-11803 | RCR-001 / RES-V11-VALIDATION-001 | `aggregation_reference` semantic-version and non-empty checks retained in Python | Planned — ET-026 / IR-021; implementation not started |
+| REQ-11804 | RCR-001 / ADR-0008 | `FormatChecker` enabled; `date-time` checker registration proven; fail closed if absent | Planned — ET-026 / IR-021; implementation not started |
+| REQ-11805 | RCR-001 / ADR-0008 | Approved eight-package closure at approved pins; no `format` or `format-nongpl` extra | Planned — ET-026 / IR-021; implementation not started |
+| REQ-11806 | RCR-001 / ADR-0008 | Closed set of fixed in-repository schema paths; no caller-supplied schema | Planned — ET-026 / IR-021; implementation not started |
+| REQ-11807 | RCR-001 / ADR-0008 | No remote `$ref`, HTTP retrieval, dynamic URI, or network I/O during validation | Planned — ET-026 / IR-021; implementation not started |
+| REQ-11808 | RCR-001 / ADR-0008 | Exact pins, hash verification, single official PyPI source, `--only-binary=:all:`, Windows CPython 3.11+ wheelhouse | Planned — ET-026 / IR-021; implementation not started |
 
