@@ -4,7 +4,7 @@
 |---|---|
 | Review | IR-022 |
 | Task | ET-027 |
-| Status | **Planned — not submitted; ET-027 not started** |
+| Status | **Evidence submitted 2026-07-22 -- pending reviewer decision** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-002, Approved 2026-07-22, commit `9ade957` |
@@ -69,8 +69,8 @@ To be populated by ET-027 at S7. Every row is currently empty.
 |---|---|---|
 | Implementation | `war_pro/knowledge/aggregation.py` | Not produced |
 | Tests | `tests/test_knowledge_aggregation.py` | Not produced |
-| Dependency re-verification record | To be determined by ET-027 (S1) | Not produced |
-| Completion Report | `tasks/ET-027-completion-report.md` | Not produced |
+| Dependency re-verification record | `docs/et-027-s1-dependency-and-schema-boundary-reverification-record.md` | S1 evidence submitted |
+| Completion Report | `tasks/ET-027-completion-report.md` | Submitted at S7 |
 | Architecture impact | `tasks/ET-027-architecture-impact-assessment.md` | Present |
 | Contract | `schemas/knowledge/aggregated_knowledge_record.schema.json` — consumed unchanged | Unchanged by design |
 
@@ -80,11 +80,11 @@ Not recorded. ET-027 has not started.
 
 | Check | Result |
 |---|---|
-| ET-027 focused tests | Not run |
-| Full regression | Not run |
-| Runtime boundary check | Not run |
-| Local-`$ref` six-reference traversal check | Not run |
-| Dependency drift check | Not run |
+| ET-027 focused tests | 80 passed |
+| Full regression | 224 passed |
+| Runtime boundary check | Passed: fixed path, no caller schema, no network |
+| Local-$ref six-reference traversal check | Passed: all six traversed under blocked socket |
+| Dependency drift check | Passed at S1; pip check clean |
 
 ## Traceability
 

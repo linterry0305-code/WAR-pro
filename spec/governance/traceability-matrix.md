@@ -277,16 +277,16 @@ ET-026 and IR-021 planning documents were created on 2026-07-22. ET-026 implemen
 
 Approved 2026-07-22 by Product Owner and Architecture Review, under ADR-0008 accepted at commit `ae69bfe`. RCR-002 authorizes the requirement baseline for the second ADR-0008 pilot; the requirement text is unchanged by any later planning step.
 
-ET-027 and IR-022 planning documents were created 2026-07-22 (`tasks/ET-027-aggregation-contract-schema-runtime-validation-pilot.md`, `tasks/IR-022-et-027-aggregation-contract-schema-runtime-validation-pilot.md`, `tasks/ET-027-architecture-impact-assessment.md`). **Creating these planning documents is not implementation authorization. No requirement below is implemented. ET-027 has not started, IR-022 holds no evidence, and no implementation, installation, or manifest change has occurred.** REQ-11601 through REQ-11610 above are unchanged. Implementation and test locations will be recorded here before IR-022 submission, as required by EDS-TRACE-001.
+ET-027 and IR-022 planning documents were created 2026-07-22 (`tasks/ET-027-aggregation-contract-schema-runtime-validation-pilot.md`, `tasks/IR-022-et-027-aggregation-contract-schema-runtime-validation-pilot.md`, `tasks/ET-027-architecture-impact-assessment.md`). **The S7 evidence package is submitted; reviewer decision remains pending.** REQ-11601 through REQ-11610 above are unchanged. Implementation and test locations will be recorded here before IR-022 submission, as required by EDS-TRACE-001.
 
 | Requirement | Specification | Implementation / verification | Status |
 |---|---|---|---|
-| REQ-11901 | RCR-002 / AGG-V11-VALIDATION-001 | JSON Schema as the source of truth for Aggregation Contract structure | Planned — ET-027 / IR-022; implementation not started |
-| REQ-11902 | RCR-002 / AGG-V11-VALIDATION-001 | Python retains semantic rules only; no duplicated structure rule | Planned — ET-027 / IR-022; implementation not started |
-| REQ-11903 | RCR-002 / AGG-V11-VALIDATION-001 | Cross-field/cross-array correspondence, canonical hash, and ET-020 evidence semantics retained in Python (8 items — see AGG-V11-VALIDATION-001) | Planned — ET-027 / IR-022; implementation not started |
-| REQ-11904 | RCR-002 / ADR-0008 | `FormatChecker` enabled; `date-time` checker registration proven for `generated_at`; fail closed if absent | Planned — ET-027 / IR-022; implementation not started |
-| REQ-11905 | RCR-002 / ADR-0008 | Existing approved eight-package closure reused unmodified; no new package, pin, or install | Planned — ET-027 / IR-022; implementation not started |
-| REQ-11906 | RCR-002 / ADR-0008 | Closed set of fixed in-repository schema paths; no caller-supplied schema | Planned — ET-027 / IR-022; implementation not started |
-| REQ-11907 | RCR-002 | Local `#/$defs/...` fragment `$ref` permitted; remote/dynamic reference forms prohibited; full-traversal no-network-I/O proof required | Planned — ET-027 / IR-022; implementation not started |
-| REQ-11908 | RCR-002 | No Python check removed without a documented, line-by-line equivalence proof against its candidate schema constraint | Planned — ET-027 / IR-022; implementation not started |
+| REQ-11901 | RCR-002 / AGG-V11-VALIDATION-001 | JSON Schema as the source of truth for Aggregation Contract structure | Implemented -- pending IR-022 review |
+| REQ-11902 | RCR-002 / AGG-V11-VALIDATION-001 | Python retains semantic rules only; no duplicated structure rule | Implemented -- pending IR-022 review |
+| REQ-11903 | RCR-002 / AGG-V11-VALIDATION-001 | Cross-field/cross-array correspondence, canonical hash, and ET-020 evidence semantics retained in Python (8 items — see AGG-V11-VALIDATION-001) | Implemented -- pending IR-022 review |
+| REQ-11904 | RCR-002 / ADR-0008 | `FormatChecker` enabled; `date-time` checker registration proven for `generated_at`; fail closed if absent | Implemented -- pending IR-022 review |
+| REQ-11905 | RCR-002 / ADR-0008 | Existing approved eight-package closure reused unmodified; no new package, pin, or install | Implemented -- pending IR-022 review |
+| REQ-11906 | RCR-002 / ADR-0008 | Closed set of fixed in-repository schema paths; no caller-supplied schema | Implemented -- pending IR-022 review |
+| REQ-11907 | RCR-002 | Local `#/$defs/...` fragment `$ref` permitted; remote/dynamic reference forms prohibited; full-traversal no-network-I/O proof required | Implemented -- pending IR-022 review |
+| REQ-11908 | RCR-002 | No Python check removed without a documented, line-by-line equivalence proof against its candidate schema constraint | Implemented -- pending IR-022 review |
 

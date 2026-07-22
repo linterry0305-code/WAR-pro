@@ -3,7 +3,7 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-027 |
-| Status | **Planned — work not started** |
+| Status | **Implemented -- pending IR-022 review** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-002, Approved 2026-07-22, commit `9ade957` |

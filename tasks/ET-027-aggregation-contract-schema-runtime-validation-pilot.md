@@ -3,7 +3,7 @@
 | Metadata | Value |
 |---|---|
 | Task | ET-027 |
-| Status | **In progress — S6 completed; awaiting authorization for S7** |
+| Status | **Completed -- pending IR-022 review** |
 | Governing standard | EDS-001 |
 | Governing decision | ADR-0008, Accepted 2026-07-22, commit `ae69bfe` |
 | Requirement authorization | RCR-002, Approved 2026-07-22, commit `9ade957` |
@@ -259,7 +259,7 @@ A malformed `content_hash` can never simultaneously equal the canonical SHA-256 
 | 3 | `FormatChecker` / `date-time` fail-closed enforcement (S3) | **Delivered 2026-07-22** — module-level validator carries an explicit `FormatChecker` with `date-time` registered; construction fails closed with `ContractError` if the checker is missing; no Aggregation record validated against it; schema still not wired into `validate()` |
 | 4 | Schema-executing `AggregatedKnowledgeValidator` in `war_pro/knowledge/aggregation.py` (S4–S5) | **Delivered 2026-07-22 through S5** — `validate()` executes the fixed schema validator and routes violations into `findings` as sorted `schema:{path}: {keyword}` entries. Every Python structure check the schema already covers (13 checks) has been removed per the S5 removal matrix. The only Python rules retained are the eight REQ-11903 semantic checks, canonical `content_hash` recomputation, and the `constituent_validation[i]` per-item shape guard. |
 | 5 | Extended `tests/test_knowledge_aggregation.py` (S6) | **Delivered 2026-07-22** — 35/35 non-`type` schema constraint coverage matrix (34 via the formal `validate()` path, 1 isolated), full six-local-`$ref` traversal proof, schema-document scan confirming no dynamic-reference keywords, and a blocked-socket no-network-I/O test across `validate()` and `aggregate()`. |
-| 6 | ET-027 Completion Report (S7) | Not started |
+| 6 | ET-027 Completion Report (S7) | Submitted 2026-07-22 - pending IR-022 review |
 | 7 | IR-022 evidence package (S7) | Not started |
 | 8 | Traceability update for REQ-11901 through REQ-11908 (S7) | Not started |
 
@@ -271,7 +271,7 @@ A malformed `content_hash` can never simultaneously equal the canonical SHA-256 
 - [x] S4 schema findings routed into `AggregatedKnowledgeValidator.validate()`; no existing Python check removed yet. — 2026-07-22, 7 tests, focused 31 passed, full regression 175 passed
 - [x] S5 equivalence and removal matrix complete; superseded Python structure checks removed with no duplication remaining; the eight REQ-11903 checks and canonical `content_hash` recomputation retained. — 2026-07-22, 23-row removal matrix, 26 tests net added, focused 57 passed, full regression 201 passed
 - [x] S6 full constraint coverage, six-reference `$ref` traversal, and no-network-I/O proof complete; existing 156 regression tests pass. — 2026-07-22, 35/35 coverage matrix, 23 tests added, focused 80 passed, full regression 224 passed
-- [ ] S7 Completion Report and IR-022 package submitted.
+- [x] S7 Completion Report and IR-022 package submitted. Reviewer decision remains pending.
 - [ ] IR-022 approval recorded by the reviewer.
 
 ## Runtime Boundary
