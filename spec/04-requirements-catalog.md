@@ -33,6 +33,7 @@ This catalog is the authoritative registry for Foundation Requirement IDs. Requi
 | REQ-03001..03010 | Evidence object, provenance, quality, freshness, conflict, coverage | DOC-103 |
 | REQ-04001..04008 | Knowledge sources, citation, approval, versioning, independence, disclosure | DOC-104 |
 | REQ-05001..05007 | Cross-layer contracts, integration, traceability, compatibility, migration, scope control | DOC-105 |
+| REQ-11801..11808 | Research Record schema runtime validation baseline: schema as the source of truth for structure, Python for semantics, `FormatChecker` and `date-time` registration, approved dependency closure, closed schema path set, no remote `$ref` or network I/O, installation integrity | RCR-001, ADR-0008, RES-V11-REQ-001, RES-V11-VALIDATION-001 |
 
 ## Informative Notes
 
@@ -40,7 +41,9 @@ Detailed wording is owned by the source document. This catalog is an index, not 
 
 ## Constraints
 
-- Requirements for Research, Review, Decision, and Presentation are `TBD` until their respective specifications exist.
+- Requirements for Review, Decision, and Presentation are `TBD` until their respective specifications exist.
+- REQ-11801..11808 is an **authorized requirement baseline with implementation not started**. Registration here does not authorize creating ET-026 or IR-021, nor any implementation.
+- The v1.1 blocks REQ-116xx and REQ-117xx were allocated by ET-024 and ET-025 and recorded in GOV-001 without being registered here. **Backfilling them remains an open governance item and is not resolved by RCR-001**, because it would reach into the baselines of two closed tasks.
 - Test identifiers, deployment requirements, and approver identity records are `TBD`.
 
 ## Acceptance Criteria
@@ -61,6 +64,7 @@ This document is the top-level input to the traceability matrix required by REQ-
 | 1.2.0-draft | 2026-07-19 | Added REQ-00040..00044 for Interface First and DR-001 governance. |
 | 1.3.0-draft | 2026-07-19 | Added REQ-00045..00048 for DR-002 and Gate 3 review governance. |
 | 1.4.0-draft | 2026-07-19 | Added REQ-00049..00052 for ADR lifecycle, interface versioning, and Gate 3 authorization. |
+| 1.5.0 | 2026-07-22 | Registered REQ-11801..11808 under RCR-001. Requirement baseline only; implementation not started. Recorded the open REQ-116xx and REQ-117xx registration gap. |
 
 
 
