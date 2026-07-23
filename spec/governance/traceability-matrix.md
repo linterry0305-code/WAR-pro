@@ -325,3 +325,11 @@ ET-030 is a documentation-only governance clarification. It confirms the existin
 | Governance item | Evidence | Status |
 |---|---|---|
 | ET-030 wheelhouse governance clarification | `tasks/ET-030-wheelhouse-asset-governance-decision.md`; `tasks/ET-030-completion-report.md`; `tasks/IR-025-et-030-wheelhouse-asset-governance-review.md` | Closed — IR-025 approved |
+
+## ET-031 / IR-026 — Dependency Security Evidence Strategy
+
+ET-031 is a documentation-only governance strategy. It records the approved exact/hash-pinned dependency closure and local untracked wheelhouse policy without changing either. It defines permitted future offline and online vulnerability-evidence modes, a per-run authorization boundary for online disclosure, required evidence retention, and the conditions under which a scan may truthfully be described as completed. It neither executes a scan nor authorizes installation, download, external query, or dependency-data disclosure. No new ADR or RCR applies because no architecture, requirement, dependency, interface, or implementation changes.
+
+| Governance item | Evidence | Status |
+|---|---|---|
+| ET-031 dependency-security evidence strategy | `tasks/ET-031-dependency-security-evidence-strategy.md`; `tasks/ET-031-completion-report.md`; `tasks/IR-026-et-031-dependency-security-evidence-strategy-review.md` | Closed — IR-026 approved |
