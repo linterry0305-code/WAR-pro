@@ -309,3 +309,11 @@ Approved 2026-07-22 by Product Owner and Architecture Review. RCR-003 authorized
 ## ET-028 / IR-023 - D5 Aggregation Provenance Transfer
 
 RCR-003 approved the REQ-12001..12008 baseline on 2026-07-22. ET-028 implementation and S6 evidence are complete; Architecture / Implementation Review approved IR-023 unconditionally at commit 0abc46f. ET-025 / IR-020 remains Closed / Approved.
+
+## ET-029 / IR-024 ? Release Readiness Evidence Refresh
+
+ET-029 is a documentation-only evidence refresh with no new product requirement or runtime capability. Architecture / Implementation Review approved IR-024 after the existing `.venv` reproduced the ET-028 regression baseline (`238 passed`) and `pip check` reported no broken requirements. The evidence explicitly records that remote/upstream publication state is not verifiable and that current vulnerability/outdated-dependency results are not verified. `wheelhouse/` remains an unchanged, untracked governance decision point.
+
+| Governance item | Evidence | Status |
+|---|---|---|
+| ET-029 release-readiness evidence | `tasks/ET-029-release-readiness-evidence-refresh.md`; `tasks/ET-029-completion-report.md`; existing `.venv` verification | Closed ? IR-024 approved |
