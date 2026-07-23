@@ -341,3 +341,11 @@ ET-032 performed a read-only inventory of locally available scanners, advisory d
 | Governance item | Evidence | Status |
 |---|---|---|
 | ET-032 offline scan enablement | `tasks/ET-032-offline-dependency-security-scan-enablement.md`; `tasks/ET-032-completion-report.md`; `tasks/IR-027-et-032-offline-dependency-security-scan-review.md` | Open/Blocked �X IR-027 not approved |
+
+## ET-033 / IR-028 — Approved Offline Security Asset Acquisition
+
+ET-033 is governance tooling under the explicit post-ET-032 acquisition/install authorization. It retains Anchore Grype `0.112.0`, Syft `1.44.0`, and a locally validated Grype schema `v6.1.9` database outside the repository. Official release archives were SHA-256 checked against publisher checksum manifests. With automatic database updates disabled, Syft cataloged the approved hash-pinned manifest and Grype completed a local scan with no reported matches. No runtime, dependency, CI, artifact-policy, remote, or application-code change was made.
+
+| Governance item | Evidence | Status |
+|---|---|---|
+| ET-033 offline security acquisition and scan evidence | `tasks/ET-033-approved-offline-security-asset-acquisition.md`; `tasks/ET-033-completion-report.md`; `tasks/IR-028-et-033-approved-offline-security-asset-acquisition-review.md` | Closed — IR-028 approved |
