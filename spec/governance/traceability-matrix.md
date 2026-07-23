@@ -365,3 +365,11 @@ ET-035 is a documentation-only governance strategy for dependency-version freshn
 | Governance item | Evidence | Status |
 |---|---|---|
 | ET-035 dependency freshness governance strategy | tasks/ET-035-dependency-freshness-governance-strategy.md; tasks/ET-035-completion-report.md; tasks/IR-030-et-035-dependency-freshness-governance-strategy-review.md | Closed - IR-030 approved |
+
+## ET-036 / IR-031 - Online Dependency Freshness Assessment
+
+Under the explicit per-run authorization to query official PyPI metadata only, ET-036 assessed all eight exact/hash-pinned closure entries without downloading, installing, upgrading, or changing a dependency. The retained JSON summary identifies the closure hashes, official endpoint, UTC query time, response digest, semantic-version selection method, marker, latest release publication time, target-Python declaration, exclusions, and limitations for each package. All eight approved pins equal the selected current stable, non-yanked, target-compatible versions; no update implementation ET is proposed. This is a time-bounded freshness result, not a security, compatibility, support, or upgrade-approval claim.
+
+| Governance item | Evidence | Status |
+|---|---|---|
+| ET-036 online dependency freshness assessment | tasks/ET-036-online-dependency-freshness-assessment.md; tasks/ET-036-completion-report.md; tasks/IR-031-et-036-online-dependency-freshness-assessment-review.md; evidence/et-036/pypi-freshness-summary.json | Closed - IR-031 approved |

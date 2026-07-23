@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.0",
+  "assessment_id": "ET-036",
+  "assessment_type": "online_dependency_freshness",
+  "authorization": "User authorized official PyPI queries only; no download, installation, or upgrade.",
+  "repository_commit": "3f54784",
+  "project_requires_python": ">=3.11",
+  "target_python_versions": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+  ],
+  "closure_inputs": {
+    "pyproject_toml_sha256": "efd43ddd90dddb780a765f516eced470c12bc6d6e79577a75550d8640381725b",
+    "requirements_et026_txt_sha256": "490afa2ae939901d0b96b7df8d7d1a320df15e6f435f8c83f6f253bfaef079f4",
+    "requirements_policy": "Eight exact pins; requirements-et026.txt additionally records approved hashes."
+  },
+  "selection_method": "From each official PyPI JSON response, select the greatest PEP 440 final release with at least one non-yanked distribution whose Requires-Python accepts one or more project target versions. Pre-releases, development releases, invalid versions, all-yanked releases, and releases with no target-compatible non-yanked distribution are excluded. Version comparison uses PEP 440, not strings.",
+  "limitations": [
+    "PyPI JSON metadata is a time-bounded publisher/index statement and can change after the recorded query time.",
+    "A current version is not a vulnerability, license, support, runtime-compatibility, transitive-closure, wheel-availability, or upgrade approval finding.",
+    "Per-file Requires-Python metadata establishes declared interpreter compatibility only; it does not replace testing on every target or Windows wheel validation.",
+    "This assessment queried official PyPI only; it did not cross-check another official project source or release notes.",
+    "typing-extensions is conditional in requirements-et026.txt and is applicable only below Python 3.13; it is retained in the eight-package closure assessment."
+  ],
+  "packages": [
+    {
+      "name": "jsonschema",
+      "locked_version": "4.26.0",
+      "requirement_marker": null,
+      "latest_stable_version": "4.26.0",
+      "latest_release_upload_time": "2026-01-07T13:41:07.246891Z",
+      "outdated": false,
+      "version_gap": null,
+      "risk_classification": "No update candidate",
+      "recommendation": "Retain approved pin; no implementation ET proposed.",
+      "query_url": "https://pypi.org/pypi/jsonschema/json",
+      "queried_at_utc": "2026-07-23T08:46:43+00:00",
+      "response_sha256": "697a0d4384e479461a5c84357a5d0d495dd1aeec1f42ad13ae7209112faaaec9",
+      "response_bytes": 178092,
+      "latest_requires_python": [
+        ">=3.10"
+      ],
+      "target_versions_declared_supported": [
+        "3.11",
+        "3.12",
+        "3.13",
+        "3.14",
+        "3.15"
+      ],
+      "excluded_release_count": 28
+    },
+    {
+      "name": "attrs",
+      "locked_version": "26.1.0",
+      "requirement_marker": null,
+      "latest_stable_version": "26.1.0",
+      "latest_release_upload_time": "2026-03-19T14:22:25.026315Z",
+      "outdated": false,
+      "version_gap": null,
+      "risk_classification": "No update candidate",
+      "recommendation": "Retain approved pin; no implementation ET proposed.",
+      "query_url": "https://pypi.org/pypi/attrs/json",
+      "queried_at_utc": "2026-07-23T08:46:44+00:00",
+      "response_sha256": "2e33bd22386702899e76471b04f3211f7e108ee96b288699e58fd4bc2f01c1d6",
+      "response_bytes": 67163,
+      "latest_requires_python": [
+        ">=3.9"
+      ],
+      "target_versions_declared_supported": [
+        "3.11",
+        "3.12",
+        "3.13",
+        "3.14",
+        "3.15"
+      ],
+      "excluded_release_count": 2
+    },
+    {
+      "name": "jsonschema-specifications",
+      "locked_version": "2025.9.1",
+      "requirement_marker": null,
+      "latest_stable_version": "2025.9.1",
+      "latest_release_upload_time": "2025-09-08T01:34:59.186960Z",
+      "outdated": false,
+      "version_gap": null,
+      "risk_classification": "No update candidate",
+      "recommendation": "Retain approved pin; no implementation ET proposed.",
+      "query_url": "https://pypi.org/pypi/jsonschema-specifications/json",
+      "queried_at_utc": "2026-07-23T08:46:44+00:00",
+      "response_sha256": "325493907e2e79ab6279d22ea3526ff2dd615d6f35e1ac4040619d7d89e35019",
+      "response_bytes": 45472,
+      "latest_requires_python": [
+        ">=3.9"
+      ],
+      "target_versions_declared_supported": [
+        "3.11",
+        "3.12",
+        "3.13",
+        "3.14",
+        "3.15"
+      ],
+      "excluded_release_count": 0
+    },
+    {
+      "name": "referencing",
+      "locked_version": "0.37.0",
+      "requirement_marker": null,
+      "latest_stable_version": "0.37.0",
+      "latest_release_upload_time": "2025-10-13T15:30:48.871335Z",
+      "outdated": false,
+      "version_gap": null,
+      "risk_classification": "No update candidate",
+      "recommendation": "Retain approved pin; no implementation ET proposed.",
+      "query_url": "https://pypi.org/pypi/referencing/json",
+      "queried_at_utc": "2026-07-23T08:46:44+00:00",
+      "response_sha256": "8cade92a4e786c196bbfad784526a6344d77f0d4ff54970e8ed448085c4556d6",
+      "response_bytes": 172466,
+      "latest_requires_python": [
+        ">=3.10"
+      ],
+      "target_versions_declared_supported": [
+        "3.11",
+        "3.12",
+        "3.13",
+        "3.14",
+        "3.15"
+      ],
+      "excluded_release_count": 0
+    },
+    {
+      "name": "rpds-py",
+      "locked_version": "2026.6.3",
+      "requirement_marker": null,
+      "latest_stable_version": "2026.6.3",
+      "latest_release_upload_time": "2026-06-30T07:17:53.009498Z",
+      "outdated": false,
+      "version_gap": null,
+      "risk_classification": "No update candidate",
+      "recommendation": "Retain approved pin; no implementation ET proposed.",
+      "query_url": "https://pypi.org/pypi/rpds-py/json",
+      "queried_at_utc": "2026-07-23T08:46:44+00:00",
+      "response_sha256": "a2a4311810f8a6b9c90514101be847a404ae63ca4cca6de2c05020b78475a35a",
+      "response_bytes": 4894062,
+      "latest_requires_python": [
+        ">=3.11"
+      ],
+      "target_versions_declared_supported": [
+        "3.11",
+        "3.12",
+        "3.13",
+        "3.14",
+        "3.15"
+      ],
+      "excluded_release_count": 2
+    },
+    {
+      "name": "typing-extensions",
+      "locked_version": "4.16.0",
+      "requirement_marker": "python_version < '3.13'",
+      "latest_stable_version": "4.16.0",
+      "latest_release_upload_time": "2026-07-02T08:40:05.920538Z",
+      "outdated": false,
+      "version_gap": null,
+      "risk_classification": "No update candidate",
+      "recommendation": "Retain approved conditional pin; no implementation ET proposed.",
+      "query_url": "https://pypi.org/pypi/typing-extensions/json",
+      "queried_at_utc": "2026-07-23T08:46:45+00:00",
+      "response_sha256": "2e567d7ca1b1c70a8e8f23b7204a8bd51b0bacd39e2fe53b33b153cff255ac68",
+      "response_bytes": 97612,
+      "latest_requires_python": [
+        ">=3.9"
+      ],
+      "target_versions_declared_supported": [
+        "3.11",
+        "3.12",
+        "3.13",
+        "3.14",
+        "3.15"
+      ],
+      "excluded_release_count": 12
+    },
+    {
+      "name": "rfc3339-validator",
+      "locked_version": "0.1.4",
+      "requirement_marker": null,
+      "latest_stable_version": "0.1.4",
+      "latest_release_upload_time": "2021-05-12T16:37:54.178122Z",
+      "outdated": false,
+      "version_gap": null,
+      "risk_classification": "No update candidate; maintenance-age observation",
+      "recommendation": "Retain approved pin; freshness does not indicate an update. Reassess only with separately authorized security/support evidence.",
+      "query_url": "https://pypi.org/pypi/rfc3339-validator/json",
+      "queried_at_utc": "2026-07-23T08:46:45+00:00",
+      "response_sha256": "53b46a42c4e0bb177deab1379ec08829303a4ed6e6f55d4d95b7471cc9a4bc86",
+      "response_bytes": 12199,
+      "latest_requires_python": [
+        ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*"
+      ],
+      "target_versions_declared_supported": [
+        "3.11",
+        "3.12",
+        "3.13",
+        "3.14",
+        "3.15"
+      ],
+      "excluded_release_count": 0
+    },
+    {
+      "name": "six",
+      "locked_version": "1.17.0",
+      "requirement_marker": null,
+      "latest_stable_version": "1.17.0",
+      "latest_release_upload_time": "2024-12-04T17:35:28.174320Z",
+      "outdated": false,
+      "version_gap": null,
+      "risk_classification": "No update candidate",
+      "recommendation": "Retain approved pin; no implementation ET proposed.",
+      "query_url": "https://pypi.org/pypi/six/json",
+      "queried_at_utc": "2026-07-23T08:46:46+00:00",
+      "response_sha256": "5d33fd0c1128bc0266f96f36ced03c47abefa31a29ed185d24b490e108bd04e8",
+      "response_bytes": 40256,
+      "latest_requires_python": [
+        "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
+      ],
+      "target_versions_declared_supported": [
+        "3.11",
+        "3.12",
+        "3.13",
+        "3.14",
+        "3.15"
+      ],
+      "excluded_release_count": 1
+    }
+  ],
+  "result": {
+    "classification": "Complete",
+    "outdated_package_count": 0,
+    "outdated_packages": [],
+    "implementation_et_candidates": []
+  }
+}
