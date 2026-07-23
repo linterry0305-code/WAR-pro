@@ -373,3 +373,11 @@ Under the explicit per-run authorization to query official PyPI metadata only, E
 | Governance item | Evidence | Status |
 |---|---|---|
 | ET-036 online dependency freshness assessment | tasks/ET-036-online-dependency-freshness-assessment.md; tasks/ET-036-completion-report.md; tasks/IR-031-et-036-online-dependency-freshness-assessment-review.md; evidence/et-036/pypi-freshness-summary.json | Closed - IR-031 approved |
+
+## ET-037 / IR-032 - Release Readiness Evidence Consolidation and Final Governance Review
+
+ET-037 consolidated ET-029 through ET-036 and completed a final governance assessment without querying, downloading, installing, upgrading, publishing, or changing application behavior. Current regression, dependency integrity, diff hygiene, exact/hash-pinned closure governance, wheelhouse governance, and time-bounded freshness evidence pass. The assessment found a release-governance blocker: five ET-034 artifacts represented as JSON are not valid JSON because their Windows path serialization contains invalid escape sequences. The ET-034 machine-readable evidence set must be repaired or regenerated before a release-governance declaration can be approved. The absence of a remote/upstream remains a publication-operation limitation, not a finding that repository code lacks readiness.
+
+| Governance item | Evidence | Status |
+|---|---|---|
+| ET-037 release-readiness consolidation and final review | tasks/ET-037-release-readiness-evidence-consolidation-and-final-governance-review.md; tasks/ET-037-completion-report.md; tasks/IR-032-et-037-final-governance-review.md; spec/governance/release-readiness-checklist.md; evidence/et-037/release-readiness-summary.json | Closed - IR-032 approved; release-governance gate not met |

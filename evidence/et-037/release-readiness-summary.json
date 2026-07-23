@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "assessment_id": "ET-037",
+  "assessment_type": "release_readiness_governance_consolidation",
+  "repository_baseline": "087f43c",
+  "external_activity": "none",
+  "verification": {
+    "regression": {"passed": true, "test_count": 238},
+    "pip_check": {"passed": true},
+    "git_diff_check": {"passed": true},
+    "preexisting_worktree_item": "wheelhouse/ (untracked; governed by ET-030)"
+  },
+  "evidence": {
+    "dependency_security_strategy": "ET-031 / IR-026",
+    "offline_scanner_assets": {"grype": "0.112.0", "syft": "1.44.0", "database_schema": "v6.1.9"},
+    "offline_scan": {"source": "ET-034", "reported_match_count": 0, "bounded": true},
+    "dependency_freshness": {"source": "ET-036", "outdated_package_count": 0, "bounded": true},
+    "wheelhouse_governance": "ET-030 / IR-025"
+  },
+  "readiness": {
+    "verdict": "not_ready_for_release_governance_declaration",
+    "blocking_conditions": ["Five ET-034 artifacts claimed as JSON are invalid JSON because of invalid path escape sequences."],
+    "non_blocking_limitations": [
+      "No remote or upstream is configured; push and release synchronization cannot be performed or verified.",
+      "Offline vulnerability evidence is bounded by its retained database and scan time.",
+      "Freshness evidence is bounded by its official-PyPI query time."
+    ],
+    "required_follow_up": "ET-038: repair or regenerate ET-034 machine-readable evidence and parse all six JSON artifacts."
+  }
+}
