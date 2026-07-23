@@ -317,3 +317,11 @@ ET-029 is a documentation-only evidence refresh with no new product requirement 
 | Governance item | Evidence | Status |
 |---|---|---|
 | ET-029 release-readiness evidence | `tasks/ET-029-release-readiness-evidence-refresh.md`; `tasks/ET-029-completion-report.md`; existing `.venv` verification | Closed ? IR-024 approved |
+
+## ET-030 / IR-025 — Wheelhouse Asset Governance Decision
+
+ET-030 is a documentation-only governance clarification. It confirms the existing ET-026 S2 policy: `requirements-et026.txt` is the tracked, hash-pinned installation specification, while `wheelhouse/` is a local, untracked Windows offline-install artifact intentionally left visible in Git status. IR-025 approved the evidence that all 12 current wheel hashes match the recorded hashes and that the directory is not used by runtime, tests, CI, or build automation. No new ADR or RCR applies because no architecture, requirement, dependency, interface, or implementation change is made.
+
+| Governance item | Evidence | Status |
+|---|---|---|
+| ET-030 wheelhouse governance clarification | `tasks/ET-030-wheelhouse-asset-governance-decision.md`; `tasks/ET-030-completion-report.md`; `tasks/IR-025-et-030-wheelhouse-asset-governance-review.md` | Closed — IR-025 approved |
