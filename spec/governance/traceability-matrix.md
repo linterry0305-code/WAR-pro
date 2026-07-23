@@ -357,3 +357,11 @@ ET-034 revalidated the ET-033-approved Grype 0.112.0, Syft 1.44.0, and valid loc
 | Governance item | Evidence | Status |
 |---|---|---|
 | ET-034 offline scan closure | tasks/ET-034-offline-dependency-security-scan-closure-and-evidence-consolidation.md; tasks/ET-034-completion-report.md; tasks/IR-029-et-034-offline-dependency-security-scan-closure-review.md; evidence/et-034/ | Closed - IR-029 approved |
+
+## ET-035 / IR-030 - Dependency Freshness Governance Strategy
+
+ET-035 is a documentation-only governance strategy for dependency-version freshness evidence. It preserves the approved eight-package, exact/hash-pinned closure and local untracked `wheelhouse/` policy. It defines reproducible check modes, source/tool boundaries, per-run authorization for online disclosure, update-evaluation criteria, evidence retention, and conditions requiring a separate implementation ET. It does not query a package index, acquire metadata, install or upgrade a package, or change runtime behavior.
+
+| Governance item | Evidence | Status |
+|---|---|---|
+| ET-035 dependency freshness governance strategy | tasks/ET-035-dependency-freshness-governance-strategy.md; tasks/ET-035-completion-report.md; tasks/IR-030-et-035-dependency-freshness-governance-strategy-review.md | Closed - IR-030 approved |
