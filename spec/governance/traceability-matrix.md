@@ -333,3 +333,11 @@ ET-031 is a documentation-only governance strategy. It records the approved exac
 | Governance item | Evidence | Status |
 |---|---|---|
 | ET-031 dependency-security evidence strategy | `tasks/ET-031-dependency-security-evidence-strategy.md`; `tasks/ET-031-completion-report.md`; `tasks/IR-026-et-031-dependency-security-evidence-strategy-review.md` | Closed â€” IR-026 approved |
+
+## ET-032 / IR-027 ¡X Offline Dependency Security Scan Enablement
+
+ET-032 performed a read-only inventory of locally available scanners, advisory datasets, SBOM/lock inputs, caches, and historical records. No approved offline scanner or advisory dataset with verifiable provenance and digest was present, so no scan was run and no current vulnerability result is claimed. ET-032 remains Open/Blocked pending a separately authorized acquisition/install work order. No runtime, dependency, wheelhouse, CI, remote, `.gitignore`, or code change occurred.
+
+| Governance item | Evidence | Status |
+|---|---|---|
+| ET-032 offline scan enablement | `tasks/ET-032-offline-dependency-security-scan-enablement.md`; `tasks/ET-032-completion-report.md`; `tasks/IR-027-et-032-offline-dependency-security-scan-review.md` | Open/Blocked ¡X IR-027 not approved |
