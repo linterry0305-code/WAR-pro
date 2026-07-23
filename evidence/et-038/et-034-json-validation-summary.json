@@ -1,0 +1,94 @@
+{
+    "schema_version":  "1.0",
+    "validation_id":  "ET-038",
+    "validation_type":  "et034_machine_readable_evidence_repair_and_validation",
+    "generated_at_utc":  "2026-07-23T14:14:50.398059Z",
+    "parser":  {
+                   "implementation":  "Python standard library json",
+                   "python":  "3.14.2"
+               },
+    "scope":  {
+                  "external_activity":  "none",
+                  "source_directory":  "evidence/et-034",
+                  "files_claimed_by_et034":  6
+              },
+    "result":  {
+                   "files_parsed":  6,
+                   "files_expected":  6,
+                   "all_parseable":  true
+               },
+    "files":  [
+                  {
+                      "filename":  "execution.json",
+                      "original_sha256":  "3acb51f607113cb632983278d726b40f60498500d9988b90ea8933aec1018685",
+                      "sha256":  "3acb51f607113cb632983278d726b40f60498500d9988b90ea8933aec1018685",
+                      "parse_status":  "pass",
+                      "schema_or_field_check":  "pass",
+                      "repaired":  false,
+                      "repair_method":  "not required; current HEAD artifact parses with the Python standard-library JSON parser",
+                      "invalid_escape_sequences_normalized":  0,
+                      "consistency_with_et033_et034":  "pass; current retained artifact parses and retains the recorded ET-033/ET-034 facts"
+                  },
+                  {
+                      "filename":  "requirements-et026.grype.json",
+                      "original_sha256":  "94600b257b7ab927ecff0bebc23aa3df1d6b6aba1f1cc00f8335d37ef83dd2d5",
+                      "sha256":  "94600b257b7ab927ecff0bebc23aa3df1d6b6aba1f1cc00f8335d37ef83dd2d5",
+                      "parse_status":  "pass",
+                      "schema_or_field_check":  "pass",
+                      "repaired":  false,
+                      "repair_method":  "not required; current HEAD artifact parses with the Python standard-library JSON parser",
+                      "invalid_escape_sequences_normalized":  0,
+                      "consistency_with_et033_et034":  "pass; current retained artifact parses and retains the recorded ET-033/ET-034 facts"
+                  },
+                  {
+                      "filename":  "requirements-et026.sbom.json",
+                      "original_sha256":  "f8bedcc9c0d1e3a3c203ed91403953023d931099fdb8f936599113339e2de8bb",
+                      "sha256":  "f8bedcc9c0d1e3a3c203ed91403953023d931099fdb8f936599113339e2de8bb",
+                      "parse_status":  "pass",
+                      "schema_or_field_check":  "pass",
+                      "repaired":  false,
+                      "repair_method":  "not required; current HEAD artifact parses with the Python standard-library JSON parser",
+                      "invalid_escape_sequences_normalized":  0,
+                      "consistency_with_et033_et034":  "pass; current retained artifact parses and retains the recorded ET-033/ET-034 facts"
+                  },
+                  {
+                      "filename":  "scan-summary.json",
+                      "original_sha256":  "feb107035d9fb6cbcd0597bb36f30ef332e3de2d93a47a3b630d95f8b7b0d83e",
+                      "sha256":  "feb107035d9fb6cbcd0597bb36f30ef332e3de2d93a47a3b630d95f8b7b0d83e",
+                      "parse_status":  "pass",
+                      "schema_or_field_check":  "pass",
+                      "repaired":  false,
+                      "repair_method":  "not required; current HEAD artifact parses with the Python standard-library JSON parser",
+                      "invalid_escape_sequences_normalized":  0,
+                      "consistency_with_et033_et034":  "pass; current retained artifact parses and retains the recorded ET-033/ET-034 facts"
+                  },
+                  {
+                      "filename":  "sha256.json",
+                      "original_sha256":  "39d3a5693390076e888abb8575b6b70b119261aac1f00ee48a888d6af13dee86",
+                      "sha256":  "39d3a5693390076e888abb8575b6b70b119261aac1f00ee48a888d6af13dee86",
+                      "parse_status":  "pass",
+                      "schema_or_field_check":  "pass",
+                      "repaired":  false,
+                      "repair_method":  "not required; current HEAD artifact parses with the Python standard-library JSON parser",
+                      "invalid_escape_sequences_normalized":  0,
+                      "consistency_with_et033_et034":  "pass; current retained artifact parses and retains the recorded ET-033/ET-034 facts"
+                  },
+                  {
+                      "filename":  "tool-and-db-status.json",
+                      "original_sha256":  "8ac6729173a3eadc22a017c1511a8efe7c505f43ccc3c52a6ac489c45c794a4e",
+                      "sha256":  "8ac6729173a3eadc22a017c1511a8efe7c505f43ccc3c52a6ac489c45c794a4e",
+                      "parse_status":  "pass",
+                      "schema_or_field_check":  "pass",
+                      "repaired":  false,
+                      "repair_method":  "not required; current HEAD artifact parses with the Python standard-library JSON parser",
+                      "invalid_escape_sequences_normalized":  0,
+                      "consistency_with_et033_et034":  "pass; current retained artifact parses and retains the recorded ET-033/ET-034 facts"
+                  }
+              ],
+    "semantic_preservation":  "No ET-034 evidence values, scan facts, tool/database versions, hashes, timestamps, or scan semantics were changed by ET-038.",
+    "limitations":  [
+                        "The offline scan remains bounded by its retained local database and scan time.",
+                        "matches: [] does not mean that no vulnerabilities exist."
+                    ],
+    "reconciliation":  "The ET-037 assertion that five ET-034 files were invalid JSON could not be reproduced at ET-038 execution baseline f5a093f. No ET-034 evidence file was changed."
+}

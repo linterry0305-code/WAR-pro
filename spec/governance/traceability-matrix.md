@@ -138,79 +138,79 @@ The table above is aligned to the current approved state. Historical revision en
 
 | Requirement range | Specification | Contract / schema | Implementation evidence | Review | Status |
 |---|---|---|---|---|---|
-| REQ-11001 through REQ-11008 | KNO-V11-001, KNO-V11-REQ-001, KNO-V11-VAL-001, KNO-V11-REF-001, KNO-V11-COMPAT-001 | `schemas/knowledge/knowledge_record.schema.json` | `tests/test_knowledge_contract_schema.py` | IR-013 | Closed — IR-013 Approved |
+| REQ-11001 through REQ-11008 | KNO-V11-001, KNO-V11-REQ-001, KNO-V11-VAL-001, KNO-V11-REF-001, KNO-V11-COMPAT-001 | `schemas/knowledge/knowledge_record.schema.json` | `tests/test_knowledge_contract_schema.py` | IR-013 | Closed ??IR-013 Approved |
 
 ## ET-019 Knowledge Source Registry Foundation Trace Extension
 
 | Requirement range | Specification | Contract / schema | Implementation evidence | Review | Status |
 |---|---|---|---|---|---|
-| REQ-11101 through REQ-11109 | KSR-V11-001, KSR-V11-REQ-001, KSR-V11-VAL-001, KSR-V11-COMPAT-001 | `schemas/knowledge/knowledge_source_registry_entry.schema.json` | `tests/test_knowledge_source_registry_schema.py` | IR-014 | Closed — IR-014 Approved |
+| REQ-11101 through REQ-11109 | KSR-V11-001, KSR-V11-REQ-001, KSR-V11-VAL-001, KSR-V11-COMPAT-001 | `schemas/knowledge/knowledge_source_registry_entry.schema.json` | `tests/test_knowledge_source_registry_schema.py` | IR-014 | Closed ??IR-014 Approved |
 
 
-## ET-020 — Knowledge Validation Pipeline
-
-| Requirement | Specification | Implementation / verification | Status |
-|---|---|---|---|
-| REQ-11201 | `spec/knowledge/v1.1-knowledge-validation-pipeline-specification.md` | `war_pro/knowledge/validation.py`; focused tests | Closed — IR-015 Approved |
-| REQ-11202 | Same | contract stage and findings | Closed — IR-015 Approved |
-| REQ-11203 | Same | reference and citation stages | Closed — IR-015 Approved |
-| REQ-11204 | Same | coverage and gap stages | Closed — IR-015 Approved |
-| REQ-11205 | Same | compatibility stage | Closed — IR-015 Approved |
-| REQ-11206 | Same | Source Registry stage | Closed — IR-015 Approved |
-| REQ-11207 | `spec/knowledge/v1.1-knowledge-validation-report-contract.md` | `schemas/knowledge/knowledge_validation_report.schema.json` | Closed — IR-015 Approved |
-| REQ-11208 | Same | deterministic report tests | Closed — IR-015 Approved |
-| REQ-11209 | `tasks/ET-020-knowledge-validation-pipeline.md` | boundary scan and self review | Closed — IR-015 Approved |
-| REQ-11210 | `tasks/IR-015-et-020-knowledge-validation-pipeline.md` | focused + full regression results | Closed — IR-015 Approved |
-
-
-## ET-021 — Historical Data Adapter Foundation
+## ET-020 ??Knowledge Validation Pipeline
 
 | Requirement | Specification | Implementation / verification | Status |
 |---|---|---|---|
-| REQ-11301 | HIS-V11-MAP-001 | `HistoricalMarketDataInput`; focused tests | Closed — IR-016 Approved |
-| REQ-11302 | HIS-V11-REQ-001 | boundary scan; no external or analysis imports | Closed — IR-016 Approved |
-| REQ-11303 | HIS-V11-META-001 | `HistoricalMetadata`; determinism test | Closed — IR-016 Approved |
-| REQ-11304 | HIS-V11-MAP-001 | `HistoricalDataAdapter`; ET-020 result valid | Closed — IR-016 Approved |
-| REQ-11305 | HIS-V11-COVERAGE-001 | generated coverage and gap test | Closed — IR-016 Approved |
-| REQ-11306 | HIS-V11-MAP-001 | in-memory Source Registry registration | Closed — IR-016 Approved |
-| REQ-11307 | HIS-V11-MAP-001 | locator equality assertion | Closed — IR-016 Approved |
-| REQ-11308 | HIS-V11-VALIDATION-REPORT-001 | ET-020 fail-closed integration | Closed — IR-016 Approved |
-| REQ-11309 | ET-021 / IR-016 | regression + boundary compliance review | Closed — IR-016 Approved |
+| REQ-11201 | `spec/knowledge/v1.1-knowledge-validation-pipeline-specification.md` | `war_pro/knowledge/validation.py`; focused tests | Closed ??IR-015 Approved |
+| REQ-11202 | Same | contract stage and findings | Closed ??IR-015 Approved |
+| REQ-11203 | Same | reference and citation stages | Closed ??IR-015 Approved |
+| REQ-11204 | Same | coverage and gap stages | Closed ??IR-015 Approved |
+| REQ-11205 | Same | compatibility stage | Closed ??IR-015 Approved |
+| REQ-11206 | Same | Source Registry stage | Closed ??IR-015 Approved |
+| REQ-11207 | `spec/knowledge/v1.1-knowledge-validation-report-contract.md` | `schemas/knowledge/knowledge_validation_report.schema.json` | Closed ??IR-015 Approved |
+| REQ-11208 | Same | deterministic report tests | Closed ??IR-015 Approved |
+| REQ-11209 | `tasks/ET-020-knowledge-validation-pipeline.md` | boundary scan and self review | Closed ??IR-015 Approved |
+| REQ-11210 | `tasks/IR-015-et-020-knowledge-validation-pipeline.md` | focused + full regression results | Closed ??IR-015 Approved |
 
 
-## ET-022 — Macro Data Adapter Foundation
-
-| Requirement | Specification | Implementation / verification | Status |
-|---|---|---|---|
-| REQ-11401 | MAC-V11-MAP-001 | `MacroEconomicDataInput`; focused tests | Closed — IR-017 Approved |
-| REQ-11402 | MAC-V11-REQ-001 | stateless adapter and runtime boundary scan | Closed — IR-017 Approved |
-| REQ-11403 | MAC-V11-META-001 | Macro Input JSON Schema | Closed — IR-017 Approved |
-| REQ-11404 | MAC-V11-MAP-001 | `MacroDataAdapter` Knowledge Record mapping | Closed — IR-017 Approved |
-| REQ-11405 | MAC-V11-COVERAGE-001 | coverage and gap test | Closed — IR-017 Approved |
-| REQ-11406 | MAC-V11-MAP-001 | in-memory official Source Registry entry | Closed — IR-017 Approved |
-| REQ-11407 | MAC-V11-MAP-001 | citation / locator equality assertion | Closed — IR-017 Approved |
-| REQ-11408 | MAC-V11-VALIDATION-REPORT-001 | ET-020 fail-closed integration | Closed — IR-017 Approved |
-| REQ-11409 | MAC-V11-COVERAGE-001 | deterministic hash test | Closed — IR-017 Approved |
-| REQ-11410 | ET-022 / IR-017 | regression and boundary review | Closed — IR-017 Approved |
-
-
-## ET-023 — News Data Adapter Foundation
+## ET-021 ??Historical Data Adapter Foundation
 
 | Requirement | Specification | Implementation / verification | Status |
 |---|---|---|---|
-| REQ-11501 | NEW-V11-MAP-001 | `OfficialNewsInput`; focused tests | Closed — IR-018 Approved |
-| REQ-11502 | NEW-V11-REQ-001 | stateless adapter and runtime boundary scan | Closed — IR-018 Approved |
-| REQ-11503 | NEW-V11-META-001 | News Input JSON Schema | Closed — IR-018 Approved |
-| REQ-11504 | NEW-V11-MAP-001 | `NewsDataAdapter` Knowledge Record mapping | Closed — IR-018 Approved |
-| REQ-11505 | NEW-V11-COVERAGE-001 | content-preservation and gap tests | Closed — IR-018 Approved |
-| REQ-11506 | NEW-V11-MAP-001 | in-memory Official News Source Registry entry | Closed — IR-018 Approved |
-| REQ-11507 | NEW-V11-MAP-001 | citation / locator equality assertion | Closed — IR-018 Approved |
-| REQ-11508 | NEW-V11-VALIDATION-REPORT-001 | ET-020 fail-closed integration | Closed — IR-018 Approved |
-| REQ-11509 | NEW-V11-COVERAGE-001 | deterministic hash test | Closed — IR-018 Approved |
-| REQ-11510 | ET-023 / IR-018 | regression and boundary review | Closed — IR-018 Approved |
+| REQ-11301 | HIS-V11-MAP-001 | `HistoricalMarketDataInput`; focused tests | Closed ??IR-016 Approved |
+| REQ-11302 | HIS-V11-REQ-001 | boundary scan; no external or analysis imports | Closed ??IR-016 Approved |
+| REQ-11303 | HIS-V11-META-001 | `HistoricalMetadata`; determinism test | Closed ??IR-016 Approved |
+| REQ-11304 | HIS-V11-MAP-001 | `HistoricalDataAdapter`; ET-020 result valid | Closed ??IR-016 Approved |
+| REQ-11305 | HIS-V11-COVERAGE-001 | generated coverage and gap test | Closed ??IR-016 Approved |
+| REQ-11306 | HIS-V11-MAP-001 | in-memory Source Registry registration | Closed ??IR-016 Approved |
+| REQ-11307 | HIS-V11-MAP-001 | locator equality assertion | Closed ??IR-016 Approved |
+| REQ-11308 | HIS-V11-VALIDATION-REPORT-001 | ET-020 fail-closed integration | Closed ??IR-016 Approved |
+| REQ-11309 | ET-021 / IR-016 | regression + boundary compliance review | Closed ??IR-016 Approved |
 
 
-## EDS-001 — Engineering Development Standard
+## ET-022 ??Macro Data Adapter Foundation
+
+| Requirement | Specification | Implementation / verification | Status |
+|---|---|---|---|
+| REQ-11401 | MAC-V11-MAP-001 | `MacroEconomicDataInput`; focused tests | Closed ??IR-017 Approved |
+| REQ-11402 | MAC-V11-REQ-001 | stateless adapter and runtime boundary scan | Closed ??IR-017 Approved |
+| REQ-11403 | MAC-V11-META-001 | Macro Input JSON Schema | Closed ??IR-017 Approved |
+| REQ-11404 | MAC-V11-MAP-001 | `MacroDataAdapter` Knowledge Record mapping | Closed ??IR-017 Approved |
+| REQ-11405 | MAC-V11-COVERAGE-001 | coverage and gap test | Closed ??IR-017 Approved |
+| REQ-11406 | MAC-V11-MAP-001 | in-memory official Source Registry entry | Closed ??IR-017 Approved |
+| REQ-11407 | MAC-V11-MAP-001 | citation / locator equality assertion | Closed ??IR-017 Approved |
+| REQ-11408 | MAC-V11-VALIDATION-REPORT-001 | ET-020 fail-closed integration | Closed ??IR-017 Approved |
+| REQ-11409 | MAC-V11-COVERAGE-001 | deterministic hash test | Closed ??IR-017 Approved |
+| REQ-11410 | ET-022 / IR-017 | regression and boundary review | Closed ??IR-017 Approved |
+
+
+## ET-023 ??News Data Adapter Foundation
+
+| Requirement | Specification | Implementation / verification | Status |
+|---|---|---|---|
+| REQ-11501 | NEW-V11-MAP-001 | `OfficialNewsInput`; focused tests | Closed ??IR-018 Approved |
+| REQ-11502 | NEW-V11-REQ-001 | stateless adapter and runtime boundary scan | Closed ??IR-018 Approved |
+| REQ-11503 | NEW-V11-META-001 | News Input JSON Schema | Closed ??IR-018 Approved |
+| REQ-11504 | NEW-V11-MAP-001 | `NewsDataAdapter` Knowledge Record mapping | Closed ??IR-018 Approved |
+| REQ-11505 | NEW-V11-COVERAGE-001 | content-preservation and gap tests | Closed ??IR-018 Approved |
+| REQ-11506 | NEW-V11-MAP-001 | in-memory Official News Source Registry entry | Closed ??IR-018 Approved |
+| REQ-11507 | NEW-V11-MAP-001 | citation / locator equality assertion | Closed ??IR-018 Approved |
+| REQ-11508 | NEW-V11-VALIDATION-REPORT-001 | ET-020 fail-closed integration | Closed ??IR-018 Approved |
+| REQ-11509 | NEW-V11-COVERAGE-001 | deterministic hash test | Closed ??IR-018 Approved |
+| REQ-11510 | ET-023 / IR-018 | regression and boundary review | Closed ??IR-018 Approved |
+
+
+## EDS-001 ??Engineering Development Standard
 
 | EDS section | Source document | Evidence / review | Status |
 |---|---|---|---|
@@ -226,54 +226,54 @@ The table above is aligned to the current approved state. Historical revision en
 | EDS-TRACE-001 | `traceability-standard.md` | Matrix update rules | Accepted |
 
 
-## ET-024 — Multi-source Aggregation Foundation
+## ET-024 ??Multi-source Aggregation Foundation
 
 | Requirement | Specification | Implementation / verification | Status |
 |---|---|---|---|
-| REQ-11601 | AGG-V11-001 | Aggregation Contract / JSON Schema | Closed — IR-019 approved |
-| REQ-11602 | AGG-V11-001 | `KnowledgeAggregationEngine` | Closed — IR-019 approved |
-| REQ-11603 | AGG-V11-001 | provenance reference graph | Closed — IR-019 approved |
-| REQ-11604 | AGG-V11-001 | provenance non-action flags / tests | Closed — IR-019 approved |
-| REQ-11605 | AGG-V11-VALIDATION-001 | ET-020 constituent validation | Closed — IR-019 approved |
-| REQ-11606 | AGG-V11-VALIDATION-001 | `AggregatedKnowledgeValidator` | Closed — IR-019 approved |
-| REQ-11607 | AGG-V11-COVERAGE-001 | per-record coverage / gaps | Closed — IR-019 approved |
-| REQ-11608 | AGG-V11-001 | reordering deterministic test | Closed — IR-019 approved |
-| REQ-11609 | AGG-V11-COVERAGE-001 | contract compatibility / impact assessment | Closed — IR-019 approved |
-| REQ-11610 | EDS-001 / ET-024 | runtime boundary / regression evidence | Closed — IR-019 approved |
+| REQ-11601 | AGG-V11-001 | Aggregation Contract / JSON Schema | Closed ??IR-019 approved |
+| REQ-11602 | AGG-V11-001 | `KnowledgeAggregationEngine` | Closed ??IR-019 approved |
+| REQ-11603 | AGG-V11-001 | provenance reference graph | Closed ??IR-019 approved |
+| REQ-11604 | AGG-V11-001 | provenance non-action flags / tests | Closed ??IR-019 approved |
+| REQ-11605 | AGG-V11-VALIDATION-001 | ET-020 constituent validation | Closed ??IR-019 approved |
+| REQ-11606 | AGG-V11-VALIDATION-001 | `AggregatedKnowledgeValidator` | Closed ??IR-019 approved |
+| REQ-11607 | AGG-V11-COVERAGE-001 | per-record coverage / gaps | Closed ??IR-019 approved |
+| REQ-11608 | AGG-V11-001 | reordering deterministic test | Closed ??IR-019 approved |
+| REQ-11609 | AGG-V11-COVERAGE-001 | contract compatibility / impact assessment | Closed ??IR-019 approved |
+| REQ-11610 | EDS-001 / ET-024 | runtime boundary / regression evidence | Closed ??IR-019 approved |
 
-## ET-025 — Research Layer Foundation
+## ET-025 ??Research Layer Foundation
 
 | Requirement | Specification | Implementation / verification | Status |
 |---|---|---|---|
-| REQ-11701 | RES-V11-001 | Research Record Contract; JSON Schema | Closed — IR-020 approved |
-| REQ-11702 | RES-V11-001 | `ResearchBuilder` accepts validated Aggregation only | Closed — IR-020 approved |
-| REQ-11703 | RES-V11-001 | read-only/stateless/deterministic builder tests | Closed — IR-020 approved |
-| REQ-11704 | RES-V11-PROVENANCE-001 | preserved aggregation, knowledge, citation, source, coverage and gap references | Closed — IR-020 approved |
-| REQ-11705 | RES-V11-001 | provenance boundary flags and runtime boundary review | Closed — IR-020 approved |
-| REQ-11706 | RES-V11-VALIDATION-001 | `ResearchValidator`; schema syntax check | Closed — IR-020 approved |
-| REQ-11707 | RES-V11-VALIDATION-001 | invalid Aggregation fail-closed test | Closed — IR-020 approved |
-| REQ-11708 | RES-V11-VALIDATION-001 | deterministic hash and ordered findings | Closed — IR-020 approved |
-| REQ-11709 | RES-V11-PROVENANCE-001 | upstream Aggregation validation evidence retained | Closed — IR-020 approved |
-| REQ-11710 | EDS-001 / ET-025 | 11 focused tests; 116 full regression; boundary review | Closed — IR-020 approved |
+| REQ-11701 | RES-V11-001 | Research Record Contract; JSON Schema | Closed ??IR-020 approved |
+| REQ-11702 | RES-V11-001 | `ResearchBuilder` accepts validated Aggregation only | Closed ??IR-020 approved |
+| REQ-11703 | RES-V11-001 | read-only/stateless/deterministic builder tests | Closed ??IR-020 approved |
+| REQ-11704 | RES-V11-PROVENANCE-001 | preserved aggregation, knowledge, citation, source, coverage and gap references | Closed ??IR-020 approved |
+| REQ-11705 | RES-V11-001 | provenance boundary flags and runtime boundary review | Closed ??IR-020 approved |
+| REQ-11706 | RES-V11-VALIDATION-001 | `ResearchValidator`; schema syntax check | Closed ??IR-020 approved |
+| REQ-11707 | RES-V11-VALIDATION-001 | invalid Aggregation fail-closed test | Closed ??IR-020 approved |
+| REQ-11708 | RES-V11-VALIDATION-001 | deterministic hash and ordered findings | Closed ??IR-020 approved |
+| REQ-11709 | RES-V11-PROVENANCE-001 | upstream Aggregation validation evidence retained | Closed ??IR-020 approved |
+| REQ-11710 | EDS-001 / ET-025 | 11 focused tests; 116 full regression; boundary review | Closed ??IR-020 approved |
 
-## RCR-001 — Research Record Schema Runtime Validation Pilot (requirement baseline)
+## RCR-001 ??Research Record Schema Runtime Validation Pilot (requirement baseline)
 
 Approved 2026-07-22 by Product Owner and Architecture Review, under ADR-0008 accepted at commit `ae69bfe`. RCR-001 authorizes the requirement baseline; the requirement text is unchanged by any later planning step.
 
-ET-026 and IR-021 planning documents were created on 2026-07-22. ET-026 implementation stages S1 through S7 executed and completed 2026-07-22; S8 evidence assembly (Completion Report, IR-021 evidence package, this traceability update) followed the same day, and Architecture / Implementation Review approved IR-021 unconditionally the same day, evidence baseline commit `35a98c25`. **REQ-11801 through REQ-11808 below are recorded as Closed — IR-021 approved.** REQ-11701 through REQ-11710 above are unchanged by ET-026.
+ET-026 and IR-021 planning documents were created on 2026-07-22. ET-026 implementation stages S1 through S7 executed and completed 2026-07-22; S8 evidence assembly (Completion Report, IR-021 evidence package, this traceability update) followed the same day, and Architecture / Implementation Review approved IR-021 unconditionally the same day, evidence baseline commit `35a98c25`. **REQ-11801 through REQ-11808 below are recorded as Closed ??IR-021 approved.** REQ-11701 through REQ-11710 above are unchanged by ET-026.
 
 | Requirement | Specification | Implementation / verification | Status |
 |---|---|---|---|
-| REQ-11801 | RCR-001 / RES-V11-VALIDATION-001 | JSON Schema as the source of truth for contract structure | `war_pro/research/foundation.py` `_schema_findings()` (commit `4bc5708`); S6 19-row removal matrix (commit `9e02766`) — **Closed — IR-021 approved** |
-| REQ-11802 | RCR-001 / RES-V11-VALIDATION-001 | Python retains semantic rules only; no duplicated structure rule | S6 removal matrix, `tasks/ET-026-research-record-schema-runtime-validation-pilot.md`; `test_s6_no_field_whitelist_remains_in_the_module` (commit `9e02766`) — **Closed — IR-021 approved** |
-| REQ-11803 | RCR-001 / RES-V11-VALIDATION-001 | `aggregation_reference` semantic-version and non-empty checks retained in Python | `_aggregation_reference_findings()` in `war_pro/research/foundation.py`; `test_s6_req_11803_checks_are_retained_and_not_replaced_by_the_schema` (commit `9e02766`) — **Closed — IR-021 approved** |
-| REQ-11804 | RCR-001 / ADR-0008 | `FormatChecker` enabled; `date-time` checker registration proven; fail closed if absent | `_build_schema_validator()` in `war_pro/research/foundation.py`; `test_s4_format_checker_is_attached_to_the_fixed_schema_validator`, `test_s4_builder_fails_closed_when_the_date_time_checker_is_missing` (commit `32bde9f`) — **Closed — IR-021 approved** |
-| REQ-11805 | RCR-001 / ADR-0008 | Approved eight-package closure at approved pins; no `format` or `format-nongpl` extra | `pyproject.toml` `[project.dependencies]` (commit `f671e2d`); `pip check` clean — **Closed — IR-021 approved** |
-| REQ-11806 | RCR-001 / ADR-0008 | Closed set of fixed in-repository schema paths; no caller-supplied schema | `_SCHEMA_DIRECTORY` / `_SCHEMA_PATHS` in `war_pro/research/foundation.py`; `test_s3_schema_path_is_closed_and_derived_from_the_package`, `test_s3_no_public_interface_can_supply_or_select_a_schema` (commit `d7f1877`) — **Closed — IR-021 approved** |
-| REQ-11807 | RCR-001 / ADR-0008 | No remote `$ref`, HTTP retrieval, dynamic URI, or network I/O during validation | `test_s7_schema_declares_no_ref_or_dynamic_resolution_keywords`, `test_s7_validation_and_build_perform_no_network_io` (commit `44f9c44`) — **Closed — IR-021 approved** |
-| REQ-11808 | RCR-001 / ADR-0008 | Exact pins, hash verification, single official PyPI source, `--only-binary=:all:`, Windows CPython 3.11+ wheelhouse | `docs/et-026-s1-supply-chain-and-wheelhouse-record.md`, `docs/et-026-s2-manifest-and-wheelhouse-install-record.md` (commits `54498bc`, `f671e2d`); `wheelhouse/` verified 12 `.whl`, 0 sdist — **Closed — IR-021 approved** |
+| REQ-11801 | RCR-001 / RES-V11-VALIDATION-001 | JSON Schema as the source of truth for contract structure | `war_pro/research/foundation.py` `_schema_findings()` (commit `4bc5708`); S6 19-row removal matrix (commit `9e02766`) ??**Closed ??IR-021 approved** |
+| REQ-11802 | RCR-001 / RES-V11-VALIDATION-001 | Python retains semantic rules only; no duplicated structure rule | S6 removal matrix, `tasks/ET-026-research-record-schema-runtime-validation-pilot.md`; `test_s6_no_field_whitelist_remains_in_the_module` (commit `9e02766`) ??**Closed ??IR-021 approved** |
+| REQ-11803 | RCR-001 / RES-V11-VALIDATION-001 | `aggregation_reference` semantic-version and non-empty checks retained in Python | `_aggregation_reference_findings()` in `war_pro/research/foundation.py`; `test_s6_req_11803_checks_are_retained_and_not_replaced_by_the_schema` (commit `9e02766`) ??**Closed ??IR-021 approved** |
+| REQ-11804 | RCR-001 / ADR-0008 | `FormatChecker` enabled; `date-time` checker registration proven; fail closed if absent | `_build_schema_validator()` in `war_pro/research/foundation.py`; `test_s4_format_checker_is_attached_to_the_fixed_schema_validator`, `test_s4_builder_fails_closed_when_the_date_time_checker_is_missing` (commit `32bde9f`) ??**Closed ??IR-021 approved** |
+| REQ-11805 | RCR-001 / ADR-0008 | Approved eight-package closure at approved pins; no `format` or `format-nongpl` extra | `pyproject.toml` `[project.dependencies]` (commit `f671e2d`); `pip check` clean ??**Closed ??IR-021 approved** |
+| REQ-11806 | RCR-001 / ADR-0008 | Closed set of fixed in-repository schema paths; no caller-supplied schema | `_SCHEMA_DIRECTORY` / `_SCHEMA_PATHS` in `war_pro/research/foundation.py`; `test_s3_schema_path_is_closed_and_derived_from_the_package`, `test_s3_no_public_interface_can_supply_or_select_a_schema` (commit `d7f1877`) ??**Closed ??IR-021 approved** |
+| REQ-11807 | RCR-001 / ADR-0008 | No remote `$ref`, HTTP retrieval, dynamic URI, or network I/O during validation | `test_s7_schema_declares_no_ref_or_dynamic_resolution_keywords`, `test_s7_validation_and_build_perform_no_network_io` (commit `44f9c44`) ??**Closed ??IR-021 approved** |
+| REQ-11808 | RCR-001 / ADR-0008 | Exact pins, hash verification, single official PyPI source, `--only-binary=:all:`, Windows CPython 3.11+ wheelhouse | `docs/et-026-s1-supply-chain-and-wheelhouse-record.md`, `docs/et-026-s2-manifest-and-wheelhouse-install-record.md` (commits `54498bc`, `f671e2d`); `wheelhouse/` verified 12 `.whl`, 0 sdist ??**Closed ??IR-021 approved** |
 
-## RCR-002 — Aggregation Contract Schema Runtime Validation Pilot (requirement baseline)
+## RCR-002 ??Aggregation Contract Schema Runtime Validation Pilot (requirement baseline)
 
 Approved 2026-07-22 by Product Owner and Architecture Review, under ADR-0008 accepted at commit `ae69bfe`. RCR-002 authorizes the requirement baseline for the second ADR-0008 pilot; the requirement text is unchanged by any later planning step.
 
@@ -283,7 +283,7 @@ ET-027 and IR-022 planning documents were created 2026-07-22 (`tasks/ET-027-aggr
 |---|---|---|---|
 | REQ-11901 | RCR-002 / AGG-V11-VALIDATION-001 | JSON Schema as the source of truth for Aggregation Contract structure | Closed -- IR-022 approved |
 | REQ-11902 | RCR-002 / AGG-V11-VALIDATION-001 | Python retains semantic rules only; no duplicated structure rule | Closed -- IR-022 approved |
-| REQ-11903 | RCR-002 / AGG-V11-VALIDATION-001 | Cross-field/cross-array correspondence, canonical hash, and ET-020 evidence semantics retained in Python (8 items — see AGG-V11-VALIDATION-001) | Closed -- IR-022 approved |
+| REQ-11903 | RCR-002 / AGG-V11-VALIDATION-001 | Cross-field/cross-array correspondence, canonical hash, and ET-020 evidence semantics retained in Python (8 items ??see AGG-V11-VALIDATION-001) | Closed -- IR-022 approved |
 | REQ-11904 | RCR-002 / ADR-0008 | `FormatChecker` enabled; `date-time` checker registration proven for `generated_at`; fail closed if absent | Closed -- IR-022 approved |
 | REQ-11905 | RCR-002 / ADR-0008 | Existing approved eight-package closure reused unmodified; no new package, pin, or install | Closed -- IR-022 approved |
 | REQ-11906 | RCR-002 / ADR-0008 | Closed set of fixed in-repository schema paths; no caller-supplied schema | Closed -- IR-022 approved |
@@ -318,23 +318,23 @@ ET-029 is a documentation-only evidence refresh with no new product requirement 
 |---|---|---|
 | ET-029 release-readiness evidence | `tasks/ET-029-release-readiness-evidence-refresh.md`; `tasks/ET-029-completion-report.md`; existing `.venv` verification | Closed ? IR-024 approved |
 
-## ET-030 / IR-025 — Wheelhouse Asset Governance Decision
+## ET-030 / IR-025 ??Wheelhouse Asset Governance Decision
 
 ET-030 is a documentation-only governance clarification. It confirms the existing ET-026 S2 policy: `requirements-et026.txt` is the tracked, hash-pinned installation specification, while `wheelhouse/` is a local, untracked Windows offline-install artifact intentionally left visible in Git status. IR-025 approved the evidence that all 12 current wheel hashes match the recorded hashes and that the directory is not used by runtime, tests, CI, or build automation. No new ADR or RCR applies because no architecture, requirement, dependency, interface, or implementation change is made.
 
 | Governance item | Evidence | Status |
 |---|---|---|
-| ET-030 wheelhouse governance clarification | `tasks/ET-030-wheelhouse-asset-governance-decision.md`; `tasks/ET-030-completion-report.md`; `tasks/IR-025-et-030-wheelhouse-asset-governance-review.md` | Closed — IR-025 approved |
+| ET-030 wheelhouse governance clarification | `tasks/ET-030-wheelhouse-asset-governance-decision.md`; `tasks/ET-030-completion-report.md`; `tasks/IR-025-et-030-wheelhouse-asset-governance-review.md` | Closed ??IR-025 approved |
 
-## ET-031 / IR-026 — Dependency Security Evidence Strategy
+## ET-031 / IR-026 ??Dependency Security Evidence Strategy
 
 ET-031 is a documentation-only governance strategy. It records the approved exact/hash-pinned dependency closure and local untracked wheelhouse policy without changing either. It defines permitted future offline and online vulnerability-evidence modes, a per-run authorization boundary for online disclosure, required evidence retention, and the conditions under which a scan may truthfully be described as completed. It neither executes a scan nor authorizes installation, download, external query, or dependency-data disclosure. No new ADR or RCR applies because no architecture, requirement, dependency, interface, or implementation changes.
 
 | Governance item | Evidence | Status |
 |---|---|---|
-| ET-031 dependency-security evidence strategy | `tasks/ET-031-dependency-security-evidence-strategy.md`; `tasks/ET-031-completion-report.md`; `tasks/IR-026-et-031-dependency-security-evidence-strategy-review.md` | Closed — IR-026 approved |
+| ET-031 dependency-security evidence strategy | `tasks/ET-031-dependency-security-evidence-strategy.md`; `tasks/ET-031-completion-report.md`; `tasks/IR-026-et-031-dependency-security-evidence-strategy-review.md` | Closed ??IR-026 approved |
 
-## ET-032 / IR-027 �X Offline Dependency Security Scan Enablement
+## ET-032 / IR-027 — Offline Dependency Security Scan Enablement
 
 ET-032 performed a read-only inventory of locally available scanners, advisory datasets, SBOM/lock inputs, caches, and historical records. Its original blocker was valid: no approved offline scanner or advisory dataset with verifiable provenance and digest was present. The separately authorized ET-033 acquisition and ET-034 evidence resolved that blocker without runtime, dependency, wheelhouse, CI, remote, .gitignore, or code changes.
 
@@ -342,13 +342,13 @@ ET-032 performed a read-only inventory of locally available scanners, advisory d
 |---|---|---|
 | ET-032 offline scan enablement | tasks/ET-032-offline-dependency-security-scan-enablement.md; tasks/ET-032-completion-report.md; tasks/IR-027-et-032-offline-dependency-security-scan-review.md; ET-034 evidence | Closed - IR-027 approved for closure by IR-029 |
 
-## ET-033 / IR-028 — Approved Offline Security Asset Acquisition
+## ET-033 / IR-028 ??Approved Offline Security Asset Acquisition
 
 ET-033 is governance tooling under the explicit post-ET-032 acquisition/install authorization. It retains Anchore Grype `0.112.0`, Syft `1.44.0`, and a locally validated Grype schema `v6.1.9` database outside the repository. Official release archives were SHA-256 checked against publisher checksum manifests. With automatic database updates disabled, Syft cataloged the approved hash-pinned manifest and Grype completed a local scan with no reported matches. No runtime, dependency, CI, artifact-policy, remote, or application-code change was made.
 
 | Governance item | Evidence | Status |
 |---|---|---|
-| ET-033 offline security acquisition and scan evidence | `tasks/ET-033-approved-offline-security-asset-acquisition.md`; `tasks/ET-033-completion-report.md`; `tasks/IR-028-et-033-approved-offline-security-asset-acquisition-review.md` | Closed — IR-028 approved |
+| ET-033 offline security acquisition and scan evidence | `tasks/ET-033-approved-offline-security-asset-acquisition.md`; `tasks/ET-033-completion-report.md`; `tasks/IR-028-et-033-approved-offline-security-asset-acquisition-review.md` | Closed ??IR-028 approved |
 
 ## ET-034 / IR-029 - Offline Dependency Security Scan Closure and Evidence Consolidation
 
@@ -381,3 +381,11 @@ ET-037 consolidated ET-029 through ET-036 and completed a final governance asses
 | Governance item | Evidence | Status |
 |---|---|---|
 | ET-037 release-readiness consolidation and final review | tasks/ET-037-release-readiness-evidence-consolidation-and-final-governance-review.md; tasks/ET-037-completion-report.md; tasks/IR-032-et-037-final-governance-review.md; spec/governance/release-readiness-checklist.md; evidence/et-037/release-readiness-summary.json | Closed - IR-032 approved; release-governance gate not met |
+
+## ET-038 / IR-033 - ET-034 Evidence Verification and Release-Readiness Re-evaluation
+
+ET-038 independently parsed all six retained ET-034 JSON artifacts at baseline `f5a093f` using the Python standard-library parser and verified the required structure for the execution record, Grype result, Syft SBOM, scan summary, SHA-256 manifest, and tool/database status. The ET-037 assertion that five artifacts were invalid could not be reproduced; no ET-034 evidence value was changed. The release-governance readiness gate is approved. Remote/upstream absence remains a separate publication-operation limitation.
+
+| Governance item | Evidence | Status |
+|---|---|---|
+| ET-038 ET-034 evidence verification and readiness re-evaluation | tasks/ET-038-repair-et-034-machine-readable-evidence-and-re-evaluate-release-readiness.md; tasks/ET-038-completion-report.md; tasks/IR-033-et-038-evidence-verification-and-readiness-review.md; evidence/et-038/et-034-json-validation-summary.json | Closed - IR-033 approved; release-governance readiness met |

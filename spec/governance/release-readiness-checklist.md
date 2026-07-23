@@ -8,10 +8,10 @@
 | Exact/hash-pinned dependency closure is governed | ADR-0008; `requirements-et026.txt` | Pass |
 | Wheelhouse policy is explicit | ET-030 / IR-025 | Pass |
 | Offline security strategy and assets are governed | ET-031 / ET-033 | Pass, bounded |
-| Offline security evidence is fully machine-parseable | ET-034 evidence | **Blocked** - five of six claimed JSON artifacts are invalid JSON |
+| Offline security evidence is fully machine-parseable | ET-034 evidence; ET-038 validation summary | Pass - 6/6 artifacts parse and pass required field checks |
 | Dependency freshness is assessed | ET-036 evidence | Pass, time-bounded; 0 outdated |
 | Remote release synchronization is verifiable | Git remote/upstream | Not applicable to repository-code readiness; unavailable for push/publication operations |
 
 ## Gate rule
 
-The release-governance declaration requires every blocking criterion to pass. The ET-034 evidence-parseability criterion is blocked, so the declaration is not approved. Remote configuration is not a condition of code/governance readiness, but it is required before a remote push, tag, or publication can be performed or verified.
+The release-governance declaration requires every blocking criterion to pass. ET-038 independently verified that all six ET-034 evidence artifacts parse and satisfy their required field checks, so the declaration is approved. Remote configuration is not a condition of code/governance readiness, but it is required before a remote push, tag, or publication can be performed or verified.
