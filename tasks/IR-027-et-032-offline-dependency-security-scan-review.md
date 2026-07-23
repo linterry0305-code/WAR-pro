@@ -4,7 +4,7 @@
 |---|---|
 | Review | IR-027 |
 | Task | ET-032 |
-| Status | Blocked — not approved for closure |
+| Status | Approved for closure - blocker resolved by ET-033 assets and ET-034 / IR-029 |
 | Evidence baseline | `4ec7a0f` plus ET-032 documentation |
 
 ## Review checks
@@ -26,3 +26,7 @@ The blocking condition is unresolved: an approved scanner and advisory dataset a
 ## Residual risk
 
 Current vulnerability and outdated-dependency status remains unverified. Historical ET-026 advisory results are not current scan evidence.
+
+## Closure amendment
+
+The original blocking condition was valid at the inventory baseline. ET-033 and ET-034 resolved it without rewriting that finding. IR-027 is Approved for closure and ET-032 is Closed.

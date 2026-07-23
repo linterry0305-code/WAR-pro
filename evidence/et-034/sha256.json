@@ -1,0 +1,42 @@
+[
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "490AFA2AE939901D0B96B7DF8D7D1A320DF15E6F435F8C83F6F253BFAEF079F4",
+        "Path":  "C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\requirements-et026.txt"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "752108B8DBF71BE11DC5620E6D419CAFF1B4E71A0F92D9A7D35ACABE725C907A",
+        "Path":  "C:\\Users\\林豐穎\\Documents\\Codex\\war-pro-security-assets-et033\\tools\\grype.exe"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "9AC06A6FA07F9D083AC2A8F96F06F54AB4A75840F2331B5D6077D9CF85268E52",
+        "Path":  "C:\\Users\\林豐穎\\Documents\\Codex\\war-pro-security-assets-et033\\tools\\syft.exe"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "B1C93F49F0BF15ED9C466E2197C22F7BE95FBA8B841D74E42D85867EFFAFCDBD",
+        "Path":  "C:\\Users\\林豐穎\\Documents\\Codex\\war-pro-security-assets-et033\\db\\6\\vulnerability.db"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "F8BEDCC9C0D1E3A3C203ED91403953023D931099FDB8F936599113339E2DE8BB",
+        "Path":  "C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\evidence\\et-034\\requirements-et026.sbom.json"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "94600B257B7AB927ECFF0BEBC23AA3DF1D6B6ABA1F1CC00F8335D37EF83DD2D5",
+        "Path":  "C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\evidence\\et-034\\requirements-et026.grype.json"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "D0A86EF97E0B16B900B72098DF7DD06AAF893F9E57CAB5D97BE71BE80B208E2B",
+        "Path":  "C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\evidence\\et-034\\execution.json"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "9B2532E2C84B73A7DEC61B408CBDC71DFC78963C99C0223CF16B2FFF957B6619",
+        "Path":  "C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\evidence\\et-034\\tool-and-db-status.json"
+    }
+]

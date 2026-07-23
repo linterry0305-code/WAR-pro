@@ -1,0 +1,6 @@
+{
+    "timestamp_utc":  "2026-07-23T08:10:50.3809755Z",
+    "grype_exit_status":  0,
+    "match_count":  0,
+    "result_statement":  "The retained database and matcher reported no matching vulnerabilities at this scan time; this does not establish that no vulnerabilities exist."
+}

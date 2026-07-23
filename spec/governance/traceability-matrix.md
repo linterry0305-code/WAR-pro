@@ -336,11 +336,11 @@ ET-031 is a documentation-only governance strategy. It records the approved exac
 
 ## ET-032 / IR-027 ¡X Offline Dependency Security Scan Enablement
 
-ET-032 performed a read-only inventory of locally available scanners, advisory datasets, SBOM/lock inputs, caches, and historical records. No approved offline scanner or advisory dataset with verifiable provenance and digest was present, so no scan was run and no current vulnerability result is claimed. ET-032 remains Open/Blocked pending a separately authorized acquisition/install work order. No runtime, dependency, wheelhouse, CI, remote, `.gitignore`, or code change occurred.
+ET-032 performed a read-only inventory of locally available scanners, advisory datasets, SBOM/lock inputs, caches, and historical records. Its original blocker was valid: no approved offline scanner or advisory dataset with verifiable provenance and digest was present. The separately authorized ET-033 acquisition and ET-034 evidence resolved that blocker without runtime, dependency, wheelhouse, CI, remote, .gitignore, or code changes.
 
 | Governance item | Evidence | Status |
 |---|---|---|
-| ET-032 offline scan enablement | `tasks/ET-032-offline-dependency-security-scan-enablement.md`; `tasks/ET-032-completion-report.md`; `tasks/IR-027-et-032-offline-dependency-security-scan-review.md` | Open/Blocked ¡X IR-027 not approved |
+| ET-032 offline scan enablement | tasks/ET-032-offline-dependency-security-scan-enablement.md; tasks/ET-032-completion-report.md; tasks/IR-027-et-032-offline-dependency-security-scan-review.md; ET-034 evidence | Closed - IR-027 approved for closure by IR-029 |
 
 ## ET-033 / IR-028 â€” Approved Offline Security Asset Acquisition
 
@@ -349,3 +349,11 @@ ET-033 is governance tooling under the explicit post-ET-032 acquisition/install 
 | Governance item | Evidence | Status |
 |---|---|---|
 | ET-033 offline security acquisition and scan evidence | `tasks/ET-033-approved-offline-security-asset-acquisition.md`; `tasks/ET-033-completion-report.md`; `tasks/IR-028-et-033-approved-offline-security-asset-acquisition-review.md` | Closed â€” IR-028 approved |
+
+## ET-034 / IR-029 - Offline Dependency Security Scan Closure and Evidence Consolidation
+
+ET-034 revalidated the ET-033-approved Grype 0.112.0, Syft 1.44.0, and valid local schema v6.1.9 DB by version, status, and SHA-256. With update checks disabled and the local DB explicitly selected, it regenerated the manifest SBOM and completed a parseable offline vulnerability scan. Grype exited successfully with matches: []; this is limited to that database, matcher, SBOM, and timestamp and is not a claim of zero vulnerabilities. This evidence resolves ET-032's blocker.
+
+| Governance item | Evidence | Status |
+|---|---|---|
+| ET-034 offline scan closure | tasks/ET-034-offline-dependency-security-scan-closure-and-evidence-consolidation.md; tasks/ET-034-completion-report.md; tasks/IR-029-et-034-offline-dependency-security-scan-closure-review.md; evidence/et-034/ | Closed - IR-029 approved |

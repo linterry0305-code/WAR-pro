@@ -1,0 +1,13 @@
+{
+    "timestamp_utc":  "2026-07-23T08:10:50.3809755Z",
+    "environment":  {
+                        "GRYPE_DB_AUTO_UPDATE":  "false",
+                        "GRYPE_DB_CACHE_DIR":  "C:\\Users\\林豐穎\\Documents\\Codex\\war-pro-security-assets-et033\\db",
+                        "SYFT_CHECK_FOR_APP_UPDATE":  "false",
+                        "GRYPE_CHECK_FOR_APP_UPDATE":  "false"
+                    },
+    "commands":  [
+                     "syft.exe file:requirements-et026.txt -o json",
+                     "grype.exe sbom:requirements-et026.sbom.json -o json"
+                 ]
+}

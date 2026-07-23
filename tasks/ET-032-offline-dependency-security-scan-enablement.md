@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Blocked — explicit acquisition/install authorization required |
+| Status | Closed - blocker resolved by ET-033 assets and ET-034 / IR-029 evidence |
 | Work type | Governance / offline security-scan readiness |
 | Evidence baseline | `4ec7a0f` |
 | Review package | IR-027 |
@@ -38,3 +38,7 @@ The next implementation work order must explicitly name and authorize: scanner a
 ## Validation
 
 Run the existing checks after documentation changes: `.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider`, `.venv\Scripts\python.exe -m pip check`, and `git diff --check`. Any regression result other than `238 passed`, a clean `pip check`, or clean whitespace check prevents closure.
+
+## Closure amendment
+
+The original inventory finding remains historically accurate. ET-033 supplied approved assets and ET-034 revalidated them with fully offline, parseable scan evidence. ET-032 is Closed - blocker resolved by ET-034 / IR-029.
