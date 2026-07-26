@@ -45,6 +45,9 @@ The existing approved baseline decisions were made in project conversation befor
 | ADR-0006 | Establish ADR Lifecycle and Interface Versioning Governance | Accepted | DR-002 comments; no layer dependency change. |
 | ADR-0007 | Adopt Read-only Evidence Integration Boundary | Accepted | IR-008 approved; governs separately authorized read-only Evidence implementation. |
 | ADR-0008 | Adopt JSON Schema Runtime Validation for Contract Structure | Accepted | Adopts `jsonschema` as a mandatory runtime dependency, approves the eight-package ET-026 runtime closure, and fixes the Schema / Python validator responsibility boundary; ET-026 implementation still requires requirement-change authorization. |
+| ADR-0009 | Adopt a Bounded File-backed Knowledge Repository | Accepted | REQ-121xx are registered under DOC-004 v1.9.0; ADR acceptance does not authorize ET-047 or ET-048. |
+| ADR-0010 | Define the Knowledge Repository Manifest Materialization Boundary | Accepted | RCR-005 / IR-042-A authorize ET-047-A only; ET-048 remains blocked pending the amendment review. |
+| ADR-0011 | Define Invalid Request Failure Receipt Representation | Accepted | RCR-006 and IR-042-C authorize ET-047-B Contract/Schema amendment only; ET-048 remains Blocked. |
 
 ## Constraints
 
@@ -76,4 +79,9 @@ Implements REQ-00016 and REQ-00020.
 | 1.7.0 | 2026-07-19 | Aligned ADR-0007 to Accepted following IR-008 approval. |
 | 1.8.0 | 2026-07-21 | Added proposed ADR-0008 for JSON Schema runtime validation. |
 | 1.9.0 | 2026-07-22 | Aligned ADR-0008 to Accepted following Product and Architecture Review. |
+| 2.0.0 | 2026-07-24 | Added ADR-0009 as a Proposed v0.2 discovery decision; no requirement or implementation authorization. |
+| 2.1.0 | 2026-07-24 | Aligned ADR-0009 to Accepted following IR-041 and current-state reconciliation; no implementation authorization. |
+| 2.2.0 | 2026-07-24 | Added ADR-0010 as Accepted following RCR-005 and IR-042-A; authorized ET-047-A only. |
+| 2.3.0 | 2026-07-24 | Added proposed ADR-0011 for the invalid-request receipt boundary; no implementation authorization. |
+| 2.4.0 | 2026-07-24 | Aligned ADR-0011 to Accepted after IR-042-C and the completed IR-042-B governance gate; authorized ET-047-B Contract/Schema amendment only. |
 

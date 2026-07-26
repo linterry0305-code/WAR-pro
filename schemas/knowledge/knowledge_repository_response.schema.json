@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://war-pro.invalid/knowledge/repository-response/1.1",
+  "title": "WAR Pro Knowledge Repository Terminal Response",
+  "description": "Success and representable failures use the hybrid receipt; KREP_INVALID_REQUEST uses its privacy-safe failure-receipt branch.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["outcome", "result_code", "receipt", "contract_version"],
+  "properties": {
+    "outcome": {"enum": ["success", "failure"]},
+    "result_code": {"enum": ["KREP_OK", "KREP_INVALID_REQUEST", "KREP_MANIFEST_UNAVAILABLE", "KREP_MANIFEST_INVALID", "KREP_NO_MATCH", "KREP_AMBIGUOUS_MATCH", "KREP_INELIGIBLE_LIFECYCLE", "KREP_EFFECTIVE_PERIOD_INVALID", "KREP_BINDING_INCONSISTENT", "KREP_VALIDATION_FAILED"]},
+    "receipt": {},
+    "selected_pair": {"$ref": "#/$defs/pair"},
+    "contract_version": {"const": "war-pro/knowledge/repository-response/1.1"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "pair": {"type": "object", "additionalProperties": false, "required": ["knowledge_id", "knowledge_version", "knowledge_content_hash", "source_id", "source_version", "source_metadata_hash"], "properties": {"knowledge_id": {"type": "string", "pattern": "^knw-[a-z0-9][a-z0-9-]{2,127}$"}, "knowledge_version": {"type": "string", "minLength": 1}, "knowledge_content_hash": {"$ref": "#/$defs/digest"}, "source_id": {"type": "string", "pattern": "^ksrc-[a-z0-9][a-z0-9-]{2,127}$"}, "source_version": {"type": "string", "minLength": 1}, "source_metadata_hash": {"$ref": "#/$defs/digest"}}}
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "result_code": {"not": {"const": "KREP_INVALID_REQUEST"}},
+        "receipt": {"$ref": "https://war-pro.invalid/knowledge/repository-receipt/1.0"}
+      },
+      "allOf": [
+        {"if": {"properties": {"outcome": {"const": "success"}}}, "then": {"required": ["selected_pair"], "properties": {"result_code": {"const": "KREP_OK"}}}},
+        {"if": {"properties": {"outcome": {"const": "failure"}}}, "then": {"not": {"required": ["selected_pair"]}, "properties": {"result_code": {"not": {"const": "KREP_OK"}}}}}
+      ]
+    },
+    {
+      "properties": {
+        "outcome": {"const": "failure"},
+        "result_code": {"const": "KREP_INVALID_REQUEST"},
+        "receipt": {"$ref": "https://war-pro.invalid/knowledge/repository-invalid-request-receipt/1.0"}
+      },
+      "not": {"required": ["selected_pair"]}
+    }
+  ],
+  "schema_version": "1.1.0",
+  "compatibility": "new-contract",
+  "stability": "evolving",
+  "introduced_in": "ET-047-B",
+  "deprecated_in": null
+}

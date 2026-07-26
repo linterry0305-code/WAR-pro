@@ -1,6 +1,6 @@
 [project]
 name = "wuzhi-invest-evidence-engine"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline, evidence-first data pipeline for the WUZHI investment skill."
 requires-python = ">=3.11"
 

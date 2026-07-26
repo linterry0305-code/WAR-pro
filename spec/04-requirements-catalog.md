@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Document ID | DOC-004 |
-| Version | 1.1.0 |
+| Version | 1.9.0 |
 | Status | Approved — baseline retained; deferred scope remains explicit |
 | Owner | Chief Architect |
 | Approver | Product Owner |
-| Last updated | 2026-07-18 |
+| Last updated | 2026-07-24 |
 | Related documents | DOC-000 to DOC-105 |
 
 ## Purpose and Scope
@@ -33,9 +33,12 @@ This catalog is the authoritative registry for Foundation Requirement IDs. Requi
 | REQ-03001..03010 | Evidence object, provenance, quality, freshness, conflict, coverage | DOC-103 |
 | REQ-04001..04008 | Knowledge sources, citation, approval, versioning, independence, disclosure | DOC-104 |
 | REQ-05001..05007 | Cross-layer contracts, integration, traceability, compatibility, migration, scope control | DOC-105 |
+| REQ-11601..11610 | Multi-source Aggregation Foundation: additive reference-graph contract, read-only/stateless/deterministic processing, provenance and constituent-validation preservation, fail-closed validation, compatibility, and EDS-001 runtime boundary | AGG-V11-REQ-001, AGG-V11-001, AGG-V11-VALIDATION-001, ET-024, IR-019 |
+| REQ-11701..11710 | Research Layer Foundation: versioned Research Record contract, valid Aggregation references, read-only/stateless/deterministic fail-closed builder, provenance and validation-evidence preservation, prohibited-intelligence boundary, deterministic validation, and EDS-001 compliance | RES-V11-REQ-001, RES-V11-001, RES-V11-PROVENANCE-001, RES-V11-VALIDATION-001, ET-025, IR-020 |
 | REQ-11801..11808 | Research Record schema runtime validation baseline: schema as the source of truth for structure, Python for semantics, `FormatChecker` and `date-time` registration, approved dependency closure, closed schema path set, no remote `$ref` or network I/O, installation integrity | RCR-001, ADR-0008, RES-V11-REQ-001, RES-V11-VALIDATION-001 |
 | REQ-11901..11908 | Aggregation Contract schema runtime validation baseline: schema as the source of truth for structure, Python for cross-field/cross-array semantics and ET-020 evidence, `FormatChecker` and `date-time` registration, unmodified reuse of the approved dependency closure, closed schema path set, local `#/$defs/...` fragment `$ref` permitted with all remote/dynamic forms prohibited, equivalence-proof-before-removal discipline | RCR-002, ADR-0008, AGG-V11-REQ-001, AGG-V11-VALIDATION-001 |
 | REQ-12001..12008 | D5 Aggregation provenance transfer baseline: explicit field mapping, reference-only semantics, fail-closed absence/contradiction handling, preservation of ET-020/REQ-11903/hash/determinism, and isolation from v1.0/runtime dependencies | RCR-003, RES-V11-REQ-001, RES-V11-VALIDATION-001 |
+| REQ-12101..12109 | Bounded file-backed Knowledge Repository baseline: versioned read-only contract; fixed-manifest membership; deterministic exact selector, lifecycle and effective-period eligibility; reuse of existing validation; hybrid receipt ownership; closed-path/no-network operation; deterministic fail-closed outcomes; v1.0 and existing-contract preservation; release-safe compatibility evidence | RCR-004, ADR-0009 (Proposed), IR-040, KREP-V02-DECISION-001 |
 
 ## Informative Notes
 
@@ -45,8 +48,9 @@ Detailed wording is owned by the source document. This catalog is an index, not 
 
 - Requirements for Review, Decision, and Presentation are `TBD` until their respective specifications exist.
 - REQ-11801..11808 is an **authorized requirement baseline with implementation not started**. Registration here does not authorize creating ET-026 or IR-021, nor any implementation.
-- The v1.1 blocks REQ-116xx and REQ-117xx were allocated by ET-024 and ET-025 and recorded in GOV-001 without being registered here. **Backfilling them remains an open governance item and is not resolved by RCR-001**, because it would reach into the baselines of two closed tasks.
+- REQ-11601..11610 and REQ-11701..11710 were registered by ET-040 as a catalog-index reconciliation. Their detailed wording and the closed ET-024 / IR-019 and ET-025 / IR-020 evidence remain in their original authoritative records; this registration neither rewrites those baselines nor changes requirement meaning, lifecycle status, implementation, tests, schemas, or review decisions.
 - REQ-11901..11908 is an **authorized requirement baseline with implementation completed and IR-022 closed**.
+- REQ-12101..12109 is an **authorized requirement baseline with implementation not started**. RCR-004's selector and hybrid-receipt decisions are the authoritative requirement basis; ADR-0009 remains Proposed. This registration does not authorize ET-047, ET-048, a Contract, Schema, Runtime, API, code, test, dependency, or release change.
 - REQ-12001..12008 is an **authorized requirement baseline with implementation not started**. Registration here does not authorize creating ET-028 or IR-023, nor any implementation.
 - Test identifiers, deployment requirements, and approver identity records are `TBD`.
 
@@ -70,7 +74,9 @@ This document is the top-level input to the traceability matrix required by REQ-
 | 1.4.0-draft | 2026-07-19 | Added REQ-00049..00052 for ADR lifecycle, interface versioning, and Gate 3 authorization. |
 | 1.5.0 | 2026-07-22 | Registered REQ-11801..11808 under RCR-001. Requirement baseline only; implementation not started. Recorded the open REQ-116xx and REQ-117xx registration gap. |
 | 1.6.0 | 2026-07-22 | Registered REQ-11901..11908 under RCR-002. Requirement baseline only; implementation not started. |
+| 1.9.0 | 2026-07-24 | Registered REQ-12101..12109 under the approved RCR-004 / IR-040 decision baseline. ADR-0009 remains Proposed; ET-047 and ET-048 remain unauthorized. |
 | 1.7.0 | 2026-07-22 | Registered REQ-12001..12008 under approved RCR-003. Requirement baseline only; ET-028 / IR-023 implementation not started. |
+| 1.8.0 | 2026-07-24 | Registered the existing REQ-11601..11610 and REQ-11701..11710 blocks after ET-040 evidence reconciliation. No historical requirement wording, closed-task baseline, implementation, schema, test, or review evidence was changed. |
 
 
 

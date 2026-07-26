@@ -1,3 +1,6 @@
+from .repository import KnowledgeRepository
+
+
 from .validation import (
     KnowledgeValidationFinding,
     KnowledgeValidationPipeline,
@@ -12,6 +15,7 @@ __all__ = [
     "KnowledgeValidationPipeline",
     "KnowledgeValidationReport",
     "KnowledgeValidationStage",
+    "KnowledgeRepository",
     "KnowledgeValidationStageResult",
     "KnowledgeValidationStatus",
     "HistoricalDataAdapter",

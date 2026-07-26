@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/knowledge/repository-manifest/1.1",
+  "title": "WAR Pro Knowledge Repository Manifest",
+  "description": "Contract-only fixed-manifest index. Its sole authority location is war_pro/knowledge_repository/manifest.json. It owns membership and exact selector resolution, not upstream domain semantics. manifest_digest is SHA-256 of UTF-8 RFC 8785 JCS serialization with only the top-level manifest_digest member removed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest_id", "version", "manifest_digest", "entries", "contract_version"],
+  "properties": {
+    "manifest_id": {"type": "string", "pattern": "^krep-manifest-[a-z0-9][a-z0-9-]{2,127}$"},
+    "version": {"$ref": "#/$defs/semver"},
+    "manifest_digest": {"$ref": "#/$defs/digest"},
+    "entries": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/entry"}},
+    "contract_version": {"const": "war-pro/knowledge/repository-manifest/1.1"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semver": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"},
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entry_id", "knowledge_id", "knowledge_version", "knowledge_content_hash", "knowledge_artifact", "source_id", "source_version", "source_metadata_hash", "source_artifact"],
+      "properties": {
+        "entry_id": {"type": "string", "pattern": "^krep-entry-[a-z0-9][a-z0-9-]{2,127}$"},
+        "knowledge_id": {"type": "string", "pattern": "^knw-[a-z0-9][a-z0-9-]{2,127}$"},
+        "knowledge_version": {"$ref": "#/$defs/semver"},
+        "knowledge_content_hash": {"$ref": "#/$defs/digest"},
+        "knowledge_artifact": {"type": "string", "pattern": "^artifacts/knowledge/knw-[a-z0-9][a-z0-9-]{2,127}\\.json$"},
+        "source_id": {"type": "string", "pattern": "^ksrc-[a-z0-9][a-z0-9-]{2,127}$"},
+        "source_version": {"$ref": "#/$defs/semver"},
+        "source_metadata_hash": {"$ref": "#/$defs/digest"},
+        "source_artifact": {"type": "string", "pattern": "^artifacts/source/ksrc-[a-z0-9][a-z0-9-]{2,127}\\.json$"}
+      }
+    }
+  },
+  "schema_version": "1.1.0",
+  "compatibility": "additive-with-new-schema-id",
+  "stability": "evolving",
+  "introduced_in": "ET-047-A",
+  "deprecated_in": null
+}

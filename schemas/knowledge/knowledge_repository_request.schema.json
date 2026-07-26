@@ -1,0 +1,10 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "war-pro/knowledge/repository-request/1.0",
+  "title": "WAR Pro Knowledge Repository Request",
+  "type": "object", "additionalProperties": false,
+  "required": ["selector", "validation_timestamp", "contract_version"],
+  "properties": {"selector": {"$ref": "#/$defs/selector"}, "validation_timestamp": {"type": "string", "format": "date-time"}, "contract_version": {"const": "war-pro/knowledge/repository-request/1.0"}},
+  "$defs": {"selector": {"type": "object", "additionalProperties": false, "required": ["knowledge_id"], "properties": {"knowledge_id": {"type": "string", "pattern": "^knw-[a-z0-9][a-z0-9-]{2,127}$"}, "topic": {"type": "string", "minLength": 1, "maxLength": 120}, "source_id": {"type": "string", "pattern": "^ksrc-[a-z0-9][a-z0-9-]{2,127}$"}, "effective_on": {"type": "string", "format": "date"}}}},
+  "schema_version": "1.0.0", "compatibility": "new-contract", "stability": "evolving", "introduced_in": "ET-047", "deprecated_in": null
+}

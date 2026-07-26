@@ -334,7 +334,7 @@ ET-031 is a documentation-only governance strategy. It records the approved exac
 |---|---|---|
 | ET-031 dependency-security evidence strategy | `tasks/ET-031-dependency-security-evidence-strategy.md`; `tasks/ET-031-completion-report.md`; `tasks/IR-026-et-031-dependency-security-evidence-strategy-review.md` | Closed ??IR-026 approved |
 
-## ET-032 / IR-027 — Offline Dependency Security Scan Enablement
+## ET-032 / IR-027 ??Offline Dependency Security Scan Enablement
 
 ET-032 performed a read-only inventory of locally available scanners, advisory datasets, SBOM/lock inputs, caches, and historical records. Its original blocker was valid: no approved offline scanner or advisory dataset with verifiable provenance and digest was present. The separately authorized ET-033 acquisition and ET-034 evidence resolved that blocker without runtime, dependency, wheelhouse, CI, remote, .gitignore, or code changes.
 
@@ -389,3 +389,11 @@ ET-038 independently parsed all six retained ET-034 JSON artifacts at baseline `
 | Governance item | Evidence | Status |
 |---|---|---|
 | ET-038 ET-034 evidence verification and readiness re-evaluation | tasks/ET-038-repair-et-034-machine-readable-evidence-and-re-evaluate-release-readiness.md; tasks/ET-038-completion-report.md; tasks/IR-033-et-038-evidence-verification-and-readiness-review.md; evidence/et-038/et-034-json-validation-summary.json | Closed - IR-033 approved; release-governance readiness met |
+
+## GOV-003 - Knowledge Repository Requirements Baseline Update
+
+IR-040 approved the RCR-004 decision baseline and IR-041 approved its catalog/traceability update. ADR-0009 is Accepted. ET-047 is separately authorized only for contract/schema design; it does not authorize runtime, implementation, integration, API, dependencies, testing code, or release work. RCR-005, ADR-0010, and IR-042-A authorize ET-047-A only for the manifest amendment. IR-042-B independently approved ET-047-A on 2026-07-24. RCR-006, IR-042-C, and ADR-0011 Accepted authorized ET-047-B only for the invalid-request Contract/Schema amendment. IR-042-D independently approved ET-047-B. The ET-048 Resume Preflight has authorized bounded Runtime implementation.
+
+| Requirement range | Specification / decision authority | Object(s) | Implementation | Test | Review | Status |
+|---|---|---|---|---|---|---|
+| REQ-12101..12109 | RCR-004; RCR-005; RCR-006; KREP-V02-DECISION-001; ADR-0009 (Accepted); ADR-0010 (Accepted); ADR-0011 (Accepted); DOC-004 v1.9.0 | ET-047 Contract / Schema, ET-047-A manifest amendment, ET-047-B invalid-request receipt amendment, and ET-048 Runtime | Runtime focused Schema-conformance tests completed | 11 focused tests and 249 full-regression tests passed | IR-040 approved; IR-041 approved; IR-042 approved; IR-042-A approved; IR-042-B approved; IR-042-C approved with authorization condition resolved by IR-042-B; IR-042-D approved; IR-043 Not Approved superseded by IR-043-R1 Approved | ET-048 Closed; v0.2.0 release readiness remains Not Ready |
