@@ -6,13 +6,13 @@
 |---|---|
 | Document ID | REL-NOTES-002 |
 | Version | 0.2.0 |
-| Status | **Draft** |
-| Date | 2026-07-26 |
+| Status | **Final — Pending Publication** |
+| Date | 2026-07-26 (originally); status converged 2026-07-28 under WO-RL-008 |
 | Owner | Release Engineering Lead / Governance Maintainer |
-| Work order | WO-RL-003 — v0.2.0 Release Notes Preparation |
+| Work order | WO-RL-003 — v0.2.0 Release Notes Preparation; status reconciled under WO-RL-008 — v0.2.0 Final Release Commit Preparation |
 | Scope | Documents the Knowledge Repository capability and its governance chain, closed under ET-047 through ET-052 and WO-RL-001/WO-RL-002. Documentation only; creates no Contract, Schema, ADR, Runtime, or release artifact. |
 
-**This document is a Draft.** It describes work that is implemented and governance-reviewed but **not released**: no v0.2.0 Release Candidate commit, tag, or GitHub Release exists. See "Known Limitations" below.
+**This document's content is finalized; publication is pending.** Target release: **v0.2.0**. Validated Release Candidate SHA: `3e53142b23b1241bb501d7686c3ab7fde38c34b8` (IR-RL-002 Approved; RA-001 Checklist H Approved for Release, bound to that SHA). A Final Release Commit was prepared under WO-RL-008 to carry this content forward; its SHA is established only once that commit exists (resolve via `git rev-parse HEAD` — not predicted or filled in here). Publication has **not** occurred: no tag exists, no push to `origin/main` has occurred, and no GitHub Release exists. Final authorization for the Final Release Commit still needs to be re-bound (`tasks/RA-001-v0.2.0-release-authorization-assessment.md` §8.9; `tasks/FR-001-v0.2.0-final-release-commit-record.md`). See "Known Limitations" below.
 
 ## Release Summary
 
@@ -44,17 +44,19 @@ No feature beyond the items above is included. No functionality that remains uni
 
 ## Known Limitations
 
-The following are **not yet complete**, and are the reason this document's Status remains **Draft**:
+As of this document's WO-RL-008 status convergence (2026-07-28), the following remain **not yet complete**, and are the reason this document's Status is **Final — Pending Publication** rather than a claim of release:
 
-- **Release Declaration**: exists (`docs/war-pro-v0.2.0-release-declaration.md`, WO-RL-004), but its own Status is likewise **Draft** — it has not been finalized or authorized for release.
-- **RC Commit**: does not exist. `HEAD`, `main`, `origin/main`, and `v0.1.0^{}` all still resolve to the immutable `434cf37c06c7f8652a28f9cda9fa30b99646c365` baseline; every v0.2.0-related change remains an uncommitted working-tree diff.
-- **Final Release Package**: not complete. `spec/governance/release-readiness-checklist.md` section G (Release Package) requires a release-candidate-specific record identifying version, target commit, and required artifacts; none of that exists yet.
-- **Tag**: does not exist. `git tag -l` shows only `v0.1.0`.
+- **Release Declaration**: content finalized under the same WO-RL-008 convergence (`docs/war-pro-v0.2.0-release-declaration.md`); its Status is likewise **Final — Pending Publication**, not authorized for release.
+- **Final Release Commit**: a Final Release Commit was prepared under WO-RL-008 with parent `3e53142b23b1241bb501d7686c3ab7fde38c34b8`. Its own SHA is not predicted here; resolve via `git rev-parse HEAD` after that commit exists.
+- **Final Release Commit independent validation**: not yet performed. The validated RC SHA (`3e53142b23b1241bb501d7686c3ab7fde38c34b8`) was independently validated (IR-RL-002); the Final Release Commit itself has not yet undergone its own independent validation.
+- **Release Authorization re-binding**: not yet performed. `tasks/RA-001-v0.2.0-release-authorization-assessment.md` recorded `Approved for Release` bound only to the RC SHA; per that record's own rule (§8.9), this Authorization is void with respect to any new `HEAD`. The Final Release Commit's authorization status is `Pending Final Validation and Re-authorization` (`tasks/FR-001-v0.2.0-final-release-commit-record.md`).
+- **Tag**: does not exist. `git tag -l` shows only `v0.1.0`. No `v0.2.0` tag has been created.
+- **Push**: `origin/main` has not been updated.
 - **GitHub Release**: does not exist.
 
-Additionally, dependency-security/freshness evidence supporting this work is time-bound and expires **2026-07-31** (`tasks/ET-041-dependency-security-and-freshness-evidence-renewal-plan.md` cadence); it must be renewed before any actual release step occurs after that date.
+Additionally, dependency-security/freshness evidence supporting this work is time-bound and expires **2026-07-31** (`tasks/ET-041-dependency-security-and-freshness-evidence-renewal-plan.md` cadence); as of 2026-07-28 it remains valid, with 3 days remaining. It must be renewed before any actual release step occurs after 2026-07-31.
 
-**Status remains Draft until a Release Candidate commit, a finalized Release Declaration, a completed Release Package, a tag, and a Release Authorization decision all separately exist**, per `spec/governance/release-readiness-checklist.md`, the sole formal Release Gate for this and every WAR Pro version.
+**This document's Status will not read `Released` or `Published` until the Final Release Commit has been independently validated, Release Authorization has been explicitly re-bound to that commit's exact SHA, a `v0.2.0` tag has been created pointing at it, it has been pushed, and a GitHub Release has been created** — per `spec/governance/release-readiness-checklist.md`, the sole formal Release Gate for this and every WAR Pro version.
 
 ## Traceability
 
@@ -66,3 +68,4 @@ References ADR-0009, ADR-0010, ADR-0011; ET-047, ET-047-A, ET-047-B, ET-048, ET-
 |---|---|---|
 | 0.2.0-draft | 2026-07-26 | Initial Draft v0.2.0 Release Notes under WO-RL-003. Not released. |
 | 0.2.0-draft-r1 | 2026-07-26 | WO-RR-003 reconciliation: corrected the "Known Limitations" section, which had stated the Release Declaration did not exist. It was created by WO-RL-004 after this document was first written. Status remains Draft; no other content changed. |
+| 0.2.0-final-pending-publication | 2026-07-28 | WO-RL-008 status convergence: Status changed from `Draft` to `Final — Pending Publication` to reflect that release content is finalized and a Final Release Commit has been prepared. "Known Limitations" rewritten to reflect the Final Release Commit, pending independent validation, and pending Release Authorization re-binding. Does **not** claim Published/Released, tag existence, push, or GitHub Release. No release content beyond this status/limitations text was changed. |

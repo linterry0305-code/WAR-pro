@@ -6,10 +6,10 @@
 |---|---|
 | Document ID | REL-DECL-002 |
 | Version | 0.2.0 |
-| Status | **Draft** |
+| Status | **Final — Pending Publication** |
 | Scope | Declares the current governance and evidence state of the v0.2.0 Knowledge Repository capability. Documentation only; creates no Contract, Schema, ADR, Runtime, Release Candidate, tag, or release artifact. |
-| Date | 2026-07-26 |
-| Work order | WO-RL-004 — v0.2.0 Release Declaration Preparation |
+| Date | 2026-07-26 (originally); status converged 2026-07-28 under WO-RL-008 |
+| Work order | WO-RL-004 — v0.2.0 Release Declaration Preparation; status reconciled under WO-RL-008 — v0.2.0 Final Release Commit Preparation |
 | Authority | Release Engineering Lead / Governance Maintainer |
 
 ## 2. Repository Identity (re-verified 2026-07-26, read-only)
@@ -95,8 +95,28 @@ WAR Pro v0.2.0 is **not** formally released. The Knowledge Repository capability
 | §5 Release Gate Summary | `spec/governance/release-readiness-checklist.md`; `spec/governance/traceability-matrix.md` (GOV-001) |
 | §6 Outstanding Items | `tasks/RC-001-v0.2.0-release-candidate-readiness.md` §4-§5; `tasks/ET-052-...execution-record.md` §4, §7 |
 
+## 9. Reconciliation note (WO-RL-008, 2026-07-28)
+
+This section is additive only. **§1-§8 above are retained as this document's original 2026-07-26 declaration and are not rewritten or backdated.** At that time, no Release Candidate commit existed, so §5 recorded Section G/H as Pending/Not yet applicable. Since then, in sequence:
+
+- **RC Commit** `3e53142b23b1241bb501d7686c3ab7fde38c34b8` was created and independently validated by **IR-RL-002 — v0.2.0 Release Candidate Baseline Validation** (Approved, bound to that SHA).
+- **`tasks/RP-001-v0.2.0-candidate-bound-release-package.md`** bound a Release Package to that SHA; **IR-RL-003** found it Valid, Checklist G **Pass**.
+- **`tasks/RA-001-v0.2.0-release-authorization-assessment.md`** recorded Checklist H's designated-approver decision, `Approved for Release`, bound to that same SHA.
+- **IR-RL-004** (independent review, provided and confirmed by the user in this session; not filed as a standalone Repository document) subsequently determined that direct publication (tagging) of that RC SHA is **Not Approved**, and required Release Authorization to be re-bound to a new Final Release Commit.
+- A **Final Release Commit** was prepared under Work Order **WO-RL-008**, carrying this Release Declaration, the Release Notes, RP-001, RA-001, RR-001, and RC-001 forward as its content, with parent `3e53142b23b1241bb501d7686c3ab7fde38c34b8`.
+
+Reflecting this, this document's Status (§1) is converged to **`Final — Pending Publication`**: its content (§3-§4) is finalized and evidence-complete, but publication has not occurred. Specifically, as of 2026-07-28:
+
+- The Final Release Commit's own SHA is established only once that commit exists — resolve via `git rev-parse HEAD`; it is not predicted here.
+- The Final Release Commit has **not** yet undergone independent validation.
+- Release Authorization has **not** yet been re-bound to the Final Release Commit's SHA. Its authorization status is **`Pending Final Validation and Re-authorization`** (`tasks/RA-001-...md` §8.9; `tasks/FR-001-v0.2.0-final-release-commit-record.md`).
+- **No `v0.2.0` tag exists.** No push to `origin/main` has occurred. **No GitHub Release exists.**
+
+**This document does not declare v0.2.0 published, released, tagged, or pushed.** Those remain separate, explicitly-authorized future actions, gated by the Final Release Commit's independent validation and Release Authorization re-binding.
+
 ## Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 0.2.0-draft | 2026-07-26 | Initial Draft v0.2.0 Release Declaration under WO-RL-004. Not released. |
+| 0.2.0-final-pending-publication | 2026-07-28 | WO-RL-008 status convergence: Status changed from `Draft` to `Final — Pending Publication`; added §9 reconciliation note documenting the RC Commit, IR-RL-002/003/004, RP-001, RA-001, and the Final Release Commit prepared under WO-RL-008. Does **not** claim Published/Released, tag existence, push, or GitHub Release; does not alter §1-§8. |
