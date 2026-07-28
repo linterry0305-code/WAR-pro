@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document ID | DOC-004 |
-| Version | 1.9.0 |
+| Version | 1.10.0 |
 | Status | Approved — baseline retained; deferred scope remains explicit |
 | Owner | Chief Architect |
 | Approver | Product Owner |
@@ -39,6 +39,7 @@ This catalog is the authoritative registry for Foundation Requirement IDs. Requi
 | REQ-11901..11908 | Aggregation Contract schema runtime validation baseline: schema as the source of truth for structure, Python for cross-field/cross-array semantics and ET-020 evidence, `FormatChecker` and `date-time` registration, unmodified reuse of the approved dependency closure, closed schema path set, local `#/$defs/...` fragment `$ref` permitted with all remote/dynamic forms prohibited, equivalence-proof-before-removal discipline | RCR-002, ADR-0008, AGG-V11-REQ-001, AGG-V11-VALIDATION-001 |
 | REQ-12001..12008 | D5 Aggregation provenance transfer baseline: explicit field mapping, reference-only semantics, fail-closed absence/contradiction handling, preservation of ET-020/REQ-11903/hash/determinism, and isolation from v1.0/runtime dependencies | RCR-003, RES-V11-REQ-001, RES-V11-VALIDATION-001 |
 | REQ-12101..12109 | Bounded file-backed Knowledge Repository baseline: versioned read-only contract; fixed-manifest membership; deterministic exact selector, lifecycle and effective-period eligibility; reuse of existing validation; hybrid receipt ownership; closed-path/no-network operation; deterministic fail-closed outcomes; v1.0 and existing-contract preservation; release-safe compatibility evidence | RCR-004, ADR-0009 (Proposed), IR-040, KREP-V02-DECISION-001 |
+| REQ-12201..12222 | Windows Desktop MVP baseline: Tkinter-only GUI toolkit; exclusive reuse of the V1 stack (`evidence`/`decision`/`committee`/`reports`); exclusion of `war_pro.data.acquisition` and all network I/O; Raw-Records-only input with mandatory full four-stage pipeline execution; fail-closed halt-on-failure with readable error presentation; automatic four-artifact output with overwrite confirmation; real-directory-only output (no PyInstaller temp-path writes); PyInstaller `--onedir` packaging with correct frozen config-resource resolution; SHA-256 checksum, Windows 11 smoke test, and offline security review before release; unsigned-binary/SmartScreen disclosure; no Knowledge Repository/TWSE/network claim; single orchestration call site; non-blocking GUI thread model; no unauthorized external URL/process launch | RCR-007, ADR-0012 (Accepted) |
 
 ## Informative Notes
 
@@ -52,6 +53,7 @@ Detailed wording is owned by the source document. This catalog is an index, not 
 - REQ-11901..11908 is an **authorized requirement baseline with implementation completed and IR-022 closed**.
 - REQ-12101..12109 is an **authorized requirement baseline with implementation not started**. RCR-004's selector and hybrid-receipt decisions are the authoritative requirement basis; ADR-0009 remains Proposed. This registration does not authorize ET-047, ET-048, a Contract, Schema, Runtime, API, code, test, dependency, or release change.
 - REQ-12001..12008 is an **authorized requirement baseline with implementation not started**. Registration here does not authorize creating ET-028 or IR-023, nor any implementation.
+- REQ-12201..12222 is an **authorized requirement baseline with implementation not started**. RCR-007 and ADR-0012 (Accepted) are the authoritative requirement basis. This registration does not authorize creating `desktop_app/`, GUI code, a PyInstaller `.spec` file, a binary build, or any Contract, Schema, Runtime, API, dependency, test, or release change. This baseline explicitly does not extend to, and must not be read as authorizing, any `war_pro/` capability (Knowledge Repository, Research, Data acquisition, Presentation, Platform).
 - Test identifiers, deployment requirements, and approver identity records are `TBD`.
 
 ## Acceptance Criteria
@@ -77,6 +79,7 @@ This document is the top-level input to the traceability matrix required by REQ-
 | 1.9.0 | 2026-07-24 | Registered REQ-12101..12109 under the approved RCR-004 / IR-040 decision baseline. ADR-0009 remains Proposed; ET-047 and ET-048 remain unauthorized. |
 | 1.7.0 | 2026-07-22 | Registered REQ-12001..12008 under approved RCR-003. Requirement baseline only; ET-028 / IR-023 implementation not started. |
 | 1.8.0 | 2026-07-24 | Registered the existing REQ-11601..11610 and REQ-11701..11710 blocks after ET-040 evidence reconciliation. No historical requirement wording, closed-task baseline, implementation, schema, test, or review evidence was changed. |
+| 1.10.0 | 2026-07-28 | Registered REQ-12201..12222 under approved RCR-007 / Accepted ADR-0012 (GOV-008). Windows Desktop MVP requirement baseline only; implementation not started; explicitly excludes any `war_pro/` capability. |
 
 
 

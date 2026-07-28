@@ -397,3 +397,11 @@ IR-040 approved the RCR-004 decision baseline and IR-041 approved its catalog/tr
 | Requirement range | Specification / decision authority | Object(s) | Implementation | Test | Review | Status |
 |---|---|---|---|---|---|---|
 | REQ-12101..12109 | RCR-004; RCR-005; RCR-006; KREP-V02-DECISION-001; ADR-0009 (Accepted); ADR-0010 (Accepted); ADR-0011 (Accepted); DOC-004 v1.9.0 | ET-047 Contract / Schema, ET-047-A manifest amendment, ET-047-B invalid-request receipt amendment, and ET-048 Runtime | Runtime focused Schema-conformance tests completed | 11 focused tests and 249 full-regression tests passed | IR-040 approved; IR-041 approved; IR-042 approved; IR-042-A approved; IR-042-B approved; IR-042-C approved with authorization condition resolved by IR-042-B; IR-042-D approved; IR-043 Not Approved superseded by IR-043-R1 Approved | ET-048 Closed; v0.2.0 release readiness remains Not Ready |
+
+## GOV-008 - Windows Desktop MVP Architecture Decision and Requirements Registration
+
+RCR-007 authorized, and ADR-0012 (Accepted) decided, the v0.3.0 Windows Desktop MVP architecture: exclusive reuse of the V1 stack (`evidence`/`decision`/`committee`/`reports`), Tkinter as the sole GUI toolkit, Raw-Records-only input with a mandatory full four-stage pipeline, PyInstaller `--onedir` packaging, no code signing (with explicit SmartScreen/checksum disclosure), and a new binary-asset Release Gate requirement. The Governed stack (`war_pro/knowledge`, `war_pro/research`, `war_pro/data/acquisition.py`, `war_pro/presentation`, `war_pro/platform`) is explicitly out of scope. This registration is a requirement/catalog/traceability baseline only; no implementation, GUI code, packaging tool installation, or binary has been created.
+
+| Requirement range | Specification / decision authority | Object(s) | Implementation | Test | Review | Status |
+|---|---|---|---|---|---|---|
+| REQ-12201..12222 | RCR-007 (Approved); ADR-0012 (Accepted); DOC-004 v1.10.0 | Not yet created — no `desktop_app/`, GUI code, `.spec` file, or binary exists | Not started | Not started | IR-048 | Requirement baseline registered; implementation not authorized by this registration |

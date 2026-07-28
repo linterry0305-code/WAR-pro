@@ -48,6 +48,7 @@ The existing approved baseline decisions were made in project conversation befor
 | ADR-0009 | Adopt a Bounded File-backed Knowledge Repository | Accepted | REQ-121xx are registered under DOC-004 v1.9.0; ADR acceptance does not authorize ET-047 or ET-048. |
 | ADR-0010 | Define the Knowledge Repository Manifest Materialization Boundary | Accepted | RCR-005 / IR-042-A authorize ET-047-A only; ET-048 remains blocked pending the amendment review. |
 | ADR-0011 | Define Invalid Request Failure Receipt Representation | Accepted | RCR-006 and IR-042-C authorize ET-047-B Contract/Schema amendment only; ET-048 remains Blocked. |
+| ADR-0012 | Windows Desktop MVP Architecture (V1 Stack, Tkinter, PyInstaller onedir) | Accepted | RCR-007 authorizes REQ-12201..12222 registration only; `war_pro/` explicitly out of scope; no GUI code, packaging tool installation, or binary authorized. |
 
 ## Constraints
 
@@ -84,4 +85,5 @@ Implements REQ-00016 and REQ-00020.
 | 2.2.0 | 2026-07-24 | Added ADR-0010 as Accepted following RCR-005 and IR-042-A; authorized ET-047-A only. |
 | 2.3.0 | 2026-07-24 | Added proposed ADR-0011 for the invalid-request receipt boundary; no implementation authorization. |
 | 2.4.0 | 2026-07-24 | Aligned ADR-0011 to Accepted after IR-042-C and the completed IR-042-B governance gate; authorized ET-047-B Contract/Schema amendment only. |
+| 2.5.0 | 2026-07-28 | Added ADR-0012 as Accepted (GOV-008, RCR-007) for the v0.3.0 Windows Desktop MVP architecture; authorizes REQ-12201..12222 registration only, no implementation. |
 
