@@ -20,13 +20,12 @@ from typing import Any, Callable, TypeVar
 
 from committee import WuzhiReviewCommittee
 from decision import DecisionEngine
+from desktop_app.resource_locator import ResourceLocator
 from evidence import EvidencePipeline
 from evidence.adapters import JsonFileAdapter
 from evidence.models import RawRecord
 from reports import MorningReportBuilder
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-_DEFAULT_CONFIG_DIR = _REPO_ROOT / "config"
 _DEFAULT_DECISION_CONFIG_NAME = "decision_weights.yaml"
 
 _T = TypeVar("_T")
@@ -82,6 +81,13 @@ class AnalysisService:
     (``config/*.yaml``, JSON-formatted); no argument here depends on ``argparse``,
     ``sys.argv``, the process's current working directory, or any CLI concept, and this
     class never calls ``print`` or ``sys.exit``.
+
+    When no ``config_dir`` is given the directory is resolved by
+    :class:`desktop_app.resource_locator.ResourceLocator`, which works in a source
+    checkout and under a PyInstaller-frozen build alike (ADR-0012 D7, REQ-12213). That
+    resolution happens here, per instance, never at module import time, and it fails
+    closed: a :class:`~desktop_app.resource_locator.ResourceError` propagates rather than
+    falling back to a source-tree or working-directory guess.
     """
 
     def __init__(
@@ -89,7 +95,10 @@ class AnalysisService:
         config_dir: Path | None = None,
         decision_config_path: Path | None = None,
     ) -> None:
-        config_dir = config_dir if config_dir is not None else _DEFAULT_CONFIG_DIR
+        # Only resolve when the caller supplied nothing: an explicit config_dir must never
+        # construct a ResourceLocator or read frozen-runtime state.
+        if config_dir is None:
+            config_dir = ResourceLocator().config_dir()
         decision_config_path = (
             decision_config_path
             if decision_config_path is not None
