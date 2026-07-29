@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document ID | DOC-004 |
-| Version | 1.10.0 |
+| Version | 1.11.0 |
 | Status | Approved — baseline retained; deferred scope remains explicit |
 | Owner | Chief Architect |
 | Approver | Product Owner |
@@ -53,7 +53,7 @@ Detailed wording is owned by the source document. This catalog is an index, not 
 - REQ-11901..11908 is an **authorized requirement baseline with implementation completed and IR-022 closed**.
 - REQ-12101..12109 is an **authorized requirement baseline with implementation not started**. RCR-004's selector and hybrid-receipt decisions are the authoritative requirement basis; ADR-0009 remains Proposed. This registration does not authorize ET-047, ET-048, a Contract, Schema, Runtime, API, code, test, dependency, or release change.
 - REQ-12001..12008 is an **authorized requirement baseline with implementation not started**. Registration here does not authorize creating ET-028 or IR-023, nor any implementation.
-- REQ-12201..12222 is an **authorized requirement baseline with implementation not started**. RCR-007 and ADR-0012 (Accepted) are the authoritative requirement basis. This registration does not authorize creating `desktop_app/`, GUI code, a PyInstaller `.spec` file, a binary build, or any Contract, Schema, Runtime, API, dependency, test, or release change. This baseline explicitly does not extend to, and must not be read as authorizing, any `war_pro/` capability (Knowledge Repository, Research, Data acquisition, Presentation, Platform).
+- REQ-12201..12222 is an **authorized requirement baseline that is partially implemented at component level**. RCR-007 and ADR-0012 (Accepted) remain the authoritative requirement basis; the state recorded here is a GOV-009 traceability reconciliation of already-authorized work, not a new or amended requirement. As of commit `e524ece55fdec6102fda14524bfa0553d60d54cb`: (a) **Resource Locator component — implemented** (`desktop_app/resource_locator.py`, ET-056), with the Application Service (`desktop_app/application/analysis_service.py`, ET-054) and Export Service (`desktop_app/application/export_service.py`, ET-055) likewise implemented; (b) **component tests — verified** (`tests/test_desktop_app_resource_locator.py`, `tests/test_desktop_app_export_service.py`, `tests/test_desktop_app_analysis_service.py`; reviews IR-049, IR-050, IR-051); (c) **production consumer integration — not completed**: no runtime code constructs `AnalysisService` with a Resource-Locator-supplied config directory; (d) **frozen runtime end-to-end behaviour — not completed**: no PyInstaller `.spec` file, build, or binary exists. REQ-12213 is therefore **partially implemented** and must not be recorded as satisfied, verified, closed, or complete until (c) and (d) are discharged. REQ-12209/12211 have their write-side mechanics and REQ-12210 its fail-closed precondition in ET-055, while REQ-12210's user-confirmation surface, REQ-12201, REQ-12205, REQ-12208, REQ-12212, REQ-12214..12217, REQ-12221, and REQ-12222 remain **not implemented**. This registration continues to authorize no GUI code, `.spec` file, binary build, Contract, Schema, Runtime, API, dependency, or release change beyond the separately authorized ET-054/ET-055/ET-056 work already committed. This baseline explicitly does not extend to, and must not be read as authorizing, any `war_pro/` capability (Knowledge Repository, Research, Data acquisition, Presentation, Platform).
 - Test identifiers, deployment requirements, and approver identity records are `TBD`.
 
 ## Acceptance Criteria
@@ -80,6 +80,7 @@ This document is the top-level input to the traceability matrix required by REQ-
 | 1.7.0 | 2026-07-22 | Registered REQ-12001..12008 under approved RCR-003. Requirement baseline only; ET-028 / IR-023 implementation not started. |
 | 1.8.0 | 2026-07-24 | Registered the existing REQ-11601..11610 and REQ-11701..11710 blocks after ET-040 evidence reconciliation. No historical requirement wording, closed-task baseline, implementation, schema, test, or review evidence was changed. |
 | 1.10.0 | 2026-07-28 | Registered REQ-12201..12222 under approved RCR-007 / Accepted ADR-0012 (GOV-008). Windows Desktop MVP requirement baseline only; implementation not started; explicitly excludes any `war_pro/` capability. |
+| 1.11.0 | 2026-07-29 | GOV-009 traceability reconciliation of REQ-12201..12222 against committed state (ET-054 `d6035e1`, ET-055 `936a61d`, ET-056 `e524ece`), raised by IR-051 Condition C1. Records that the Desktop Resource Locator component is implemented and its component verification complete, while production consumer integration and frozen runtime end-to-end behaviour are not completed. No requirement is added, withdrawn, renumbered, re-scoped, or reworded; no implementation, GUI, packaging, or release authorization is granted. |
 
 
 
