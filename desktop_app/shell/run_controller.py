@@ -1,5 +1,5 @@
-"""Validation, Report Preview, and Export workflow run controller (ET-059/ET-061,
-ADR-0012 D8/D9/D10/D11, REQ-12205..12212/12221).
+"""Validation, Report Preview, and Export workflow run controller (ET-059/ET-061/ET-061-R1,
+ADR-0012 D8/D9/D10/D11, REQ-12205..12211/12221/12222).
 
 This module is GUI-agnostic by design and imports no GUI toolkit -- it is not among the
 files ``main_window.py`` alone is permitted to import ``tkinter`` for, and it never will
@@ -38,6 +38,37 @@ propagates on whichever thread raised it exactly as it would with no controller 
 at all -- this mirrors ``desktop_app.shell.composition``'s own ``STARTUP_FAILURES``
 doctrine (enumerate narrowly, never catch-all) rather than inventing a second, wider error
 taxonomy.
+
+ET-061-R1 (remediating IR-070 F-1 and F-2) adds two disciplines to the export workflow and
+changes no other behaviour:
+
+**Publish-then-refresh-then-block (F-1).** Every export step that is about to block --
+on a modal dialog, or on the synchronous ``ExportService`` call -- publishes its UI state
+*first*, then calls the injected ``ui_refresh`` seam, and only then blocks. This mirrors
+``select_source``'s already-correct ordering. ``ui_refresh``'s production implementation is
+``root.update_idletasks`` (``MainWindow``), which flushes pending redraws **without**
+pumping user or timer events: no second button click and no ``after`` callback can be
+delivered inside it, so this introduces no re-entrancy and no new concurrency path. Export
+remains synchronous on the Tk main thread exactly as ET-061 disclosed; ADR-0012 D10
+continues to constrain only the four-stage pipeline call, which is unchanged.
+
+**Coherent export-outcome group (F-2).** ``ViewState``'s export fields are split into two
+groups that are independently coherent rather than one group patched a field at a time:
+
+* *attempt progress* -- ``export_state`` plus ``export_error_message``, describing the most
+  recent export **attempt**;
+* *last successful export* -- ``export_result``, describing the most recent **successful**
+  export, with ``output_directory`` derived from it rather than stored alongside it.
+
+A cancelled, declined, or failed attempt therefore can no longer destroy, or silently
+mis-point, the record of a prior successful export: ``export()`` captures an
+:class:`_ExportSnapshot` of the whole outcome group before it starts and restores that
+whole group atomically on cancel or decline, and the ``ExportError`` path restores it while
+publishing ``ERROR`` -- so an export error and a still-valid prior output directory are
+simultaneously and correctly representable. Only a genuinely successful export replaces
+``export_result``. Because ``output_directory`` is *derived* from ``export_result``, no
+directory that was never successfully exported to can ever be reachable by
+``open_output()``.
 """
 
 from __future__ import annotations
@@ -106,6 +137,17 @@ ThreadStarter = Callable[[Callable[[], None]], None]
 ``threading.Thread``). Tests inject a synchronous fake so no test depends on real
 concurrency, timing, or sleep."""
 
+UiRefresh = Callable[[], None]
+"""Gives the just-published :class:`ViewState` a genuine chance to appear on screen before
+the caller blocks (ET-061-R1, remediating IR-070 F-1).
+
+The production implementation is ``root.update_idletasks`` (see ``MainWindow``): it flushes
+pending redraws only. It deliberately does **not** pump user or timer events, so it can
+neither deliver a second button click nor run an ``after``-scheduled callback re-entrantly
+-- it makes a published state visible, and does nothing else. The default is a no-op, so a
+controller constructed without a real window (every headless test, and any future non-Tk
+host) behaves exactly as before."""
+
 
 class RunState(str, Enum):
     """The analysis workflow's six deterministic states (no state is representable outside
@@ -156,14 +198,33 @@ _EXPORT_STATUS_TEXT: dict[ExportState, str] = {
 
 @dataclass(frozen=True)
 class ViewState:
-    """An immutable snapshot ``MainWindow`` renders. Never mutated -- always replaced."""
+    """An immutable snapshot ``MainWindow`` renders. Never mutated -- always replaced.
+
+    The four export fields form **two independently coherent groups** (ET-061-R1,
+    remediating IR-070 F-2), and every transition replaces a whole group, never one field:
+
+    * *attempt progress* -- ``export_state`` and ``export_error_message``, describing the
+      most recent export **attempt**. Invariant: ``export_error_message is not None`` if and
+      only if ``export_state is ExportState.ERROR``.
+    * *last successful export* -- ``export_result``, describing the most recent
+      **successful** export, with :attr:`output_directory` derived from it. Invariants:
+      ``output_directory is not None`` if and only if ``export_result is not None`` if and
+      only if :attr:`open_output_enabled`; and ``export_state is ExportState.EXPORTED``
+      implies ``export_result is not None``.
+
+    The two groups are deliberately orthogonal, because an export **error** and a **still
+    valid prior output directory** are both true at the same time after a failed second
+    attempt, and the state model must be able to say so. The reverse -- forcing
+    ``export_result is not None`` to imply ``export_state is ExportState.EXPORTED`` -- would
+    make that pairing unrepresentable and is therefore not the invariant adopted here; see
+    the ET-061-R1 Execution Record, "ViewState Invariant", for the full reasoning.
+    """
 
     state: RunState
     source_path: Path | None = None
     result: AnalysisResult | None = None
     error_message: str | None = None
     export_state: ExportState = ExportState.NOT_STARTED
-    output_directory: Path | None = None
     export_result: ExportResult | None = None
     export_error_message: str | None = None
 
@@ -232,15 +293,68 @@ class ViewState:
         return self.export_state == ExportState.ERROR
 
     @property
+    def output_directory(self) -> Path | None:
+        """The directory of the most recent **successful** export, or ``None``.
+
+        Derived, never stored (ET-061-R1): the only value this can ever take is one an
+        :class:`ExportResult` returned by a completed ``ExportService.export`` call, so a
+        directory that was merely *chosen* -- and then cancelled, declined, or failed on --
+        is structurally unable to reach this property or :meth:`RunController.open_output`.
+        """
+
+        return self.export_result.output_directory if self.export_result is not None else None
+
+    @property
     def open_output_enabled(self) -> bool:
         """The explicit "open output folder" action is available only once an export has
-        actually completed -- never before, and never automatically triggered."""
+        actually completed -- never before, and never automatically triggered.
 
-        return self.export_state == ExportState.EXPORTED
+        Gated on the *last successful export*, not on the current attempt's progress
+        (ET-061-R1, remediating IR-070 F-2): cancelling a folder picker, declining an
+        overwrite, or failing a later export changes nothing on disk about an earlier
+        successful export, so none of them may take this action away.
+        """
+
+        return self.export_result is not None
+
+
+@dataclass(frozen=True)
+class _ExportSnapshot:
+    """The whole export-outcome group of one :class:`ViewState`, captured atomically.
+
+    Taken before an export attempt begins and republished unchanged if that attempt is
+    cancelled or declined, so a new attempt can never leave the export group half-updated
+    (ET-061-R1, remediating IR-070 F-2). This is the export-side equivalent of
+    :meth:`RunController.select_source`'s existing ``current_path`` restore.
+    """
+
+    export_state: ExportState
+    export_result: ExportResult | None
+    export_error_message: str | None
+
+    @classmethod
+    def of(cls, view: ViewState) -> "_ExportSnapshot":
+        return cls(
+            export_state=view.export_state,
+            export_result=view.export_result,
+            export_error_message=view.export_error_message,
+        )
+
+    def restored_onto(self, view: ViewState) -> ViewState:
+        return dataclasses.replace(
+            view,
+            export_state=self.export_state,
+            export_result=self.export_result,
+            export_error_message=self.export_error_message,
+        )
 
 
 def _default_thread_starter(target: Callable[[], None]) -> None:
     threading.Thread(target=target, daemon=True).start()
+
+
+def _default_ui_refresh() -> None:
+    """No window attached: nothing to repaint, and nothing else this seam may do."""
 
 
 def _default_clock() -> datetime:
@@ -270,6 +384,7 @@ class RunController:
         open_output: OpenOutput,
         after_scheduler: AfterScheduler,
         thread_starter: ThreadStarter = _default_thread_starter,
+        ui_refresh: UiRefresh = _default_ui_refresh,
         clock: Callable[[], datetime] = _default_clock,
     ) -> None:
         self._analysis_service = analysis_service
@@ -281,6 +396,7 @@ class RunController:
         self._open_output_action = open_output
         self._after_scheduler = after_scheduler
         self._thread_starter = thread_starter
+        self._ui_refresh = ui_refresh
         self._clock = clock
         self._view = ViewState(state=RunState.IDLE)
         self._on_state_change(self._view)
@@ -292,6 +408,17 @@ class RunController:
     def _publish(self, view: ViewState) -> None:
         self._view = view
         self._on_state_change(view)
+
+    def _publish_then_refresh(self, view: ViewState) -> None:
+        """Publish a state that is about to be followed by a blocking call, and let it show.
+
+        The only difference from :meth:`_publish` is the ``ui_refresh`` call afterwards --
+        which is exactly what makes ``SELECTING_DIRECTORY`` and ``EXPORTING`` observable
+        rather than dead strings (ET-061-R1, remediating IR-070 F-1 and Observation O-a).
+        """
+
+        self._publish(view)
+        self._ui_refresh()
 
     # ------------------------------------------------------------------------------
     # Analysis workflow (ET-059, unchanged)
@@ -396,19 +523,31 @@ class RunController:
         requested (ADR-0012 D8) before anything is written; declining is not an error
         either. The actual write is always delegated to the injected ``ExportService``
         -- this method never opens a file for writing itself.
+
+        Ordering (ET-061-R1, remediating IR-070 F-1): each about-to-block step publishes
+        its state and refreshes the UI *before* it blocks, mirroring :meth:`select_source`.
+
+        Prior-export preservation (ET-061-R1, remediating IR-070 F-2): the whole export
+        outcome group is snapshotted before the attempt begins and restored atomically if
+        the attempt is cancelled or declined, so an abandoned attempt cannot take away an
+        earlier successful export whose files are still sitting on disk untouched.
         """
 
         if not self._view.export_enabled:
             return
 
-        chosen = self._directory_dialog()
-        self._publish(
-            dataclasses.replace(self._view, export_state=ExportState.SELECTING_DIRECTORY)
-        )
-        if chosen is None:
-            self._publish(
-                dataclasses.replace(self._view, export_state=ExportState.NOT_STARTED)
+        snapshot = _ExportSnapshot.of(self._view)
+
+        self._publish_then_refresh(
+            dataclasses.replace(
+                self._view,
+                export_state=ExportState.SELECTING_DIRECTORY,
+                export_error_message=None,
             )
+        )
+        chosen = self._directory_dialog()
+        if chosen is None:
+            self._publish(snapshot.restored_onto(self._view))
             return
 
         directory = Path(chosen)
@@ -416,27 +555,23 @@ class RunController:
             directory / name for name in _EXPORT_FILENAMES if (directory / name).exists()
         ]
         if conflicts:
-            self._publish(
+            self._publish_then_refresh(
                 dataclasses.replace(
-                    self._view,
-                    export_state=ExportState.CONFIRMING_OVERWRITE,
-                    output_directory=directory,
+                    self._view, export_state=ExportState.CONFIRMING_OVERWRITE
                 )
             )
             if not self._confirm_overwrite(conflicts):
-                self._publish(
-                    dataclasses.replace(self._view, export_state=ExportState.NOT_STARTED)
-                )
+                self._publish(snapshot.restored_onto(self._view))
                 return
-            self._run_export(directory, overwrite=True)
+            self._run_export(snapshot, directory, overwrite=True)
         else:
-            self._run_export(directory, overwrite=False)
+            self._run_export(snapshot, directory, overwrite=False)
 
-    def _run_export(self, directory: Path, *, overwrite: bool) -> None:
-        self._publish(
-            dataclasses.replace(
-                self._view, export_state=ExportState.EXPORTING, output_directory=directory
-            )
+    def _run_export(
+        self, snapshot: _ExportSnapshot, directory: Path, *, overwrite: bool
+    ) -> None:
+        self._publish_then_refresh(
+            dataclasses.replace(self._view, export_state=ExportState.EXPORTING)
         )
         result = self._view.result
         assert result is not None  # export_enabled already guarantees a completed run
@@ -444,21 +579,25 @@ class RunController:
         try:
             export_result = self._export_service.export(result, directory, overwrite=overwrite)
         except ExportError as exc:
+            # The error is surfaced in full, and the *prior* successful export (if any) is
+            # restored alongside it: a failed attempt on directory B neither invents an
+            # output at B nor destroys the still-valid output at A (IR-070 F-2).
             self._publish(
                 dataclasses.replace(
-                    self._view,
+                    snapshot.restored_onto(self._view),
                     export_state=ExportState.ERROR,
                     export_error_message=str(exc),
                 )
             )
             return
 
+        # Only a genuinely completed export replaces the last-successful-export group.
         self._publish(
             dataclasses.replace(
                 self._view,
                 export_state=ExportState.EXPORTED,
-                output_directory=export_result.output_directory,
                 export_result=export_result,
+                export_error_message=None,
             )
         )
 

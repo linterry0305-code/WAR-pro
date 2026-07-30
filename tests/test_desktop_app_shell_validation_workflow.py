@@ -1,4 +1,4 @@
-"""ET-059/ET-061: Desktop Validation Workflow, Report Preview, and Export.
+"""ET-059/ET-061/ET-061-R1: Desktop Validation Workflow, Report Preview, and Export.
 
 Scope of this module: ``desktop_app.shell.run_controller`` (source selection, user-triggered
 analysis, deterministic UI state, validation/runtime error classification, background-thread
@@ -7,6 +7,14 @@ action) and the ``MainWindow``/``composition`` wiring that connects it to real w
 to the startup fatal-error boundary. ET-058's own scope (import inertness, composition,
 successful/failed startup) is unchanged and is not re-tested here -- see
 ``test_desktop_app_shell.py`` and ``test_desktop_app_shell_startup_errors.py``.
+
+ET-061-R1 adds two sections at the end of this module. The first ("Export UI-state ordering
+and prior-export preservation") remains squarely within the scope above and covers IR-070's
+F-1 and F-2. The second ("Governance evidence integrity") is a deliberate, disclosed
+exception to that scope: it asserts facts about governance *documents* rather than about
+``run_controller``, and lives here only because ET-061-R1's Work Order confines the session
+to this file set rather than authorizing a new test module. It is kept in its own clearly
+labelled section so a later governance task can relocate it wholesale.
 
 Every test here runs **headless**: no real ``Tk`` root, no real event loop, no real file
 dialog, no real directory dialog, no real message box, no real OS file-explorer launch, no
@@ -36,6 +44,7 @@ from desktop_app.application.export_service import (
     MORNING_REPORT_FILENAME,
     ExportError,
     ExportResult,
+    ExportService,
 )
 from desktop_app.resource_locator import ResourceError
 from desktop_app.shell import composition, main_window
@@ -45,6 +54,13 @@ ROOT = Path(__file__).resolve().parents[1]
 SHELL_DIR = ROOT / "desktop_app" / "shell"
 RUN_CONTROLLER_FILE = SHELL_DIR / "run_controller.py"
 MAIN_WINDOW_FILE = SHELL_DIR / "main_window.py"
+TASKS_DIR = ROOT / "tasks"
+ET_061_EXECUTION_RECORD = (
+    TASKS_DIR / "ET-061-desktop-report-preview-and-export-workflow-execution-record.md"
+)
+RCR_007 = TASKS_DIR / "RCR-007-windows-desktop-mvp-authorization.md"
+REQUIREMENTS_CATALOG = ROOT / "spec" / "04-requirements-catalog.md"
+TRACEABILITY_MATRIX = ROOT / "spec" / "governance" / "traceability-matrix.md"
 
 
 # --------------------------------------------------------------------------------------
@@ -699,6 +715,7 @@ class _FakeRoot:
     def __init__(self) -> None:
         self.titles: list[str] = []
         self.after_calls: list[Callable[[], None]] = []
+        self.update_idletasks_calls = 0
         self.destroy_calls = 0
 
     def title(self, text: str) -> None:
@@ -706,6 +723,9 @@ class _FakeRoot:
 
     def after(self, _delay: int, callback: Callable[[], None]) -> None:
         self.after_calls.append(callback)
+
+    def update_idletasks(self) -> None:
+        self.update_idletasks_calls += 1
 
     def destroy(self) -> None:
         self.destroy_calls += 1
@@ -1415,3 +1435,733 @@ def test_a_successful_export_writes_exactly_the_four_fixed_artifacts(tmp_path: P
         COMMITTEE_FILENAME,
         MORNING_REPORT_FILENAME,
     }
+
+
+# ========================================================================================
+# ET-061-R1: Export UI-state ordering (IR-070 F-1) and prior-export preservation (F-2)
+# ========================================================================================
+
+
+class _ExportEventLog:
+    """Records publishes, UI refreshes, dialogs, and service calls in real execution order.
+
+    The whole point of IR-070's F-1 is that a *sequence of published states* can look
+    correct while the ordering **relative to the blocking call** is wrong -- which is
+    exactly what ``test_export_transitions_through_selecting_then_exporting_then_exported``
+    could not see. Every seam therefore writes into one shared, ordered list here, so the
+    relationship between a publish and the block that follows it is directly assertable.
+    """
+
+    def __init__(self) -> None:
+        self.events: list[str] = []
+        self.views: list[ViewState] = []
+
+    def publish(self, view: ViewState) -> None:
+        self.events.append(f"publish:{view.export_state.value}")
+        self.views.append(view)
+
+    def refresh(self) -> None:
+        self.events.append("ui_refresh")
+
+    def clear(self) -> None:
+        self.events.clear()
+        self.views.clear()
+
+    def file_dialog(self, chosen: Any) -> Callable[[], Any]:
+        def _dialog() -> Any:
+            self.events.append("file_dialog")
+            return chosen
+
+        return _dialog
+
+    def directory_dialog(self, chosen: Any) -> Callable[[], Any]:
+        def _dialog() -> Any:
+            self.events.append("directory_dialog")
+            return chosen
+
+        return _dialog
+
+    def confirm_overwrite(self, answer: bool) -> Callable[[list[Path]], bool]:
+        def _confirm(_conflicts: list[Path]) -> bool:
+            self.events.append("confirm_overwrite")
+            return answer
+
+        return _confirm
+
+
+class _LoggingExportService(_RecordingExportService):
+    """A recording export service that also announces itself into an :class:`_ExportEventLog`."""
+
+    def __init__(
+        self,
+        log: _ExportEventLog,
+        outcome: Callable[[AnalysisResult, Path, bool], ExportResult] | None = None,
+    ) -> None:
+        super().__init__(outcome)
+        self._log = log
+
+    def export(
+        self, result: AnalysisResult, directory: Path, *, overwrite: bool = False
+    ) -> ExportResult:
+        self._log.events.append("export_service.export")
+        return super().export(result, directory, overwrite=overwrite)
+
+
+def _logged_controller(
+    log: _ExportEventLog,
+    tmp_path: Path,
+    *,
+    export_service: Any = None,
+    directory_dialog: Callable[[], Any] | None = None,
+    confirm_overwrite: Callable[[list[Path]], bool] | None = None,
+    open_output: Callable[[Path], None] = lambda directory: None,
+) -> RunController:
+    """A controller past a successful analysis run, with every export seam instrumented."""
+
+    source = tmp_path / "raw_records.json"
+    controller = RunController(
+        _RecordingAnalysisService(_success(_RESULT)),
+        export_service if export_service is not None else _LoggingExportService(log),
+        on_state_change=log.publish,
+        file_dialog=log.file_dialog(str(source)),
+        directory_dialog=directory_dialog or log.directory_dialog(None),
+        confirm_overwrite=confirm_overwrite or log.confirm_overwrite(True),
+        open_output=open_output,
+        after_scheduler=_sync_after_scheduler,
+        thread_starter=_sync_thread_starter,
+        ui_refresh=log.refresh,
+    )
+    controller.select_source()
+    controller.run_analysis()
+    assert controller.view.state == RunState.SUCCESS
+    log.clear()
+    return controller
+
+
+# --------------------------------------------------------------------------------------
+# F-1: the correct UI state is published, and repainted, before anything blocks
+# --------------------------------------------------------------------------------------
+
+
+def test_selecting_directory_is_published_before_the_directory_dialog_opens(
+    tmp_path: Path,
+) -> None:
+    """IR-070 F-1's core defect: ET-061 opened the picker first and published after it."""
+
+    log = _ExportEventLog()
+    controller = _logged_controller(
+        log, tmp_path, directory_dialog=log.directory_dialog(str(tmp_path / "output"))
+    )
+
+    controller.export()
+
+    assert log.events.index("publish:selecting_directory") < log.events.index(
+        "directory_dialog"
+    )
+
+
+def test_exporting_is_published_before_the_synchronous_export_service_call(
+    tmp_path: Path,
+) -> None:
+    log = _ExportEventLog()
+    controller = _logged_controller(
+        log, tmp_path, directory_dialog=log.directory_dialog(str(tmp_path / "output"))
+    )
+
+    controller.export()
+
+    assert log.events.index("publish:exporting") < log.events.index("export_service.export")
+
+
+def test_every_blocking_export_step_publishes_then_repaints_then_blocks(
+    tmp_path: Path,
+) -> None:
+    """The full ordering contract, including the repaint that makes the state observable.
+
+    Without the ``ui_refresh`` step, ``SELECTING_DIRECTORY`` and ``EXPORTING`` are states
+    the state machine publishes but no user can ever see, because export runs synchronously
+    inside a single Tk callback with no return to the event loop (IR-070 F-1 / O-a).
+    """
+
+    output_dir = tmp_path / "output"
+    output_dir.mkdir()
+    (output_dir / EVIDENCE_FILENAME).write_text("pre-existing", encoding="utf-8")
+    log = _ExportEventLog()
+    controller = _logged_controller(
+        log,
+        tmp_path,
+        directory_dialog=log.directory_dialog(str(output_dir)),
+        confirm_overwrite=log.confirm_overwrite(True),
+    )
+
+    controller.export()
+
+    assert log.events == [
+        "publish:selecting_directory",
+        "ui_refresh",
+        "directory_dialog",
+        "publish:confirming_overwrite",
+        "ui_refresh",
+        "confirm_overwrite",
+        "publish:exporting",
+        "ui_refresh",
+        "export_service.export",
+        "publish:exported",
+    ]
+
+
+def test_the_cancel_path_publishes_the_waiting_state_and_still_exports_nothing(
+    tmp_path: Path,
+) -> None:
+    log = _ExportEventLog()
+    export_service = _LoggingExportService(log)
+    controller = _logged_controller(
+        log,
+        tmp_path,
+        export_service=export_service,
+        directory_dialog=log.directory_dialog(None),
+    )
+
+    controller.export()
+
+    assert log.events == [
+        "publish:selecting_directory",
+        "ui_refresh",
+        "directory_dialog",
+        "publish:not_started",
+    ]
+    assert export_service.calls == []
+    assert controller.view.export_state == ExportState.NOT_STARTED
+
+
+def test_select_source_still_publishes_selecting_before_the_file_dialog_opens(
+    tmp_path: Path,
+) -> None:
+    """The pattern ``export()`` now mirrors must itself remain intact (ET-059 workflow)."""
+
+    log = _ExportEventLog()
+    source = tmp_path / "raw_records.json"
+    controller = RunController(
+        _RecordingAnalysisService(_success(_RESULT)),
+        _LoggingExportService(log),
+        on_state_change=lambda view: log.events.append(f"publish:{view.state.value}"),
+        file_dialog=log.file_dialog(str(source)),
+        directory_dialog=log.directory_dialog(None),
+        confirm_overwrite=log.confirm_overwrite(False),
+        open_output=lambda directory: None,
+        after_scheduler=_sync_after_scheduler,
+        thread_starter=_sync_thread_starter,
+        ui_refresh=log.refresh,
+    )
+    log.clear()
+
+    controller.select_source()
+
+    assert log.events == ["publish:selecting", "file_dialog", "publish:idle"]
+    assert controller.view.source_path == source
+
+
+def test_ui_refresh_is_never_called_at_construction_or_by_the_analysis_workflow(
+    tmp_path: Path,
+) -> None:
+    """The new seam belongs to the export path only: analysis threading is untouched."""
+
+    log = _ExportEventLog()
+    source = tmp_path / "raw_records.json"
+    controller = RunController(
+        _RecordingAnalysisService(_success(_RESULT)),
+        _LoggingExportService(log),
+        on_state_change=log.publish,
+        file_dialog=log.file_dialog(str(source)),
+        directory_dialog=log.directory_dialog(None),
+        confirm_overwrite=log.confirm_overwrite(False),
+        open_output=lambda directory: None,
+        after_scheduler=_sync_after_scheduler,
+        thread_starter=_sync_thread_starter,
+        ui_refresh=log.refresh,
+    )
+    assert "ui_refresh" not in log.events  # construction
+
+    controller.select_source()
+    controller.run_analysis()
+
+    assert controller.view.state == RunState.SUCCESS
+    assert "ui_refresh" not in log.events  # the whole analysis workflow
+
+
+def test_main_window_default_ui_refresh_uses_root_update_idletasks(tmp_path: Path) -> None:
+    """``update_idletasks`` -- not ``update`` -- so no user or timer event is pumped, and
+    no re-entrant click or ``after`` callback can be delivered inside the repaint.
+
+    Driven end to end through a real ``MainWindow``, so this proves the production wiring,
+    not merely that the seam exists.
+    """
+
+    root = _FakeRoot()
+    content = _FakeContent()
+    source = tmp_path / "raw_records.json"
+    output_dir = tmp_path / "output"
+    services = composition.ApplicationServices(
+        analysis=_RecordingAnalysisService(_success(_RESULT)),
+        export=_RecordingExportService(),
+    )
+    window = main_window.MainWindow(
+        root,
+        services,
+        content_builder=lambda _root: content,
+        file_dialog=lambda: str(source),
+        directory_dialog=lambda: str(output_dir),
+        thread_starter=_sync_thread_starter,
+    )
+    window.controller.select_source()
+    window.controller.run_analysis()
+    root.after_calls[0]()
+    assert window.controller.view.state == RunState.SUCCESS
+    assert root.update_idletasks_calls == 0  # nothing before an export is asked for
+
+    window.controller.export()
+
+    # Exactly the two states that would otherwise be unobservable: SELECTING_DIRECTORY
+    # (before the modal picker) and EXPORTING (before the synchronous write).
+    assert root.update_idletasks_calls == 2
+    assert window.controller.view.export_state == ExportState.EXPORTED
+
+
+# --------------------------------------------------------------------------------------
+# F-2: a prior successful export survives a later cancel / decline / failure
+# --------------------------------------------------------------------------------------
+
+
+class _DirectorySequence:
+    """Returns a different directory-dialog answer per call (``None`` means cancelled)."""
+
+    def __init__(self, *answers: Any) -> None:
+        self._answers = list(answers)
+        self.calls = 0
+
+    def __call__(self) -> Any:
+        answer = self._answers[self.calls]
+        self.calls += 1
+        return answer
+
+
+class _RealThenFailingExportService:
+    """Writes the first export for real, then fails every later one with ``ExportError``."""
+
+    def __init__(self, error: ExportError) -> None:
+        self._real = ExportService()
+        self._error = error
+        self.calls: list[Path] = []
+
+    def export(
+        self, result: AnalysisResult, directory: Path, *, overwrite: bool = False
+    ) -> ExportResult:
+        self.calls.append(directory)
+        if len(self.calls) == 1:
+            return self._real.export(result, directory, overwrite=overwrite)
+        raise self._error
+
+
+_FOUR_ARTIFACTS = {
+    EVIDENCE_FILENAME,
+    DECISION_FILENAME,
+    COMMITTEE_FILENAME,
+    MORNING_REPORT_FILENAME,
+}
+
+
+def _assert_export_invariants(view: ViewState) -> None:
+    """The ``ViewState`` export invariants ET-061-R1 establishes, checked on one snapshot."""
+
+    assert (view.export_error_message is not None) == (
+        view.export_state == ExportState.ERROR
+    ), f"error message and ERROR state disagree in {view.export_state}"
+    assert (view.output_directory is not None) == (view.export_result is not None)
+    assert view.open_output_enabled == (view.export_result is not None)
+    if view.export_state == ExportState.EXPORTED:
+        assert view.export_result is not None
+    if view.export_result is not None:
+        assert view.output_directory == view.export_result.output_directory
+
+
+def _exported_once(
+    tmp_path: Path,
+    *,
+    export_service: Any,
+    directory_dialog: Callable[[], Any],
+    confirm_overwrite: Callable[[list[Path]], bool] = lambda conflicts: True,
+    open_output: Callable[[Path], None] = lambda directory: None,
+) -> tuple[RunController, Path, list[ViewState]]:
+    """A controller that has already exported successfully once, ready for a 2nd attempt."""
+
+    seen: list[ViewState] = []
+    source = tmp_path / "raw_records.json"
+    controller = RunController(
+        _RecordingAnalysisService(_success(_RESULT)),
+        export_service,
+        on_state_change=seen.append,
+        file_dialog=lambda: str(source),
+        directory_dialog=directory_dialog,
+        confirm_overwrite=confirm_overwrite,
+        open_output=open_output,
+        after_scheduler=_sync_after_scheduler,
+        thread_starter=_sync_thread_starter,
+    )
+    controller.select_source()
+    controller.run_analysis()
+    controller.export()
+    assert controller.view.export_state == ExportState.EXPORTED
+    first_directory = controller.view.output_directory
+    assert first_directory is not None
+    return controller, first_directory, seen
+
+
+def test_cancelling_a_second_export_preserves_the_first_successful_export(
+    tmp_path: Path,
+) -> None:
+    directory_a = tmp_path / "a"
+    controller, exported_to, _ = _exported_once(
+        tmp_path,
+        export_service=ExportService(),
+        directory_dialog=_DirectorySequence(str(directory_a), None),
+    )
+
+    controller.export()  # the user opens the picker again, then cancels
+
+    assert controller.view.export_state == ExportState.EXPORTED
+    assert controller.view.output_directory == exported_to
+    assert controller.view.open_output_enabled is True
+    assert {p.name for p in directory_a.iterdir()} == _FOUR_ARTIFACTS
+    _assert_export_invariants(controller.view)
+
+
+def test_declining_an_overwrite_on_a_second_export_preserves_the_first_export(
+    tmp_path: Path,
+) -> None:
+    directory_a = tmp_path / "a"
+    directory_b = tmp_path / "b"
+    directory_b.mkdir()
+    (directory_b / EVIDENCE_FILENAME).write_text("pre-existing", encoding="utf-8")
+    # A does not exist yet, so the first export raises no conflict and never prompts; this
+    # single answer is therefore consumed by the second export's prompt at B.
+    answers = iter([False])
+    controller, exported_to, _ = _exported_once(
+        tmp_path,
+        export_service=ExportService(),
+        directory_dialog=_DirectorySequence(str(directory_a), str(directory_b)),
+        confirm_overwrite=lambda conflicts: next(answers),
+    )
+
+    controller.export()  # conflict found at B, and the user declines
+
+    assert controller.view.export_state == ExportState.EXPORTED
+    assert controller.view.output_directory == exported_to
+    assert controller.view.output_directory != directory_b
+    assert controller.view.open_output_enabled is True
+    assert {p.name for p in directory_a.iterdir()} == _FOUR_ARTIFACTS
+    # B is left exactly as it was: declining writes nothing.
+    assert (directory_b / EVIDENCE_FILENAME).read_text(encoding="utf-8") == "pre-existing"
+    _assert_export_invariants(controller.view)
+
+
+def test_a_failed_second_export_preserves_the_first_export_and_still_reports_the_error(
+    tmp_path: Path,
+) -> None:
+    """The exact pairing IR-070 F-2 says must be simultaneously representable."""
+
+    directory_a = tmp_path / "a"
+    directory_b = tmp_path / "b"
+    export_service = _RealThenFailingExportService(ExportError("disk is full"))
+    controller, exported_to, _ = _exported_once(
+        tmp_path,
+        export_service=export_service,
+        directory_dialog=_DirectorySequence(str(directory_a), str(directory_b)),
+    )
+
+    controller.export()  # the second attempt genuinely fails
+
+    assert controller.view.export_state == ExportState.ERROR
+    assert controller.view.export_error_message == "disk is full"
+    assert controller.view.export_error_visible is True
+    assert controller.view.output_directory == exported_to
+    assert controller.view.open_output_enabled is True
+    assert {p.name for p in directory_a.iterdir()} == _FOUR_ARTIFACTS
+    _assert_export_invariants(controller.view)
+
+
+def test_open_output_folder_stays_usable_and_correct_after_a_failed_second_export(
+    tmp_path: Path,
+) -> None:
+    """No wrong-folder open: the seam is handed the directory that was really exported to."""
+
+    directory_a = tmp_path / "a"
+    directory_b = tmp_path / "b"
+    opened: list[Path] = []
+    controller, exported_to, _ = _exported_once(
+        tmp_path,
+        export_service=_RealThenFailingExportService(ExportError("disk is full")),
+        directory_dialog=_DirectorySequence(str(directory_a), str(directory_b)),
+        open_output=opened.append,
+    )
+
+    controller.export()
+    controller.open_output()
+
+    assert opened == [exported_to]
+    assert opened != [directory_b]
+    assert directory_b.exists() is False  # nothing was ever created at the failed target
+
+
+def test_a_successful_second_export_replaces_the_previous_output(tmp_path: Path) -> None:
+    directory_a = tmp_path / "a"
+    directory_b = tmp_path / "b"
+    opened: list[Path] = []
+    controller, first_directory, _ = _exported_once(
+        tmp_path,
+        export_service=ExportService(),
+        directory_dialog=_DirectorySequence(str(directory_a), str(directory_b)),
+        open_output=opened.append,
+    )
+
+    controller.export()
+    controller.open_output()
+
+    assert controller.view.export_state == ExportState.EXPORTED
+    assert controller.view.output_directory == directory_b
+    assert controller.view.output_directory != first_directory
+    assert opened == [directory_b]
+    assert {p.name for p in directory_b.iterdir()} == _FOUR_ARTIFACTS
+    _assert_export_invariants(controller.view)
+
+
+def test_a_directory_that_was_never_exported_to_never_becomes_the_output_directory(
+    tmp_path: Path,
+) -> None:
+    """``output_directory`` is derived from a real ``ExportResult``, so a merely *chosen*
+    directory -- cancelled, declined, or failed on -- can never be reached by
+    ``open_output``, and no nonexistent path is ever retained (IR-070 F-2)."""
+
+    directory_b = tmp_path / "never_exported"
+    export_service = _RecordingExportService(_exporting(ExportError("disk is full")))
+    opened: list[Path] = []
+    controller, _ = _succeeded_controller(
+        tmp_path,
+        export_service=export_service,
+        directory_dialog=lambda: str(directory_b),
+        open_output=opened.append,
+    )
+
+    controller.export()  # the very first export fails: there is no prior success at all
+    controller.open_output()
+
+    assert controller.view.export_state == ExportState.ERROR
+    assert controller.view.export_result is None
+    assert controller.view.output_directory is None
+    assert controller.view.open_output_enabled is False
+    assert opened == []
+    assert directory_b.exists() is False
+    _assert_export_invariants(controller.view)
+
+
+def test_export_errors_still_surface_and_unexpected_exceptions_still_propagate(
+    tmp_path: Path,
+) -> None:
+    """Preserving prior state must never mask a genuine failure (ADR-0012 D9)."""
+
+    directory_a = tmp_path / "a"
+    directory_b = tmp_path / "b"
+
+    class _RealThenCrashing(_RealThenFailingExportService):
+        def export(
+            self, result: AnalysisResult, directory: Path, *, overwrite: bool = False
+        ) -> ExportResult:
+            self.calls.append(directory)
+            if len(self.calls) == 1:
+                return self._real.export(result, directory, overwrite=overwrite)
+            raise RuntimeError("programmer error")
+
+    controller, exported_to, _ = _exported_once(
+        tmp_path,
+        export_service=_RealThenCrashing(ExportError("unused")),
+        directory_dialog=_DirectorySequence(str(directory_a), str(directory_b)),
+    )
+
+    with pytest.raises(RuntimeError):
+        controller.export()
+
+    # Latched at EXPORTING exactly as ET-061 already did: never a false success, and the
+    # prior successful export is still intact rather than silently discarded.
+    assert controller.view.export_state == ExportState.EXPORTING
+    assert controller.view.output_directory == exported_to
+    assert {p.name for p in directory_a.iterdir()} == _FOUR_ARTIFACTS
+
+
+def test_view_state_export_invariants_hold_at_every_published_state(tmp_path: Path) -> None:
+    """The invariant itself, asserted over a full success -> cancel -> decline -> failure ->
+    success run, on **every** ``ViewState`` the controller published along the way."""
+
+    directory_a = tmp_path / "a"
+    directory_b = tmp_path / "b"
+    directory_c = tmp_path / "c"
+    directory_b.mkdir()
+    (directory_b / DECISION_FILENAME).write_text("pre-existing", encoding="utf-8")
+    # Only B has a conflict, so only the third attempt ever prompts.
+    confirm_answers = iter([False])
+    export_service = _RealThenFailingExportService(ExportError("disk is full"))
+
+    controller, exported_to, seen = _exported_once(
+        tmp_path,
+        export_service=export_service,
+        directory_dialog=_DirectorySequence(
+            str(directory_a), None, str(directory_b), str(directory_c)
+        ),
+        confirm_overwrite=lambda conflicts: next(confirm_answers),
+    )
+
+    controller.export()  # 2nd: cancelled
+    assert controller.view.export_state == ExportState.EXPORTED
+    controller.export()  # 3rd: overwrite declined at B
+    assert controller.view.export_state == ExportState.EXPORTED
+    controller.export()  # 4th: genuine ExportError at C
+    assert controller.view.export_state == ExportState.ERROR
+
+    assert len(seen) >= 8
+    for view in seen:
+        _assert_export_invariants(view)
+    assert controller.view.output_directory == exported_to
+    assert controller.view.open_output_enabled is True
+
+
+# --------------------------------------------------------------------------------------
+# ET-061-R1: no second export mechanism was introduced by this remediation
+# --------------------------------------------------------------------------------------
+
+
+def test_the_remediated_controller_still_has_exactly_one_export_call_site() -> None:
+    """``ExportService`` remains the single export boundary: one invocation, no fallback."""
+
+    export_calls = [
+        node
+        for node in ast.walk(_tree(RUN_CONTROLLER_FILE))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "export"
+    ]
+
+    assert len(export_calls) == 1
+
+
+@pytest.mark.parametrize("path", [RUN_CONTROLLER_FILE, MAIN_WINDOW_FILE], ids=lambda p: p.name)
+def test_the_remediation_introduced_no_file_write_or_concurrency_path(path: Path) -> None:
+    """No second export mechanism, and no second threading/async model (ET-061-R1 scope)."""
+
+    identifiers = _referenced_identifiers(path)
+
+    for forbidden in (
+        "dump",
+        "dumps",
+        "mkdir",
+        "mkstemp",
+        "copyfile",
+        "copytree",
+        "rmtree",
+        "unlink",
+        "ProcessPoolExecutor",
+        "ThreadPoolExecutor",
+        "create_task",
+        "run_until_complete",
+        "Lock",
+        "Queue",
+    ):
+        assert forbidden not in identifiers, f"{forbidden} appeared in {path.name}"
+
+
+def test_only_the_one_pre_existing_analysis_thread_is_ever_constructed() -> None:
+    """ET-059's single daemon analysis thread, unchanged: the export path adds none."""
+
+    thread_constructions = [
+        node
+        for node in ast.walk(_tree(RUN_CONTROLLER_FILE))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "Thread"
+    ]
+    assert len(thread_constructions) == 1
+
+    assert "Thread" not in _referenced_identifiers(MAIN_WINDOW_FILE)
+
+
+# ========================================================================================
+# ET-061-R1: Governance evidence integrity (IR-070 F-3 / C-1)
+#
+# Disclosed scope exception -- see this module's docstring. These assert facts about
+# governance documents, not about ``run_controller``.
+# ========================================================================================
+
+
+def _et_061_execution_record() -> str:
+    return ET_061_EXECUTION_RECORD.read_text(encoding="utf-8")
+
+
+def test_et_061_evidence_no_longer_claims_req_12212_advancement() -> None:
+    """IR-070 C-1: the mis-mapping must be explicitly corrected before GOV-013 ingests it."""
+
+    text = _et_061_execution_record()
+
+    assert "Correction Addendum" in text
+    assert (
+        "REQ-12212 was not implemented, verified, satisfied, or advanced by ET-061" in text
+    )
+
+
+def test_the_correction_addendum_preserves_the_original_claim_it_corrects() -> None:
+    """Auditable, not retroactive: the original wording stays readable, flagged as wrong."""
+
+    text = _et_061_execution_record()
+
+    # The original section 3 row is still present, unedited.
+    assert '| REQ-12212 | An explicit "open output folder" action now exists' in text
+    # ...and the addendum names it as incorrect, citing the review that found it.
+    assert "IR-070" in text
+    assert "F-3" in text
+    assert "C-1" in text
+
+
+def test_the_correction_addendum_maps_the_open_output_action_to_req_12222_and_d11() -> None:
+    text = _et_061_execution_record()
+
+    assert "REQ-12222" in text
+    assert "ADR-0012 D11" in text
+
+
+def test_req_12212_is_a_packaging_requirement_in_the_authoritative_basis() -> None:
+    """The basis of the correction, re-derived from RCR-007 rather than from any review."""
+
+    rcr_007 = RCR_007.read_text(encoding="utf-8")
+
+    [row] = [line for line in rcr_007.splitlines() if line.startswith("| REQ-12212 |")]
+    assert "PyInstaller" in row
+    assert "onedir" in row
+    assert "open output folder" not in row.lower()
+
+    [d11_row] = [line for line in rcr_007.splitlines() if line.startswith("| REQ-12222 |")]
+    assert "external program" in d11_row
+
+
+def test_req_12212_remains_unsatisfied_and_no_packaging_artifact_exists() -> None:
+    assert list(ROOT.glob("*.spec")) == []
+    assert not (ROOT / "dist").exists()
+    assert not (ROOT / "build").exists()
+
+
+def test_the_requirements_catalog_and_traceability_matrix_are_untouched_by_et_061_r1() -> None:
+    """Catalog/Matrix reconciliation is GOV-013's job, explicitly out of ET-061-R1's scope."""
+
+    catalog = REQUIREMENTS_CATALOG.read_text(encoding="utf-8")
+    matrix = TRACEABILITY_MATRIX.read_text(encoding="utf-8")
+
+    assert "| Version | 1.14.0 |" in catalog
+    assert "REQ-12212, and REQ-12214..12217 remain **not implemented**" in catalog
+    assert "REQ-12212, and REQ-12214..12217 remain **not implemented**" in matrix
+    for text in (catalog, matrix):
+        assert "ET-061-R1" not in text

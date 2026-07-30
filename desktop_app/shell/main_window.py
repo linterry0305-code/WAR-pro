@@ -1,5 +1,5 @@
-"""Tkinter main window for the Desktop MVP (ET-058/ET-059/ET-061, ADR-0012 D3/D8/D11,
-REQ-12201).
+"""Tkinter main window for the Desktop MVP (ET-058/ET-059/ET-061/ET-061-R1,
+ADR-0012 D3/D8/D11, REQ-12201).
 
 This module is the only place in the Repository that imports a GUI toolkit, and Tkinter --
 CPython's standard library -- is the only toolkit it may import (ADR-0012 D3 rejects PySide,
@@ -59,6 +59,7 @@ from desktop_app.shell.run_controller import (
     OpenOutput,
     RunController,
     ThreadStarter,
+    UiRefresh,
     ViewState,
 )
 
@@ -308,6 +309,7 @@ class MainWindow:
         open_output: OpenOutput | None = None,
         after_scheduler: AfterScheduler | None = None,
         thread_starter: ThreadStarter | None = None,
+        ui_refresh: UiRefresh | None = None,
     ) -> None:
         self._root = root
         self._services = services
@@ -321,6 +323,12 @@ class MainWindow:
             "confirm_overwrite": confirm_overwrite or confirm_overwrite_dialog,
             "open_output": open_output or open_output_folder,
             "after_scheduler": after_scheduler or (lambda callback: root.after(0, callback)),
+            # ET-061-R1 (IR-070 F-1): flush pending redraws so a state published just
+            # before a blocking dialog or the synchronous export is actually seen.
+            # ``update_idletasks`` -- not ``update`` -- is deliberate: it repaints without
+            # pumping user or timer events, so it can deliver no second click and run no
+            # ``after`` callback, and therefore adds no re-entrancy and no threading model.
+            "ui_refresh": ui_refresh or (lambda: root.update_idletasks()),
         }
         if thread_starter is not None:
             controller_kwargs["thread_starter"] = thread_starter

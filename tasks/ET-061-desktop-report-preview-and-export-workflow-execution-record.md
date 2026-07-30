@@ -96,3 +96,88 @@ Complete — independent review pending
 ## Traceability
 
 ET-061 (this record); ET-061 Work Order (this session); origin: ET-060 Execution Record's Suggested Successor ET; ET-060 (Complete — independent review pending, unmodified); IR-067 (session-level, unmodified); GOV-012 (Closed, IR-066, unmodified); ADR-0012 (Accepted, unmodified); DOC-004 **v1.14.0** (unmodified); `spec/governance/traceability-matrix.md` (unmodified); IR-068 (required for this record's own review — session-level, produced next); a future **GOV-013** (post-ET-061 requirements/traceability reconciliation, not authorized or created here) is the expected next governance-track step before any ET-062 candidate derivation, mirroring GOV-009 through GOV-012's own precedent; ET-062 (**not authorized, not created**).
+
+---
+
+# Correction Addendum — REQ-12212 mis-mapping (added by ET-061-R1)
+
+| Field | Value |
+|---|---|
+| Document class | **Auditable correction addendum**, appended after the fact — not a retroactive edit |
+| Added by | ET-061-R1 — Desktop Report Export State Remediation and Requirements Evidence Correction |
+| Date added | 2026-07-30 |
+| Raised by | **IR-070 Finding F-3** and **IR-070 Condition C-1** (`tasks/IR-070-organization-independent-review-of-et-061-desktop-report-preview-and-export-workflow.md`) |
+| Corrects | §3 "Requirements — evidence found", the row beginning `| REQ-12212 |` |
+| Everything above this line | **Unmodified.** No section, sentence, table row, or status field of the original ET-061 Execution Record was edited, reworded, deleted, or replaced when this addendum was added. |
+
+## Nature and limits of this addendum
+
+This addendum is appended, dated, and attributed. It makes **no claim that the error below
+was known, suspected, or considered at the time ET-061 was executed, reviewed by IR-068, or
+reviewed by IR-069.** It was not: IR-070 was the first review to find it, which is recorded
+in IR-070 §10 and is the reason IR-070 exists as a separate, organization-independent tier.
+
+The original §3 row is deliberately left in place and readable rather than corrected in
+situ, so the mis-mapping and its correction can both be audited from this one file. A reader
+of §3 must read this addendum; §3's REQ-12212 row is **superseded and must not be relied
+upon**.
+
+## The incorrect claim
+
+ET-061 Execution Record §3 records:
+
+> `| REQ-12212 | An explicit "open output folder" action now exists and is test-guarded to fire only after a completed export, only on direct user action, never automatically | ... |`
+
+## Why it is incorrect
+
+Re-derived in ET-061-R1 from **RCR-007 (Approved)**, the authoritative requirement basis
+named by ADR-0012 and by the Requirements Catalog itself — not from any review's prose:
+
+| Source | Verbatim finding |
+|---|---|
+| `tasks/RCR-007-windows-desktop-mvp-authorization.md` line 40 | REQ-12212 — "The Desktop App SHALL be packaged using PyInstaller `--onedir` mode; it SHALL NOT be packaged using `--onefile` without a superseding architecture decision." |
+| `tasks/RCR-007-windows-desktop-mvp-authorization.md` line 50 | REQ-12222 — "The Desktop App SHALL NOT open an external URL or launch an external program except as a direct, explicit result of the user's own in-the-moment action on a control the user just activated." |
+| `adr/ADR-0012-windows-desktop-mvp-architecture.md` line 35 | **D4** — "Packaging: PyInstaller onedir, not onefile." |
+| `adr/ADR-0012-windows-desktop-mvp-architecture.md` line 56 | **D11** — "No unauthorized external process/URL launch… a user-clicked 'Open output folder' or 'Open report' button may invoke the OS file-explorer/default-app association…" |
+
+REQ-12212 is a **packaging** requirement bound to ADR-0012 **D4** (and **D12** for the
+release gate). It has no relationship to the GUI action ET-061 implemented. The requirement
+that action actually bears on is **REQ-12222**, bound to ADR-0012 **D11**.
+
+## The correction
+
+| | Before (ET-061 §3, incorrect) | After (this addendum, correct) |
+|---|---|---|
+| Requirement | REQ-12212 | **REQ-12222** |
+| ADR-0012 decision | (implied D11) | **D11** |
+| Nature of the evidence | claimed as new evidence for REQ-12212 | **REQ-12222 preserved, not advanced** — REQ-12222 was already registered as implemented at source level by GOV-012; ET-061 added a new external-launch path and kept the prohibition intact under it |
+| REQ-12212's actual state | — | **Not implemented.** No `.spec` file, no `build/`, no `dist/`, no binary, no packaging dependency, and `pyproject.toml` untouched, at ET-061's commit `61c7c469e49b786d87e97bb1c522e6335201c985` and at ET-061-R1's commit alike |
+
+**REQ-12212 was not implemented, verified, satisfied, or advanced by ET-061.** It was
+likewise not implemented, verified, satisfied, or advanced by ET-061-R1. Its correct
+registered state in the Requirements Catalog and Traceability Matrix — **not implemented** —
+was and remains correct, and neither registry required or received any change.
+
+## Explicit non-actions
+
+| Non-action | Confirmed |
+|---|---|
+| Any line of the original ET-061 Execution Record above this addendum edited | **No** |
+| The ET-061 Work Order edited | **No** |
+| IR-068's, IR-069's, or IR-070's historical Decision edited | **No** |
+| Any review record rewritten to imply F-3 was known at the time | **No** |
+| `spec/04-requirements-catalog.md` modified | **No** — Catalog/Matrix reconciliation is explicitly left to GOV-013 |
+| `spec/governance/traceability-matrix.md` modified | **No** |
+| ADR-0012 or RCR-007 modified | **No** |
+| Any requirement status promoted anywhere | **No** — this addendum withdraws a claim; it registers nothing |
+| GOV-013 started | **No** |
+
+## Traceability
+
+IR-070 **F-3** (the finding) and IR-070 **C-1** (the condition requiring this correction);
+ET-061-R1 Work Order and Execution Record
+(`tasks/ET-061-R1-desktop-report-export-state-remediation-and-requirements-evidence-correction-*.md`);
+RCR-007 (Approved, unmodified) as the authoritative requirement text; ADR-0012 (Accepted,
+unmodified) D4/D11/D12; DOC-004 v1.14.0 and `spec/governance/traceability-matrix.md` both
+**unmodified** and both still correct on REQ-12212; **GOV-013** remains the authorized
+instrument for Catalog/Matrix reconciliation and **has not been started**.
