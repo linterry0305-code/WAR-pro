@@ -1,0 +1,121 @@
+"""Composition root and startup sequence for the Desktop Shell (ET-058).
+
+Two responsibilities, both deliberately small:
+
+- :func:`build_services` is the **single** composition root. It is the one place production
+  dependencies are constructed, and it is called from :func:`main` at startup time -- never
+  at module import, never as a default argument value, never from a widget.
+- :func:`main` is the startup sequence and the startup error boundary: compose, create the
+  root window, build the shell, enter the event loop; and on a startup failure, fail closed
+  with a readable message and a non-zero exit code.
+
+``AnalysisService`` is constructed with **no** ``config_dir``, so the locator-supplied
+default that ET-057 established is the path actually exercised (ADR-0012 D7, REQ-12213).
+The Shell therefore contains no second resource resolver: no ``ResourceLocator``
+construction, no ``Path(__file__)`` derivation, no working-directory guess, and no
+executable-directory fallback. ``ResourceError`` is imported only to be *caught*.
+
+Nothing here runs a pipeline or writes an artifact. Startup composes and presents; the
+four-stage run stays where REQ-12220 put it, behind ``AnalysisService``'s single call site,
+and no later stage's behaviour is simulated or claimed.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Callable, Sequence
+
+from desktop_app.application import AnalysisService, ExportService
+from desktop_app.resource_locator import ResourceError
+from desktop_app.shell.main_window import (
+    GUI_STARTUP_ERRORS,
+    MainWindow,
+    create_root,
+    report_startup_error,
+)
+
+EXIT_OK = 0
+EXIT_STARTUP_FAILED = 1
+
+STARTUP_FAILURES: tuple[type[BaseException], ...] = (
+    ResourceError,
+    ValueError,
+    OSError,
+) + GUI_STARTUP_ERRORS
+"""Exactly the failure types startup can fail closed on, enumerated rather than caught wide.
+
+``ResourceError`` is the Locator's fail-closed signal for a missing or incomplete packaged
+``config/`` set; ``ValueError`` and ``OSError`` are what the four V1 engines already raise on
+invalid or unreadable configuration (ADR-0012 D9); ``GUI_STARTUP_ERRORS`` covers a root or
+widget that cannot be created. Anything else propagates untouched -- a bare ``except`` or an
+``except Exception`` here would hide exactly the defects a fail-closed startup exists to
+surface.
+"""
+
+
+@dataclass(frozen=True)
+class ApplicationServices:
+    """The production dependencies the Shell needs, built once per startup.
+
+    Frozen: once composed, the bundle cannot be swapped out from under the window that holds
+    it, so "which service instance is this window using?" has one answer for the process's
+    lifetime.
+    """
+
+    analysis: AnalysisService
+    export: ExportService
+
+
+def build_services() -> ApplicationServices:
+    """Construct the production dependencies -- the one composition root (ET-058 section 11).
+
+    ``AnalysisService()`` takes no arguments on purpose: its own constructor resolves the
+    config directory through the Resource Locator, per instance and fail-closed (ET-057). A
+    ``config_dir`` supplied from here would bypass that seam and re-introduce a second
+    resolution path, which ADR-0012 D7 forbids.
+
+    This function performs no I/O of its own: it creates no directory, reads no file, and
+    writes nothing. Whatever the services touch, they touch inside their own constructors.
+    """
+
+    return ApplicationServices(analysis=AnalysisService(), export=ExportService())
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    services_factory: Callable[[], ApplicationServices] = build_services,
+    root_factory: Callable[[], Any] = create_root,
+    window_factory: Callable[[Any, ApplicationServices], Any] = MainWindow,
+    error_reporter: Callable[[str], None] = report_startup_error,
+) -> int:
+    """Start the Desktop Shell and return a process exit code.
+
+    Ordering is deliberate: services are composed **before** any GUI object exists, so a
+    missing or incomplete packaged ``config/`` set fails before a window has been shown --
+    never after, and never into a window that looks ready but cannot run anything.
+
+    Returns ``EXIT_OK`` only when the window was created and the event loop exited normally;
+    any startup failure returns ``EXIT_STARTUP_FAILED``. No fallback configuration is
+    substituted, no partially built service is used, and the event loop is not entered on a
+    failed startup. A root that was already created is destroyed before returning.
+
+    Every default here is the production one; the four factory parameters exist so the whole
+    sequence -- including each failure path -- is verifiable with no display attached.
+    """
+
+    del argv  # ET-058 defines no command-line surface; accepted for entry-point symmetry.
+
+    root: Any = None
+    try:
+        services = services_factory()
+        root = root_factory()
+        window = window_factory(root, services)
+    except STARTUP_FAILURES as exc:
+        if root is not None:
+            root.destroy()
+        error_reporter(str(exc))
+        return EXIT_STARTUP_FAILED
+
+    window.start()
+    return EXIT_OK
