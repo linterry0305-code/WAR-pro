@@ -1,40 +1,62 @@
-"""Tkinter main window for the Desktop MVP (ET-058/ET-059, ADR-0012 D3, REQ-12201).
+"""Tkinter main window for the Desktop MVP (ET-058/ET-059/ET-061, ADR-0012 D3/D8/D11,
+REQ-12201).
 
 This module is the only place in the Repository that imports a GUI toolkit, and Tkinter --
 CPython's standard library -- is the only toolkit it may import (ADR-0012 D3 rejects PySide,
 PyQt, wxPython, Kivy, Electron, web frameworks, and WebView by name). No third-party
 dependency is added: the ADR-0008 / RCR-001 eight-package closure is untouched.
 
-What this window is, as of ET-059: a shell plus a minimal validation workflow -- select a
-Raw Records JSON file, trigger one analysis run, see a deterministic success or error
-state. What it is still not: report preview or export interaction -- each remains a
-separately authorized later stage of ADR-0012's sequence, and nothing here may be read as
-implying either exists. The workflow logic itself (state transitions, error
-classification, threading) lives in ``desktop_app.shell.run_controller``, which imports no
-GUI toolkit at all; this module only renders what that controller publishes.
+What this window is, as of ET-061: a shell with a complete Validation -> Report Preview ->
+Export -> Overwrite Confirmation -> Explicit Open Output Action workflow -- select a Raw
+Records JSON file, trigger one analysis run, preview the resulting Markdown report, export
+it to a user-chosen folder (confirming before any overwrite), and open that folder on
+explicit request. What it is still not: a standalone packaged program -- packaging,
+installation, and release remain separately authorized later stages of ADR-0012's sequence,
+and nothing here may be read as implying any of them exists. The workflow logic itself
+(state transitions, error classification, threading, export orchestration) lives in
+``desktop_app.shell.run_controller``, which imports no GUI toolkit at all; this module only
+renders what that controller publishes and forwards user actions to it. This module never
+reads a raw ``AnalysisResult`` field directly (no ``morning_report_markdown``,
+``evidence_set``, ``decision_brief``, or ``committee_report`` identifier appears here) --
+preview content is exposed only through ``ViewState.report_preview_text``, so this module
+never needs to know ``AnalysisResult``'s own shape.
 
-Import inertness (ET-058 Work Order section 12, extended by ET-059): importing this module
-creates no ``Tk`` root, no widget, and no service, opens no file dialog, shows no message
-box, and enters no event loop. ``Tk()`` is constructed only by :func:`create_root`, and
-``mainloop()`` only by :meth:`MainWindow.start`, both of which run on the explicit startup
-path in ``desktop_app.shell.composition``.
+Import inertness (ET-058 Work Order section 12, extended by ET-059/ET-061): importing this
+module creates no ``Tk`` root, no widget, and no service, opens no file dialog, shows no
+message box, launches no external program, and enters no event loop. ``Tk()`` is
+constructed only by :func:`create_root`, and ``mainloop()`` only by
+:meth:`MainWindow.start`, both of which run on the explicit startup path in
+``desktop_app.shell.composition``.
 
 Resource resolution is deliberately absent: this module holds no ``Path(__file__)``
 derivation, never reads ``sys.frozen`` or ``sys._MEIPASS``, and never consults the working
 directory. Resolution belongs to ``desktop_app.resource_locator`` alone (ADR-0012 D7), and
 the Shell reaches it only indirectly, through ``AnalysisService``'s default (ET-057).
+
+``os.startfile`` (ET-061) is the sole, narrow exception to this Repository's otherwise
+blanket no-external-launch boundary: ADR-0012 D11 explicitly authorizes exactly one
+explicit, user-clicked "open output folder" action, and it appears only in
+:func:`open_output_folder` below -- never at import time, never automatically, and never
+anywhere else in ``desktop_app/`` (see ``tests/test_desktop_app_shell.py``'s
+``test_no_desktop_module_launches_an_external_program``, which narrows its prohibition to
+this one function rather than removing it).
 """
 
 from __future__ import annotations
 
+import os
 import sys
 import tkinter as tk
+from pathlib import Path
 from tkinter import TclError, filedialog, messagebox, ttk
 from typing import TYPE_CHECKING, Any, Callable
 
 from desktop_app.shell.run_controller import (
     AfterScheduler,
+    ConfirmOverwrite,
+    DirectoryDialog,
     FileDialog,
+    OpenOutput,
     RunController,
     ThreadStarter,
     ViewState,
@@ -47,8 +69,9 @@ WINDOW_TITLE = "WAR Pro"
 
 PLACEHOLDER_TEXT = (
     "WAR Pro Desktop.\n\n"
-    "Select a Raw Records JSON file below and run the analysis. Report preview and "
-    "artifact export are not implemented here; each is a separately authorized later stage."
+    "Select a Raw Records JSON file below, run the analysis, preview the report, and "
+    "export it to a folder you choose. Building a standalone program from this code, and "
+    "publishing it, are separately authorized later stages, not implemented here."
 )
 
 RAW_RECORDS_FILETYPES = (("Raw Records JSON", "*.json"), ("All files", "*.*"))
@@ -112,6 +135,27 @@ class ShellView:
         )
         self.error_label.pack(fill="x")
 
+        preview_label = ttk.Label(root, text="Report preview:", padding=(16, 0, 16, 0), justify="left")
+        preview_label.pack(fill="x")
+        self.preview_text = tk.Text(root, height=10, width=60, state="disabled", wrap="word")
+        self.preview_text.pack(fill="both", expand=True, padx=16, pady=(0, 4))
+
+        export_controls = ttk.Frame(root, padding=(16, 4, 16, 4))
+        export_controls.pack(fill="x")
+        self.export_button = ttk.Button(export_controls, text="Export Report...")
+        self.export_button.pack(side="left")
+        self.open_output_button = ttk.Button(export_controls, text="Open Output Folder")
+        self.open_output_button.pack(side="left", padx=(8, 0))
+
+        self.export_status_label = ttk.Label(
+            root, text="", padding=(16, 0, 16, 4), justify="left"
+        )
+        self.export_status_label.pack(fill="x")
+        self.export_error_label = ttk.Label(
+            root, text="", padding=(16, 0, 16, 16), justify="left", wraplength=480
+        )
+        self.export_error_label.pack(fill="x")
+
     def update(self, view: ViewState) -> None:
         """Render one :class:`ViewState`. Never called from anywhere but the main thread."""
 
@@ -122,6 +166,21 @@ class ShellView:
         )
         self.status_label.configure(text=view.status_text)
         self.error_label.configure(text=view.error_message if view.error_visible else "")
+
+        self.preview_text.configure(state="normal")
+        self.preview_text.delete("1.0", "end")
+        if view.preview_visible:
+            self.preview_text.insert("1.0", view.report_preview_text)
+        self.preview_text.configure(state="disabled")
+
+        self.export_button.configure(state="normal" if view.export_enabled else "disabled")
+        self.open_output_button.configure(
+            state="normal" if view.open_output_enabled else "disabled"
+        )
+        self.export_status_label.configure(text=view.export_status_text)
+        self.export_error_label.configure(
+            text=view.export_error_message if view.export_error_visible else ""
+        )
 
 
 def build_placeholder_content(root: Any) -> Any:
@@ -146,6 +205,46 @@ def create_file_dialog() -> Any:
 
     chosen = filedialog.askopenfilename(title="Select Raw Records JSON", filetypes=RAW_RECORDS_FILETYPES)
     return chosen or None
+
+
+def create_directory_dialog() -> Any:
+    """The production output-folder-selection seam: the real Tk directory-choose dialog.
+
+    Returns the chosen directory, or an empty string when the user cancels
+    (``askdirectory``'s own convention), normalized to ``None`` for :class:`RunController`.
+    Never invoked at import time or from any startup path -- only from a user-triggered
+    ``RunController.export`` call, and only once a successful analysis result exists.
+    """
+
+    chosen = filedialog.askdirectory(title="Select Output Folder")
+    return chosen or None
+
+
+def confirm_overwrite_dialog(conflicts: list[Path]) -> bool:
+    """The production overwrite-confirmation seam (ADR-0012 D8): a real Tk yes/no prompt.
+
+    Lists every already-existing target file by name; returns ``True`` only on an explicit
+    "Yes". Invoked only when :class:`RunController` has already found a real conflict --
+    never speculatively, and never before a directory has been chosen.
+    """
+
+    names = "\n".join(path.name for path in conflicts)
+    return messagebox.askyesno(
+        "WAR Pro",
+        "The following file(s) already exist in the selected folder and will be "
+        f"overwritten:\n\n{names}\n\nContinue?",
+    )
+
+
+def open_output_folder(directory: Path) -> None:
+    """The production "open output folder" seam (ADR-0012 D11): the OS file explorer.
+
+    Invoked only by ``RunController.open_output``, itself only reachable after a
+    successful export, and only in direct response to the user's own button click --
+    never automatically, and never before a real output directory exists.
+    """
+
+    os.startfile(str(directory))  # noqa: S606 -- Windows Desktop MVP; explicit user action only
 
 
 def report_startup_error(message: str) -> None:
@@ -184,14 +283,16 @@ class MainWindow:
     """The Desktop MVP's root shell: composed dependencies in, one window out.
 
     The services are **injected**. This class constructs no ``AnalysisService``, no
-    ``ExportService``, and no ``ResourceLocator``, and it holds no second orchestration path
-    -- REQ-12220 keeps sequencing in ``AnalysisService`` alone, and REQ-12219 keeps business
-    logic out of presentation code entirely. The one ``RunController`` it builds (ET-059) is
-    the *only* place this window calls into ``AnalysisService``, and only in response to a
-    user action -- never at construction.
+    ``ExportService``, and no ``ResourceLocator``, and it holds no second orchestration or
+    export path -- REQ-12220 keeps analysis sequencing in ``AnalysisService`` alone, ET-061
+    keeps writing in ``ExportService`` alone, and REQ-12219 keeps business logic out of
+    presentation code entirely. The one ``RunController`` it builds (ET-059/ET-061) is the
+    *only* place this window calls into either service, and only in response to a user
+    action -- never at construction.
 
-    Construction runs no analysis and writes no artifact. Nothing is scheduled, no thread is
-    started, and no external URL or process is launched (REQ-12222).
+    Construction runs no analysis, exports nothing, and opens no external program. Nothing
+    is scheduled, no thread is started, and no external URL or process is launched except in
+    response to the user's own later "Open Output Folder" click (REQ-12222, ADR-0012 D11).
     """
 
     def __init__(
@@ -202,6 +303,9 @@ class MainWindow:
         content_builder: Callable[[Any], Any] = build_placeholder_content,
         controller_factory: Callable[..., RunController] = RunController,
         file_dialog: FileDialog | None = None,
+        directory_dialog: DirectoryDialog | None = None,
+        confirm_overwrite: ConfirmOverwrite | None = None,
+        open_output: OpenOutput | None = None,
         after_scheduler: AfterScheduler | None = None,
         thread_starter: ThreadStarter | None = None,
     ) -> None:
@@ -213,11 +317,16 @@ class MainWindow:
         controller_kwargs: dict[str, Any] = {
             "on_state_change": self._render,
             "file_dialog": file_dialog or create_file_dialog,
+            "directory_dialog": directory_dialog or create_directory_dialog,
+            "confirm_overwrite": confirm_overwrite or confirm_overwrite_dialog,
+            "open_output": open_output or open_output_folder,
             "after_scheduler": after_scheduler or (lambda callback: root.after(0, callback)),
         }
         if thread_starter is not None:
             controller_kwargs["thread_starter"] = thread_starter
-        self._controller = controller_factory(services.analysis, **controller_kwargs)
+        self._controller = controller_factory(
+            services.analysis, services.export, **controller_kwargs
+        )
 
         select_button = getattr(self._content, "select_button", None)
         if select_button is not None:
@@ -225,6 +334,12 @@ class MainWindow:
         run_button = getattr(self._content, "run_button", None)
         if run_button is not None:
             run_button.configure(command=self._controller.run_analysis)
+        export_button = getattr(self._content, "export_button", None)
+        if export_button is not None:
+            export_button.configure(command=self._controller.export)
+        open_output_button = getattr(self._content, "open_output_button", None)
+        if open_output_button is not None:
+            open_output_button.configure(command=self._controller.open_output)
 
     def _render(self, view: ViewState) -> None:
         update = getattr(self._content, "update", None)

@@ -651,10 +651,25 @@ def test_no_desktop_module_imports_a_network_or_process_launcher(path: Path) -> 
 
 @pytest.mark.parametrize("path", ALL_DESKTOP_APP_SOURCES, ids=lambda path: path.name)
 def test_no_desktop_module_launches_an_external_program(path: Path) -> None:
-    identifiers = _referenced_identifiers(path)
+    """No unauthorized external launch anywhere -- with exactly one disclosed exception.
 
-    for forbidden in ("startfile", "Popen", "system", "spawnl", "execv"):
+    ADR-0012 D11 (ET-061) authorizes a single, explicit, user-clicked "open output folder"
+    action, implemented with ``os.startfile`` in ``main_window.py``'s dedicated
+    ``open_output_folder`` function alone (see
+    ``tests/test_desktop_app_shell_validation_workflow.py``'s
+    ``test_startfile_appears_only_in_main_window_open_output_folder`` for the narrower,
+    function-scoped guard). ``Popen``/``system``/``spawnl``/``execv`` remain prohibited
+    everywhere, including in ``main_window.py``: only the OS file-explorer association via
+    ``startfile`` is authorized, not launching an arbitrary process.
+    """
+
+    identifiers = _referenced_identifiers(path)
+    allowed_startfile = path.name == "main_window.py"
+
+    for forbidden in ("Popen", "system", "spawnl", "execv"):
         assert forbidden not in identifiers
+    if not allowed_startfile:
+        assert "startfile" not in identifiers
 
 
 @pytest.mark.parametrize("path", SHELL_AND_ENTRY_POINT_FILES, ids=lambda path: path.name)

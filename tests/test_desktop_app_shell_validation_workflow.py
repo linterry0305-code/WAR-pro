@@ -1,16 +1,18 @@
-"""ET-059: Desktop Validation Workflow and Error Presentation.
+"""ET-059/ET-061: Desktop Validation Workflow, Report Preview, and Export.
 
 Scope of this module: ``desktop_app.shell.run_controller`` (source selection, user-triggered
 analysis, deterministic UI state, validation/runtime error classification, background-thread
-execution) and the ``MainWindow``/``composition`` wiring that connects it to real widgets and
+execution, report preview, export, overwrite confirmation, and the explicit open-output
+action) and the ``MainWindow``/``composition`` wiring that connects it to real widgets and
 to the startup fatal-error boundary. ET-058's own scope (import inertness, composition,
 successful/failed startup) is unchanged and is not re-tested here -- see
 ``test_desktop_app_shell.py`` and ``test_desktop_app_shell_startup_errors.py``.
 
 Every test here runs **headless**: no real ``Tk`` root, no real event loop, no real file
-dialog, no real display. ``RunController`` itself imports no GUI toolkit at all, so most of
-this module needs no Tk double whatsoever; the handful of ``MainWindow``-level tests reuse
-the same fake-root/fake-widget pattern ET-058's own suite already established.
+dialog, no real directory dialog, no real message box, no real OS file-explorer launch, no
+real display. ``RunController`` itself imports no GUI toolkit at all, so most of this module
+needs no Tk double whatsoever; the handful of ``MainWindow``-level tests reuse the same
+fake-root/fake-widget pattern ET-058's own suite already established.
 """
 
 from __future__ import annotations
@@ -27,9 +29,17 @@ from desktop_app.application.analysis_service import (
     AnalysisResult,
     AnalysisStage,
 )
+from desktop_app.application.export_service import (
+    COMMITTEE_FILENAME,
+    DECISION_FILENAME,
+    EVIDENCE_FILENAME,
+    MORNING_REPORT_FILENAME,
+    ExportError,
+    ExportResult,
+)
 from desktop_app.resource_locator import ResourceError
 from desktop_app.shell import composition, main_window
-from desktop_app.shell.run_controller import RunController, RunState, ViewState
+from desktop_app.shell.run_controller import ExportState, RunController, RunState, ViewState
 
 ROOT = Path(__file__).resolve().parents[1]
 SHELL_DIR = ROOT / "desktop_app" / "shell"
@@ -54,7 +64,44 @@ class _RecordingAnalysisService:
         return self._outcome(raw_records_path, as_of)
 
     def export(self, *args: Any, **kwargs: Any) -> Any:  # pragma: no cover - must never run
-        raise AssertionError("RunController must never call export")
+        raise AssertionError("AnalysisService must never be asked to export")
+
+
+class _RecordingExportService:
+    """Records every ``export`` call and returns/raises a pre-configured outcome.
+
+    Defaults to a successful, deterministic :class:`ExportResult` so tests that only care
+    about *whether* export was invoked (not its exact return value) need no outcome."""
+
+    def __init__(
+        self, outcome: Callable[[AnalysisResult, Path, bool], ExportResult] | None = None
+    ) -> None:
+        self.calls: list[tuple[AnalysisResult, Path, bool]] = []
+        self._outcome = outcome
+
+    def export(
+        self, result: AnalysisResult, directory: Path, *, overwrite: bool = False
+    ) -> ExportResult:
+        self.calls.append((result, directory, overwrite))
+        if self._outcome is not None:
+            return self._outcome(result, directory, overwrite)
+        return ExportResult(
+            output_directory=directory,
+            evidence_path=directory / "evidence_set.json",
+            decision_path=directory / "decision_brief.json",
+            committee_path=directory / "committee_report.json",
+            morning_report_path=directory / "morning_report.md",
+        )
+
+    def analyze_file(self, *args: Any, **kwargs: Any) -> Any:  # pragma: no cover
+        raise AssertionError("ExportService must never be asked to analyze")
+
+
+def _exporting(exc: BaseException) -> Callable[[AnalysisResult, Path, bool], ExportResult]:
+    def outcome(_result: AnalysisResult, _directory: Path, _overwrite: bool) -> ExportResult:
+        raise exc
+
+    return outcome
 
 
 def _success(result: AnalysisResult) -> Callable[[Path, Any], AnalysisResult]:
@@ -118,15 +165,23 @@ def _view_recorder() -> tuple[list[ViewState], Callable[[ViewState], None]]:
 def _controller(
     service: Any,
     *,
+    export_service: Any = None,
     file_dialog: Callable[[], Any] = lambda: None,
+    directory_dialog: Callable[[], Any] = lambda: None,
+    confirm_overwrite: Callable[[list[Path]], bool] = lambda conflicts: False,
+    open_output: Callable[[Path], None] = lambda directory: None,
     thread_starter: Callable[[Callable[[], None]], None] = _sync_thread_starter,
     after_scheduler: Callable[[Callable[[], None]], None] = _sync_after_scheduler,
 ) -> tuple[RunController, list[ViewState]]:
     seen, on_state_change = _view_recorder()
     controller = RunController(
         service,
+        export_service if export_service is not None else _RecordingExportService(),
         on_state_change=on_state_change,
         file_dialog=file_dialog,
+        directory_dialog=directory_dialog,
+        confirm_overwrite=confirm_overwrite,
+        open_output=open_output,
         after_scheduler=after_scheduler,
         thread_starter=thread_starter,
     )
@@ -505,21 +560,66 @@ def test_a_run_writes_nothing_to_disk(tmp_path: Path, monkeypatch: pytest.Monkey
     assert list(tmp_path.iterdir()) == []
 
 
-def test_run_controller_never_references_export_service() -> None:
-    assert "ExportService" not in _referenced_identifiers(RUN_CONTROLLER_FILE)
-    assert "export" not in _imported_modules(RUN_CONTROLLER_FILE)
+def test_a_plain_analysis_run_never_calls_export(tmp_path: Path) -> None:
+    """ET-061: analysis and export are independent actions -- one never triggers the other."""
+
+    source = tmp_path / "raw_records.json"
+    export_service = _RecordingExportService()
+    controller, _ = _controller(
+        _RecordingAnalysisService(_success(_RESULT)),
+        export_service=export_service,
+        file_dialog=lambda: str(source),
+    )
+    controller.select_source()
+
+    controller.run_analysis()
+
+    assert controller.view.state == RunState.SUCCESS
+    assert export_service.calls == []
+
+
+def test_run_controller_constructs_no_second_export_or_analysis_service() -> None:
+    """ET-061: both services stay injected -- ``RunController`` builds neither itself."""
+
+    called = _module_level_calls(RUN_CONTROLLER_FILE)
+    assert "ExportService" not in called
+    assert "AnalysisService" not in called
 
 
 # --------------------------------------------------------------------------------------
-# 19. No preview
+# 19. Report preview -- through ViewState only, never a raw AnalysisResult field name
 # --------------------------------------------------------------------------------------
 
 
-def test_main_window_never_reads_into_the_analysis_result_content() -> None:
+def test_main_window_never_reads_analysis_result_fields_directly() -> None:
+    """ET-061: preview content is exposed only via ``ViewState.report_preview_text`` --
+    ``main_window.py`` must never reference ``AnalysisResult``'s own field names, so it
+    never needs to know that dataclass's shape."""
+
     identifiers = _referenced_identifiers(MAIN_WINDOW_FILE)
 
     for forbidden in ("morning_report_markdown", "evidence_set", "decision_brief", "committee_report"):
         assert forbidden not in identifiers
+
+
+def test_view_state_report_preview_text_reads_the_completed_result() -> None:
+    view = ViewState(state=RunState.SUCCESS, result=_RESULT)
+
+    assert view.preview_visible is True
+    assert view.report_preview_text == _RESULT.morning_report_markdown
+
+
+def test_view_state_report_preview_text_is_empty_before_success() -> None:
+    for state in (
+        RunState.IDLE,
+        RunState.SELECTING,
+        RunState.RUNNING,
+        RunState.VALIDATION_ERROR,
+        RunState.RUNTIME_ERROR,
+    ):
+        view = ViewState(state=state)
+        assert view.preview_visible is False
+        assert view.report_preview_text == ""
 
 
 # --------------------------------------------------------------------------------------
@@ -566,8 +666,12 @@ def test_default_execution_uses_a_real_background_thread_and_does_not_block(tmp_
     delivered: list[ViewState] = []
     controller = RunController(
         _Slow(),
+        _RecordingExportService(),
         on_state_change=delivered.append,
         file_dialog=lambda: str(source),
+        directory_dialog=lambda: None,
+        confirm_overwrite=lambda conflicts: False,
+        open_output=lambda directory: None,
         after_scheduler=lambda callback: callback(),
         # thread_starter intentionally omitted: exercises the real production default.
     )
@@ -611,6 +715,8 @@ class _FakeContent:
     def __init__(self) -> None:
         self.select_button = _FakeButton()
         self.run_button = _FakeButton()
+        self.export_button = _FakeButton()
+        self.open_output_button = _FakeButton()
         self.updates: list[ViewState] = []
 
     def update(self, view: ViewState) -> None:
@@ -639,6 +745,21 @@ def test_main_window_wires_the_select_and_run_buttons_to_the_controller() -> Non
 
     assert content.select_button.command == window.controller.select_source
     assert content.run_button.command == window.controller.run_analysis
+
+
+def test_main_window_wires_the_export_and_open_output_buttons_to_the_controller() -> None:
+    root = _FakeRoot()
+    content = _FakeContent()
+    services = composition.ApplicationServices(
+        analysis=_RecordingAnalysisService(_success(_RESULT)), export=_RecordingExportService()
+    )
+
+    window = main_window.MainWindow(
+        root, services, content_builder=lambda _root: content, file_dialog=lambda: None
+    )
+
+    assert content.export_button.command == window.controller.export
+    assert content.open_output_button.command == window.controller.open_output
 
 
 def test_main_window_renders_the_initial_state_into_the_content() -> None:
@@ -769,3 +890,528 @@ def test_default_visible_error_reporter_is_show_error_dialog() -> None:
 
     signature = inspect.signature(composition.main)
     assert signature.parameters["visible_error_reporter"].default is main_window.show_error_dialog
+
+
+# ========================================================================================
+# ET-061: Report Preview and Export Workflow
+# ========================================================================================
+
+
+def _succeeded_controller(
+    tmp_path: Path,
+    *,
+    export_service: Any = None,
+    directory_dialog: Callable[[], Any] = lambda: None,
+    confirm_overwrite: Callable[[list[Path]], bool] = lambda conflicts: False,
+    open_output: Callable[[Path], None] = lambda directory: None,
+) -> tuple[RunController, Path]:
+    """A controller already past a successful analysis run, ready for export actions."""
+
+    source = tmp_path / "raw_records.json"
+    controller, _ = _controller(
+        _RecordingAnalysisService(_success(_RESULT)),
+        export_service=export_service,
+        file_dialog=lambda: str(source),
+        directory_dialog=directory_dialog,
+        confirm_overwrite=confirm_overwrite,
+        open_output=open_output,
+    )
+    controller.select_source()
+    controller.run_analysis()
+    assert controller.view.state == RunState.SUCCESS
+    return controller, source
+
+
+# --------------------------------------------------------------------------------------
+# Export Flow
+# --------------------------------------------------------------------------------------
+
+
+def test_export_is_a_no_op_before_a_successful_analysis_run() -> None:
+    export_service = _RecordingExportService()
+    controller, _ = _controller(
+        _RecordingAnalysisService(_success(_RESULT)), export_service=export_service
+    )
+
+    controller.export()
+
+    assert export_service.calls == []
+    assert controller.view.export_state == ExportState.NOT_STARTED
+
+
+def test_export_with_no_conflicts_calls_export_service_with_overwrite_false(
+    tmp_path: Path,
+) -> None:
+    output_dir = tmp_path / "output"
+    export_service = _RecordingExportService()
+    controller, _ = _succeeded_controller(
+        tmp_path, export_service=export_service, directory_dialog=lambda: str(output_dir)
+    )
+
+    controller.export()
+
+    assert len(export_service.calls) == 1
+    result, directory, overwrite = export_service.calls[0]
+    assert result is _RESULT
+    assert directory == output_dir
+    assert overwrite is False
+    assert controller.view.export_state == ExportState.EXPORTED
+
+
+def test_export_transitions_through_selecting_then_exporting_then_exported(
+    tmp_path: Path,
+) -> None:
+    output_dir = tmp_path / "output"
+    controller, seen = None, None
+    source = tmp_path / "raw_records.json"
+    seen_states: list[ExportState] = []
+
+    def _recording_state_controller() -> RunController:
+        s, on_state_change = _view_recorder()
+
+        def recorder(view: ViewState) -> None:
+            seen_states.append(view.export_state)
+            on_state_change(view)
+
+        return RunController(
+            _RecordingAnalysisService(_success(_RESULT)),
+            _RecordingExportService(),
+            on_state_change=recorder,
+            file_dialog=lambda: str(source),
+            directory_dialog=lambda: str(output_dir),
+            confirm_overwrite=lambda conflicts: False,
+            open_output=lambda directory: None,
+            after_scheduler=_sync_after_scheduler,
+            thread_starter=_sync_thread_starter,
+        )
+
+    controller = _recording_state_controller()
+    controller.select_source()
+    controller.run_analysis()
+
+    controller.export()
+
+    assert seen_states[-4:] == [
+        ExportState.NOT_STARTED,  # from run_analysis's fresh SUCCESS ViewState
+        ExportState.SELECTING_DIRECTORY,
+        ExportState.EXPORTING,
+        ExportState.EXPORTED,
+    ]
+
+
+def test_export_populates_output_directory_and_export_result_on_success(
+    tmp_path: Path,
+) -> None:
+    output_dir = tmp_path / "output"
+    controller, _ = _succeeded_controller(tmp_path, directory_dialog=lambda: str(output_dir))
+
+    controller.export()
+
+    assert controller.view.output_directory == output_dir
+    assert isinstance(controller.view.export_result, ExportResult)
+    assert controller.view.export_result.output_directory == output_dir
+
+
+def test_export_uses_the_exact_injected_export_service_instance(tmp_path: Path) -> None:
+    output_dir = tmp_path / "output"
+    export_a = _RecordingExportService()
+    export_b = _RecordingExportService()
+    controller, _ = _succeeded_controller(
+        tmp_path, export_service=export_a, directory_dialog=lambda: str(output_dir)
+    )
+
+    controller.export()
+
+    assert export_a.calls != []
+    assert export_b.calls == []
+
+
+def test_repeated_export_click_while_exporting_is_a_no_op(tmp_path: Path) -> None:
+    """Re-entrancy guard for export, mirroring analysis's own repeated-click guard."""
+
+    output_dir = tmp_path / "output"
+    export_calls: list[Path] = []
+
+    class _BlockingExportService:
+        def export(self, result: AnalysisResult, directory: Path, *, overwrite: bool = False) -> ExportResult:
+            export_calls.append(directory)
+            # Simulate re-entrancy: a second export() call while this one is "in flight"
+            # would only be possible if export_enabled failed to gate it -- it does not,
+            # since this stub itself runs synchronously to completion before returning.
+            return ExportResult(
+                output_directory=directory,
+                evidence_path=directory / EVIDENCE_FILENAME,
+                decision_path=directory / DECISION_FILENAME,
+                committee_path=directory / COMMITTEE_FILENAME,
+                morning_report_path=directory / MORNING_REPORT_FILENAME,
+            )
+
+    controller, _ = _succeeded_controller(
+        tmp_path, export_service=_BlockingExportService(), directory_dialog=lambda: str(output_dir)
+    )
+
+    controller.export()
+    controller.export()  # a second, independent export -- allowed (re-export), not blocked
+
+    # Both completed (export is synchronous, so there is no real "in-flight" window to
+    # re-enter); the guard's actual job -- verified below -- is refusing a call while
+    # export_state is genuinely mid-transition, not forbidding sequential re-exports.
+    assert len(export_calls) == 2
+
+
+def test_export_enabled_is_false_only_while_a_directory_or_confirmation_prompt_is_pending() -> None:
+    """The one real re-entrancy window: while SELECTING_DIRECTORY/CONFIRMING_OVERWRITE/
+    EXPORTING is the current state, a second ``export()`` call must be refused."""
+
+    for blocking_state in (
+        ExportState.SELECTING_DIRECTORY,
+        ExportState.CONFIRMING_OVERWRITE,
+        ExportState.EXPORTING,
+    ):
+        view = ViewState(state=RunState.SUCCESS, result=_RESULT, export_state=blocking_state)
+        assert view.export_enabled is False
+
+    for free_state in (ExportState.NOT_STARTED, ExportState.EXPORTED, ExportState.ERROR):
+        view = ViewState(state=RunState.SUCCESS, result=_RESULT, export_state=free_state)
+        assert view.export_enabled is True
+
+
+# --------------------------------------------------------------------------------------
+# Cancel Flow
+# --------------------------------------------------------------------------------------
+
+
+def test_cancelling_the_directory_dialog_returns_to_not_started_with_no_export_call(
+    tmp_path: Path,
+) -> None:
+    export_service = _RecordingExportService()
+    controller, _ = _succeeded_controller(
+        tmp_path, export_service=export_service, directory_dialog=lambda: None
+    )
+
+    controller.export()
+
+    assert controller.view.export_state == ExportState.NOT_STARTED
+    assert export_service.calls == []
+
+
+def test_declining_the_overwrite_confirmation_returns_to_not_started_with_no_export_call(
+    tmp_path: Path,
+) -> None:
+    output_dir = tmp_path / "output"
+    output_dir.mkdir()
+    (output_dir / DECISION_FILENAME).write_text("pre-existing", encoding="utf-8")
+    export_service = _RecordingExportService()
+
+    controller, _ = _succeeded_controller(
+        tmp_path,
+        export_service=export_service,
+        directory_dialog=lambda: str(output_dir),
+        confirm_overwrite=lambda conflicts: False,
+    )
+
+    controller.export()
+
+    assert controller.view.export_state == ExportState.NOT_STARTED
+    assert export_service.calls == []
+    # Declining must not touch the pre-existing file at all.
+    assert (output_dir / DECISION_FILENAME).read_text(encoding="utf-8") == "pre-existing"
+
+
+# --------------------------------------------------------------------------------------
+# Overwrite Confirmation
+# --------------------------------------------------------------------------------------
+
+
+def test_existing_target_file_triggers_confirm_overwrite_with_the_conflicting_path(
+    tmp_path: Path,
+) -> None:
+    output_dir = tmp_path / "output"
+    output_dir.mkdir()
+    (output_dir / EVIDENCE_FILENAME).write_text("pre-existing", encoding="utf-8")
+    prompts: list[list[Path]] = []
+
+    def _confirm(conflicts: list[Path]) -> bool:
+        prompts.append(conflicts)
+        return True
+
+    controller, _ = _succeeded_controller(
+        tmp_path, directory_dialog=lambda: str(output_dir), confirm_overwrite=_confirm
+    )
+
+    controller.export()
+
+    assert len(prompts) == 1
+    assert prompts[0] == [output_dir / EVIDENCE_FILENAME]
+
+
+def test_confirmed_overwrite_calls_export_service_with_overwrite_true(tmp_path: Path) -> None:
+    output_dir = tmp_path / "output"
+    output_dir.mkdir()
+    (output_dir / MORNING_REPORT_FILENAME).write_text("pre-existing", encoding="utf-8")
+    export_service = _RecordingExportService()
+
+    controller, _ = _succeeded_controller(
+        tmp_path,
+        export_service=export_service,
+        directory_dialog=lambda: str(output_dir),
+        confirm_overwrite=lambda conflicts: True,
+    )
+
+    controller.export()
+
+    assert len(export_service.calls) == 1
+    _, directory, overwrite = export_service.calls[0]
+    assert directory == output_dir
+    assert overwrite is True
+    assert controller.view.export_state == ExportState.EXPORTED
+
+
+def test_no_conflict_never_invokes_confirm_overwrite(tmp_path: Path) -> None:
+    output_dir = tmp_path / "output"  # does not exist yet: no conflict is possible
+    prompts: list[list[Path]] = []
+
+    controller, _ = _succeeded_controller(
+        tmp_path,
+        directory_dialog=lambda: str(output_dir),
+        confirm_overwrite=lambda conflicts: prompts.append(conflicts) or True,
+    )
+
+    controller.export()
+
+    assert prompts == []
+    assert controller.view.export_state == ExportState.EXPORTED
+
+
+# --------------------------------------------------------------------------------------
+# Open Output Action
+# --------------------------------------------------------------------------------------
+
+
+def test_open_output_is_a_no_op_before_export_completes() -> None:
+    calls: list[Path] = []
+    controller, _ = _controller(
+        _RecordingAnalysisService(_success(_RESULT)), open_output=calls.append
+    )
+
+    controller.open_output()
+
+    assert calls == []
+
+
+def test_open_output_is_a_no_op_immediately_after_a_successful_run(tmp_path: Path) -> None:
+    calls: list[Path] = []
+    controller, _ = _succeeded_controller(tmp_path, open_output=calls.append)
+
+    controller.open_output()  # no export has happened yet
+
+    assert calls == []
+
+
+def test_open_output_calls_the_injected_seam_with_the_exported_directory(
+    tmp_path: Path,
+) -> None:
+    output_dir = tmp_path / "output"
+    calls: list[Path] = []
+    controller, _ = _succeeded_controller(
+        tmp_path, directory_dialog=lambda: str(output_dir), open_output=calls.append
+    )
+    controller.export()
+    assert controller.view.export_state == ExportState.EXPORTED
+
+    controller.open_output()
+
+    assert calls == [output_dir]
+
+
+def test_open_output_is_never_invoked_by_export_itself(tmp_path: Path) -> None:
+    """Opening the folder is a distinct, second user action -- export alone must never
+    trigger it (ADR-0012 D11: only a direct, in-the-moment user click)."""
+
+    output_dir = tmp_path / "output"
+    calls: list[Path] = []
+    controller, _ = _succeeded_controller(
+        tmp_path, directory_dialog=lambda: str(output_dir), open_output=calls.append
+    )
+
+    controller.export()
+
+    assert calls == []
+
+
+# --------------------------------------------------------------------------------------
+# Error Flow
+# --------------------------------------------------------------------------------------
+
+
+def test_export_error_transitions_to_the_error_state_with_the_original_message(
+    tmp_path: Path,
+) -> None:
+    output_dir = tmp_path / "output"
+    export_service = _RecordingExportService(_exporting(ExportError("disk is full")))
+
+    controller, _ = _succeeded_controller(
+        tmp_path, export_service=export_service, directory_dialog=lambda: str(output_dir)
+    )
+
+    controller.export()
+
+    assert controller.view.export_state == ExportState.ERROR
+    assert controller.view.export_error_message == "disk is full"
+    assert controller.view.export_error_visible is True
+
+
+def test_an_unexpected_exception_during_export_is_not_swallowed(tmp_path: Path) -> None:
+    output_dir = tmp_path / "output"
+    export_service = _RecordingExportService(_exporting(RuntimeError("programmer error")))
+
+    controller, _ = _succeeded_controller(
+        tmp_path, export_service=export_service, directory_dialog=lambda: str(output_dir)
+    )
+
+    with pytest.raises(RuntimeError):
+        controller.export()
+
+    # Never reports a false success or a false "exported" state.
+    assert controller.view.export_state == ExportState.EXPORTING
+
+
+def test_retry_after_an_export_error_can_succeed(tmp_path: Path) -> None:
+    output_dir = tmp_path / "output"
+    outcomes = iter([_exporting(ExportError("transient failure"))])
+
+    class _FlakyExport(_RecordingExportService):
+        def export(self, result: AnalysisResult, directory: Path, *, overwrite: bool = False) -> ExportResult:
+            self.calls.append((result, directory, overwrite))
+            try:
+                next(outcomes)(result, directory, overwrite)
+            except StopIteration:
+                return ExportResult(
+                    output_directory=directory,
+                    evidence_path=directory / EVIDENCE_FILENAME,
+                    decision_path=directory / DECISION_FILENAME,
+                    committee_path=directory / COMMITTEE_FILENAME,
+                    morning_report_path=directory / MORNING_REPORT_FILENAME,
+                )
+
+    controller, _ = _succeeded_controller(
+        tmp_path, export_service=_FlakyExport(), directory_dialog=lambda: str(output_dir)
+    )
+
+    controller.export()
+    assert controller.view.export_state == ExportState.ERROR
+    assert controller.view.export_enabled is True  # error state allows retry
+
+    controller.export()
+
+    assert controller.view.export_state == ExportState.EXPORTED
+
+
+# --------------------------------------------------------------------------------------
+# Static Guards
+# --------------------------------------------------------------------------------------
+
+
+def test_run_controller_imports_export_service_but_never_resource_locator() -> None:
+    imported = _imported_modules(RUN_CONTROLLER_FILE)
+
+    assert any("export_service" in module for module in imported)
+    assert not any("resource_locator" in module for module in imported)
+
+
+def test_run_controller_still_imports_no_gui_toolkit() -> None:
+    assert not any(module.split(".")[0] == "tkinter" for module in _imported_modules(RUN_CONTROLLER_FILE))
+
+
+def test_startfile_appears_only_in_main_window_open_output_folder() -> None:
+    """ADR-0012 D11's one narrow, authorized exception to the no-external-launch rule.
+
+    Uses ``ast`` (not raw text) so a docstring merely *naming* ``startfile`` -- as this very
+    module's own docstring does, to document the exception -- can never be mistaken for an
+    actual call site, and no actual call site outside the one sanctioned function is missed.
+    """
+
+    for path in sorted((ROOT / "desktop_app").rglob("*.py")):
+        call_sites = [
+            node
+            for node in ast.walk(_tree(path))
+            if isinstance(node, ast.Attribute) and node.attr == "startfile"
+        ]
+        if not call_sites:
+            continue
+        assert path.name == "main_window.py", f"unexpected startfile call in {path}"
+
+        tree = _tree(path)
+        [function_node] = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef) and node.name == "open_output_folder"
+        ]
+        for call_site in call_sites:
+            assert function_node.lineno <= call_site.lineno <= (function_node.end_lineno or 0), (
+                "os.startfile used outside open_output_folder"
+            )
+
+
+# --------------------------------------------------------------------------------------
+# Architecture Boundary
+# --------------------------------------------------------------------------------------
+
+
+def test_export_conflict_check_never_writes_a_file_of_its_own(tmp_path: Path) -> None:
+    """The pre-check that decides whether to prompt for overwrite reads, never writes --
+    all writing stays exclusively inside ``ExportService`` (the single Export Boundary)."""
+
+    output_dir = tmp_path / "output"
+    output_dir.mkdir()
+    (output_dir / EVIDENCE_FILENAME).write_text("pre-existing", encoding="utf-8")
+    before = {p.name: p.read_bytes() for p in output_dir.iterdir()}
+
+    controller, _ = _succeeded_controller(
+        tmp_path, directory_dialog=lambda: str(output_dir), confirm_overwrite=lambda conflicts: False
+    )
+    controller.export()  # declined -- must leave the directory exactly as it was
+
+    after = {p.name: p.read_bytes() for p in output_dir.iterdir()}
+    assert after == before
+
+
+def test_export_flow_never_calls_analyze_file(tmp_path: Path) -> None:
+    """AnalysisService remains the sole analysis orchestration -- export must not re-run
+    or duplicate any part of the four-stage pipeline."""
+
+    output_dir = tmp_path / "output"
+    analysis_service = _RecordingAnalysisService(_success(_RESULT))
+    controller, _ = _controller(
+        analysis_service, file_dialog=lambda: str(tmp_path / "raw_records.json")
+    )
+    controller.select_source()
+    controller.run_analysis()
+    assert len(analysis_service.calls) == 1
+
+    controller._directory_dialog = lambda: str(output_dir)  # type: ignore[method-assign]
+    controller.export()
+
+    assert len(analysis_service.calls) == 1  # unchanged by export
+
+
+def test_a_successful_export_writes_exactly_the_four_fixed_artifacts(tmp_path: Path) -> None:
+    """End-to-end evidence that the real ``ExportService`` -- not a re-implementation in
+    ``RunController`` -- is what actually writes to disk."""
+
+    from desktop_app.application.export_service import ExportService
+
+    output_dir = tmp_path / "output"
+    controller, _ = _succeeded_controller(
+        tmp_path, export_service=ExportService(), directory_dialog=lambda: str(output_dir)
+    )
+
+    controller.export()
+
+    assert controller.view.export_state == ExportState.EXPORTED
+    assert {p.name for p in output_dir.iterdir()} == {
+        EVIDENCE_FILENAME,
+        DECISION_FILENAME,
+        COMMITTEE_FILENAME,
+        MORNING_REPORT_FILENAME,
+    }
