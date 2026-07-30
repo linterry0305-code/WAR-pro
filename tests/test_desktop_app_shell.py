@@ -41,6 +41,7 @@ NEW_PRODUCTION_FILES = (
     SHELL_DIR / "__init__.py",
     SHELL_DIR / "composition.py",
     SHELL_DIR / "main_window.py",
+    SHELL_DIR / "run_controller.py",
     DESKTOP_APP_DIR / "__main__.py",
 )
 

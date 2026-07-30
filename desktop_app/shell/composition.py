@@ -32,6 +32,7 @@ from desktop_app.shell.main_window import (
     MainWindow,
     create_root,
     report_startup_error,
+    show_error_dialog,
 )
 
 EXIT_OK = 0
@@ -88,6 +89,7 @@ def main(
     root_factory: Callable[[], Any] = create_root,
     window_factory: Callable[[Any, ApplicationServices], Any] = MainWindow,
     error_reporter: Callable[[str], None] = report_startup_error,
+    visible_error_reporter: Callable[[Any, str], None] = show_error_dialog,
 ) -> int:
     """Start the Desktop Shell and return a process exit code.
 
@@ -100,8 +102,18 @@ def main(
     substituted, no partially built service is used, and the event loop is not entered on a
     failed startup. A root that was already created is destroyed before returning.
 
-    Every default here is the production one; the four factory parameters exist so the whole
+    Every default here is the production one; the factory parameters exist so the whole
     sequence -- including each failure path -- is verifiable with no display attached.
+
+    ``visible_error_reporter`` (ET-059, IR-060 O-10 / RB-12) is attempted **only** when a
+    root already exists at the point of failure -- i.e. only a window-construction failure,
+    never a pre-root failure (``services_factory``/``root_factory`` raising), since no live
+    Tk instance exists yet in that case and this function never constructs a second,
+    unmanaged root solely to show one. ``error_reporter`` (``stderr``) is unconditional and
+    fires in every case regardless of whether the visible dialog succeeds -- a failure
+    inside ``visible_error_reporter`` (no display, or a test double standing in for a real
+    root) is swallowed here, deliberately and narrowly, because it decorates the
+    authoritative fail-closed signal rather than being it.
     """
 
     del argv  # ET-058 defines no command-line surface; accepted for entry-point symmetry.
@@ -112,9 +124,14 @@ def main(
         root = root_factory()
         window = window_factory(root, services)
     except STARTUP_FAILURES as exc:
+        message = str(exc)
         if root is not None:
+            try:
+                visible_error_reporter(root, message)
+            except Exception:
+                pass
             root.destroy()
-        error_reporter(str(exc))
+        error_reporter(message)
         return EXIT_STARTUP_FAILED
 
     window.start()
