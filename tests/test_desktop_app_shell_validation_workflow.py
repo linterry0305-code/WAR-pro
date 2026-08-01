@@ -2148,8 +2148,12 @@ def test_req_12212_is_a_packaging_requirement_in_the_authoritative_basis() -> No
     assert "external program" in d11_row
 
 
-def test_req_12212_remains_unsatisfied_and_no_packaging_artifact_exists() -> None:
-    assert list(ROOT.glob("*.spec")) == []
+def test_req_12212_frozen_packaging_verified_but_no_build_or_dist_persists() -> None:
+    """REQ-12212 (ADR-0012 D4/D12): ET-062 authorizes exactly one onedir `.spec` file and
+    local build verification, but not a release-ready claim; `build/`/`dist/` are transient
+    verification artifacts and must never persist as committed or residual state."""
+
+    assert list(ROOT.glob("*.spec")) == [ROOT / "desktop_app.spec"]
     assert not (ROOT / "dist").exists()
     assert not (ROOT / "build").exists()
 

@@ -706,8 +706,12 @@ def test_only_the_window_module_imports_the_gui_toolkit() -> None:
         assert imports_tkinter == (path.name == "main_window.py")
 
 
-def test_no_packaging_artifact_was_introduced() -> None:
-    assert list(ROOT.glob("*.spec")) == []
+def test_only_the_et062_authorized_spec_file_exists_and_no_build_or_dist_persists() -> None:
+    """ET-062 (ADR-0012 D4/D12) authorizes exactly one onedir `.spec` file at the
+    Repository root; `build/`/`dist/` remain transient local verification artifacts that
+    must never persist as committed or residual Repository state."""
+
+    assert list(ROOT.glob("*.spec")) == [ROOT / "desktop_app.spec"]
     assert not (ROOT / "build").exists()
     assert not (ROOT / "dist").exists()
     assert list(DESKTOP_APP_DIR.rglob("*.spec")) == []
