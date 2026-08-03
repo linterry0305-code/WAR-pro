@@ -1,0 +1,108 @@
+# GOV-017 - IR-079 Commit Authorization Deviation and RB-1 Discharge Ratification (Work Order)
+
+## 1. Identifier and status
+
+| Field | Value |
+|---|---|
+| Status | **Authorized** — this session's own detailed execution instruction (naming the exact two governance events to be ratified, limited or otherwise, the Definition of Done, and the Prohibited Files list) is the authorization source, not a Repository-resident artifact. This is the same structural disclosure ET-063's, GOV-014's, GOV-015's, and GOV-016's own Work Orders each recorded for their own authorizing instructions. |
+| Date | 2026-08-03 |
+| Identifier | **GOV-017** — `git ls-files "tasks/GOV-017*"` and `git ls-files "tasks/IR-081*"` both returned no hit before this file was created; unclaimed. Highest prior GOV is GOV-016 (`d91d2763907beaf33e54622049155e7a44bd8299`); highest prior IR is IR-080 (`a1df6f94d30234e98629bed4c7ead560d3373379`, this session's own baseline HEAD). |
+| Governing process | `spec/governance/requirement-change-process.md` (GOV-003); this cycle's own subject matter is governance-process ratification, not a requirement-state reconciliation |
+| Trigger | **IR-080** §6 Finding 1 ("IR-079 commit exceeds GOV-016's explicit authorization," Minor Nonconformance, remediation "recommended for future governance ratification") and §11 Finding 2 / §17 Remediation Recommendation 2 ("a future reviewer, or the user, should explicitly weigh and, if agreeable, formally ratify the interpretation underlying RB-1's discharge") |
+| Precedent | This is the first GOV cycle in this Repository whose subject is retrospective ratification of a prior cycle's own disclosed process deviation and novel judgment call, rather than a post-ET requirement/traceability reconciliation. It follows the same Work Order / Execution Record structural discipline as GOV-009 through GOV-016, and reuses this Repository's existing "ratify" vocabulary (IR-072's ratification of the ET-061-R1 `ViewState` invariant departure; GOV-014's correction of IR-073 Finding G-1) rather than inventing a new governance category |
+| Baseline at authoring | Root `C:/Users/林豐穎/Desktop/選股測試/wuzhi-invest-skill`; branch `main`; HEAD `a1df6f94d30234e98629bed4c7ead560d3373379` (IR-080); parent `d91d2763907beaf33e54622049155e7a44bd8299` (GOV-016); ahead 34 / behind 0 vs `origin/main`; untracked: `wheelhouse/` only |
+| Type | **Governance Ratification, not Requirement Reconciliation, not Runtime Development.** No new capability, no production code, no test change, no Requirement ID touched, no REQ-12213/REQ-12215 state change |
+
+## 2. Objective
+
+Formally process, and only, the two governance events IR-080 identified and recommended for future ratification:
+
+1. The **Minor Nonconformance** IR-080 Finding 1 identified — that committing `1d1183a9...` (IR-079) was outside the explicit file-authorization the GOV-016-authoring instruction named — is formally acknowledged, ratified as to this one, already-disclosed, already-sealed, local-only, content-neutral commit, and explicitly bounded as a one-time ratification of a past event, not a general precedent authorizing an agent to self-expand its own file-commit authorization in any future cycle.
+2. The **RB-1 discharge** IR-080 Finding 2 identified as the Repository's first individual Release Blocker discharge — novel, but independently found defensible on this Repository's own consistent historical practice — is formally weighed and ratified, with its discharge criterion and scope boundary made explicit in writing, so a future reader cannot mistake RB-1's discharge for broader coverage than the evidence supports.
+
+**Nothing else.** No new feature, no Security review, no SBOM, no Release Candidate, no push/tag/Release, no Catalog version-guard remediation, no RB-2/RB-3/RB-4/RB-6/RB-7/RB-8/RB-9/RB-10/RB-11/RB-12 discharge or change, no ET-063 technical rework, no re-litigation of IR-079's or IR-080's own findings or decisions.
+
+## 3. Authorization boundary
+
+Confined to exactly: this Work Order, its Execution Record, and — only if the ratification result requires registering it for future readers — a minimal, appended passage in `spec/04-requirements-catalog.md` (Constraints bullet + one Revision History row) and `spec/governance/traceability-matrix.md` (GOV-008 narrative, appended sentence(s) only). **Forbidden**: `desktop_app/**`, `tests/**`, `desktop_app.spec`, `evidence/**`, `decision/**`, `committee/**`, `reports/**`, `war_pro/**`, `adr/**`, `tasks/RCR-*`, `pyproject.toml`, `wheelhouse/**`, any Security/SBOM/Release Candidate/checksum/signing/version-bump/push/tag/GitHub Release artifact, and every pre-existing committed ET/IR/GOV document — explicitly including ET-063 Work Order/Execution Record, IR-078, **IR-079**, **GOV-016** Work Order/Execution Record, **IR-080** — all sealed, must not be edited. No `git reset`, `rebase`, `amend`, or history rewrite of any kind is authorized; the commit `1d1183a9...` under ratification review is not touched, reversed, or re-created by this cycle.
+
+## 4. Determination constraints
+
+| # | Constraint |
+|---|---|
+| R-1 | This cycle SHALL independently re-derive, not merely accept, IR-080's own Finding 1 (IR-079 commit authorization deviation) and Finding 2 (RB-1 discharge) from the Repository, the commit objects, and the governing Work Orders/Execution Records/reviews themselves — see §5–§6 below. |
+| R-2 | The IR-079-commit deviation SHALL be classified, ratified, or rejected on this cycle's own independent finding, not by default agreement with IR-080. If ratified, the ratification SHALL explicitly state: (a) it is event-specific to commit `1d1183a9293bbb6dca3d20505154c512288f518e` and does not extend to any other commit; (b) it does not constitute a general precedent permitting an agent to commit a file outside a governing instruction's explicit authorization in any future cycle; (c) it does not require or recommend rewriting Repository history; (d) it does not affect IR-079's, GOV-016's, or IR-080's own substantive validity, each of which this cycle independently reconfirms unmodified and unaffected. |
+| R-3 | This cycle SHALL state a concrete future-authorization rule: what an agent must do, going forward, when a governance-reconciliation cycle's own trigger review exists in the working tree but is uncommitted at the start of the authorizing instruction. |
+| R-4 | The RB-1 discharge SHALL be independently re-examined against RB-1's own historical definition (IR-058), its treatment across every intervening cycle (GOV-011 through GOV-015), and the boundary distinctions this Repository has itself already drawn (IR-061's separation of "frozen binary end-to-end" from "complete user workflow"). This cycle SHALL choose exactly one of: Ratified — RB-1 Discharged; Ratified with Qualification — RB-1 Discharged, with an explicit, written discharge-criterion boundary; Not Ratified — RB-1 restored to Standing; Unable to Determine. The choice SHALL NOT be made merely to preserve GOV-016's own continuity. |
+| R-5 | If Ratified or Ratified with Qualification, this cycle SHALL state in writing exactly what evidence RB-1's discharge does and does not cover, and SHALL confirm that RB-2, RB-3, RB-4, RB-6, RB-7, RB-8, RB-9, RB-10, RB-11, RB-12 are unaffected and remain exactly as GOV-016 last recorded them. |
+| R-6 | No Requirement ID is added, withdrawn, renumbered, or reworded. RCR-007's and the Catalog's Normative Requirements table are read-only. REQ-12213 and REQ-12215's own recorded state ("implemented (engineering-complete), release-unverified") is not altered by this cycle — only RB-1's own discharge annotation may be qualified, per R-5. |
+| R-7 | No release-readiness claim is made by this cycle. `v0.3.0` remains explicitly **not release-ready**, and the Matrix's `Release blocking: Yes` flag is retained unchanged. |
+| R-8 | If any Catalog/Matrix edit is made, it SHALL be confined to: one appended Catalog Constraints-bullet clause, one appended Catalog Revision History row, and one appended Matrix GOV-008 narrative passage plus (if RB-1 is Ratified with Qualification) the RB-1 clause of the existing REQ-12201..12222 Matrix row's Status cell, edited in place to append the qualification, not to rewrite the cell's existing content. No other row, cell, or historical sentence is touched. |
+| R-9 | ET-063, IR-078, IR-079, GOV-016 (Work Order and Execution Record), IR-080, ADR-0012, RCR-007, and every other pre-existing ET/IR/GOV document remain byte-identical to this Work Order's own baseline HEAD. |
+
+## 5. Independent Re-Derivation — IR-079 Commit Authorization Deviation
+
+Re-derived directly from the commit objects and the governing documents' own text, not accepted from IR-080's prose:
+
+| Check | Independent finding |
+|---|---|
+| What did the instruction that produced GOV-016 explicitly authorize? | GOV-016 Work Order §1's own disclosure: "this turn's own governing instruction listed `GOV-016 Work Order`, `GOV-016 Execution Record`, `Requirements Catalog`, `Traceability Matrix`, and (if necessary) `GOV-016 Review` as the authorized set, and did not separately name an IR-079 commit." Independently re-read, verbatim, from `tasks/GOV-016-...-work-order.md` §1 — confirmed accurate quotation. |
+| Was IR-079 committed before or as part of that authorized set? | **Before.** `git show --stat 1d1183a9...`: single-file addition (213 insertions, 0 deletions), parent `9894068d...` (ET-063) — independently re-run this session, matches IR-080 §4 exactly. This commit exists as its own, separate, earlier commit than GOV-016's own commit (`d91d276...`, parent `1d1183a9...`). |
+| Was this disclosed, or discovered later by a reviewer? | **Disclosed at the time, by the same session that did it** — GOV-016 Work Order §1 ("Disclosed judgment call — committing IR-079 ahead of this Work Order") and Execution Record §6, both independently re-read this session, state the reasoning and the deviation in full, before IR-080 (a separate, later, organization-independent session) ever examined it. |
+| Does this Repository's own established precedent normally commit a trigger IR within the same session as the GOV cycle that cites it? | **No.** Independently re-checked against GOV-014's own Work Order (`tasks/GOV-014-...-work-order.md` §1): "Baseline at authoring | ... HEAD `8231ee79b4ce838728bfc71e8e318de35f616fa0`" — IR-075's own commit was already HEAD *before* GOV-014's authoring instruction began, meaning IR-075 was committed in a separate, prior session/instruction, not self-committed mid-cycle by GOV-014's own session. The same pattern holds for GOV-010 (IR-058 already committed), GOV-011 (IR-060 already committed), GOV-012 (IR-064 already committed), GOV-013 (IR-073 already committed), GOV-015 (IR-076 already committed) — independently spot-checked against each Work Order's own "Baseline at authoring" row. GOV-016 is the **only** cycle in this Repository's history where the trigger IR was authored, then committed, then cited, all within the same session as the GOV cycle's own authoring — a structural deviation from every predecessor's own baseline pattern, not merely a technical file-count deviation. |
+| Is the commit itself content-neutral? | **Yes**, independently re-confirmed: `git show --stat 1d1183a9...` shows 0 deletions, a single new file, matching IR-080 §4's own finding exactly. No IR-079 content was altered by being committed. |
+| Is the commit pushed or tagged? | **No** — independently re-confirmed this session: `origin/main` is `e8e906ec...`, 34 commits behind local HEAD (`a1df6f94...`); `git tag -l` returns only `v0.1.0`, `v0.2.0`, neither pointing at or near this commit. Fully local-only, fully reversible in principle. |
+
+**Independent determination, this cycle: the deviation is real, was fully and contemporaneously disclosed by the session that made it (not merely disclosed under later scrutiny), is content-neutral, and is local-only. This cycle independently agrees with IR-080's classification: Minor Nonconformance, non-blocking.**
+
+## 6. Independent Re-Derivation — RB-1 Discharge
+
+Re-derived directly from RB-1's own originating and intervening documents, not accepted from IR-080's or GOV-016's prose:
+
+| Check | Independent finding |
+|---|---|
+| RB-1's own original text | `tasks/IR-058-...md` §23 (independently re-read this session, verbatim): "**RB-1** | **Frozen binary end-to-end validation** on a real PyInstaller `--onedir` build | **Standing** — no `.spec`, build, `dist/`, or binary exists." Recorded 2026-07-29, when no `.spec` file existed at all. |
+| Did GOV-014 (after ET-062's real onedir build) discharge RB-1? | **No.** Independently re-read `tasks/GOV-014-...-execution-record.md` and the Catalog's own v1.16.0 Revision History row: ET-062's evidence is explicitly recorded as resolving `ResourceLocator` inside "the *test's own hosting interpreter*" with `sys.frozen`/`sys._MEIPASS` monkeypatched onto the real bundle — simulated frozen-mode evidence, not a genuine OS-process launch. GOV-014 left RB-1 standing; this cycle independently confirms that restraint was correct at the time, given the evidence GOV-014 actually had. |
+| Does this Repository itself distinguish "frozen binary end-to-end" from "complete user workflow inside the frozen binary"? | **Yes.** Independently located and re-read: IR-061's own phrasing lists "frozen binary end-to-end" as a category distinct from "complete user workflow / file selection / report preview interaction / export interaction UI." This is the Repository's own prior, independent articulation — not invented by GOV-016, IR-079, or IR-080 to justify this discharge after the fact. |
+| What evidence does ET-063/IR-079 actually add, beyond ET-062? | Independently re-read `tasks/ET-063-...-execution-record.md` and `tasks/IR-079-...md` §7–§11: a real `subprocess.Popen` launch of the built `WAR Pro.exe` (never an import, never a monkeypatch of `sys.frozen`/`sys._MEIPASS`), a real OS-enumerable top-level window found by exact-PID match, a native `WM_CLOSE` delivered by handle, a clean exit at code `0` through the application's own unmodified `WM_DELETE_WINDOW`/`mainloop()` lifecycle, and (IR-079 §11, an evidence line ET-063 itself did not produce) an independent `Win32_Process`/`ParentProcessId` check confirming no child/descendant process is spawned. Reproduced four times total (ET-063's own two runs, IR-079's own two further runs), each with distinct PIDs and window handles. This is genuine OS-process-level evidence, categorically different in kind from ET-062's monkeypatched evidence — not merely "more of the same." |
+| Does this evidence exercise the full Import → Analysis → Committee → Report → Preview → Export workflow inside the frozen binary itself? | **No** — independently re-confirmed by reading `tests/test_desktop_app_windows_smoke.py`'s own scope (ET-063 Work Order §7): the smoke test launches the process, waits for the GUI window, and closes it. It does not select a file, trigger an analysis run, or exercise Export inside the frozen process. That workflow is verified only at source level, against the interpreter (ET-059/ET-061/ET-061-R1), not inside a frozen OS process. This is a real, disclosed scope boundary this cycle must state explicitly (§8 below), not something IR-079 or GOV-016 concealed — IR-079 §8's own "Frozen Resource-Resolution Finding" and K-2 already flag an adjacent, narrower version of this boundary (no direct `sys.frozen`/`sys._MEIPASS` read), but neither document states as plainly as this cycle now must that the full workflow was never driven inside the frozen process. |
+| Does RB-1's own original text, read literally, require the full workflow, or only the binary's own process lifecycle? | Independently re-read again: "Frozen binary end-to-end validation on a real PyInstaller `--onedir` build" — the object of "end-to-end" is the **binary's own lifecycle** (launch → run → exit), matching REQ-12215's own verbatim wording ("launch, run, exit"), not the application's business workflow. Read this way, ET-063/IR-079's evidence is a literal, direct match. Read the other way (full workflow, frozen), it would not be. This cycle adopts the literal reading, for the same reason IR-061 already drew that same distinction independently of this cycle. |
+| Does RB-1 require installer/distribution/checksum/release-artifact identity? | **No** — independently re-confirmed: RB-4 (checksum), RB-9 (Release Gate), RB-11 (push/tag/Release authorization) are separately named, separately tracked blockers (IR-058 §23), each still standing, untouched by GOV-016 and by this cycle. RB-1 has never, at any point in this Repository's history, been defined to include these. |
+
+**Independent determination, this cycle: RB-1's discharge is defensible on the Repository's own literal wording and its own prior IR-061 distinction, but the discharge as recorded by GOV-016 does not itself state, in the Catalog/Matrix text a future reader would see, that "frozen binary end-to-end" means process-lifecycle end-to-end and not full-workflow-inside-the-frozen-binary end-to-end. This cycle selects Ratified with Qualification, not plain Ratified, specifically to make that boundary explicit in the permanent record rather than leaving it recoverable only by reading IR-061, IR-079, and this Work Order together.**
+
+## 7. Future authorization rule (R-3)
+
+Stated for future cycles: when a governing instruction authorizes a governance-reconciliation Work Order (a "GOV-0XX cycle") whose trigger review already exists, complete, in the working tree but **uncommitted**, and that review was authored earlier in the *same* session/instruction as the GOV cycle itself, the agent SHALL NOT commit that review on its own disclosed judgment call, however well-reasoned or content-neutral. Instead the agent SHALL do one of:
+
+1. **Stop and ask** — surface the uncommitted review to the user in chat and request explicit authorization to commit it, before authoring the GOV Work Order; or
+2. **Wait for a separate instruction** — treat the review's own commit as a separate, later authorization step the user issues explicitly (matching how every predecessor cycle's trigger review — IR-058, IR-060, IR-064, IR-073, IR-075, IR-076 — was already committed in a prior, separate session/instruction before its citing GOV cycle's own authoring instruction ever began).
+
+This restores, rather than merely tolerates, the pattern every GOV cycle before GOV-016 followed. A disclosed judgment call, however transparent, is not a substitute for the explicit authorization this Repository's own established practice has consistently required for a file-committing action.
+
+## 8. Validation commands
+
+```
+git status --short
+git diff --check
+git diff --name-status
+.venv\Scripts\python.exe -m pip check
+.venv\Scripts\python.exe -m pytest -q
+```
+
+## 9. Definition of Done
+
+1. §5 and §6's independent re-derivations performed and recorded, not merely inherited from IR-080.
+2. IR-079-commit deviation ratification decision stated in the Execution Record, bounded exactly per R-2.
+3. RB-1 discharge ratification decision stated in the Execution Record, one of the four options in R-4, with the discharge-criterion boundary written out per R-5 if Ratified/Ratified with Qualification.
+4. Future authorization rule (§7) recorded in the Execution Record.
+5. RB-2 through RB-12 independently reconfirmed unaffected.
+6. Any Catalog/Matrix edit confined exactly to R-8's boundary; `desktop_app/`, `tests/`, `adr/`, `pyproject.toml`, `desktop_app.spec`, `war_pro/`, `evidence/`, `decision/`, `committee/`, `reports/`, and every pre-existing ET/IR/GOV document blob-identical to HEAD after this work.
+7. Full regression shows no new failure beyond the pre-existing, disclosed Catalog version-guard failure.
+8. `git diff --check` and `pip check` both clean.
+9. At most one local commit, containing only this Work Order, its Execution Record, and (if made) the minimal Catalog/Matrix edits, subject `docs(gov-017): ratify IR-079 commit and RB-1 discharge`. No push, no tag, no reset, no rebase, no amend, no history rewrite, `wheelhouse/` not staged.
+10. GOV-017 does not itself claim v0.3.0 release-ready, does not discharge or alter RB-2 through RB-12, and does not reopen ET-063, IR-078, IR-079, GOV-016, or IR-080.
+
+## Traceability
+
+GOV-017 (this Work Order); trigger: **IR-080** (organization-independent review of GOV-016, Approved with Observation, commit `a1df6f94d30234e98629bed4c7ead560d3373379`) §6 Finding 1, §11 Finding 2, §17 Remediation Recommendations 1–2; **IR-079** (organization-independent review of ET-063, unmodified, commit `1d1183a9293bbb6dca3d20505154c512288f518e`) — the commit under ratification review, not itself reopened; **GOV-016** (unmodified, commit `d91d2763907beaf33e54622049155e7a44bd8299`) — the cycle whose own disclosed judgment calls this cycle ratifies or qualifies, not itself reopened; **ET-063** (Closed, unmodified, commit `9894068d38044ebb1c5b1e10f44880747f64fee9`); IR-078 (unmodified); IR-058 (RB-1's own original definition, §23, unmodified); IR-061 (the "frozen binary end-to-end" vs. "complete user workflow" distinction this cycle relies on, unmodified); ADR-0012 (Accepted, unmodified) Phase K item 7, D7, D12; RCR-007 (Approved, unmodified) REQ-12213, REQ-12215; RB-1 (**Ratified with Qualification** by this cycle — see Execution Record); RB-2, RB-3, RB-4, RB-6, RB-7, RB-8, RB-9, RB-10, RB-11, RB-12 (**unaffected, unchanged, standing**, independently reconfirmed by this cycle); Security/SBOM, Release Candidate, checksum publication, code signing, push, tag, GitHub Release (**not started, not authorized, out of scope**).
