@@ -26,6 +26,7 @@ fake-root/fake-widget pattern ET-058's own suite already established.
 from __future__ import annotations
 
 import ast
+import subprocess
 import threading
 from pathlib import Path
 from typing import Any, Callable
@@ -2103,6 +2104,58 @@ def _et_061_execution_record() -> str:
     return ET_061_EXECUTION_RECORD.read_text(encoding="utf-8")
 
 
+# ET-061-R1's own commit and its parent -- immutable Git objects, not the Repository's
+# present-day HEAD. Both SHAs are independently recorded in the sealed IR-072 (organization
+# -independent review of ET-061-R1): "Object under review" and "HEAD (full SHA)" /
+# "HEAD parent" respectively. ET-064 (governance version-guard remediation) re-derived and
+# re-confirmed both by `git log --oneline --all` and `git log -1 --pretty=fuller` before
+# hardcoding them here; see the ET-064 Execution Record.
+ET_061_R1_COMMIT = "5f2c4c43eec99f18f4c0fda40515f2146909d17d"
+ET_061_R1_PARENT = "61c7c469e49b786d87e97bb1c522e6335201c985"
+
+
+def _git_blob_sha(rev: str, repo_relative_path: str) -> str:
+    """Read-only: the blob SHA of ``repo_relative_path`` inside the immutable commit ``rev``.
+
+    Uses ``git rev-parse <rev>:<path>``, which reads only the object database -- it never
+    touches the working tree or the index, and never depends on what HEAD currently is.
+    """
+
+    result = subprocess.run(
+        ["git", "rev-parse", f"{rev}:{repo_relative_path}"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, (
+        f"git rev-parse {rev}:{repo_relative_path} failed (exit {result.returncode}): "
+        f"{result.stderr.strip()}"
+    )
+    return result.stdout.strip()
+
+
+def _git_show_text(rev: str, repo_relative_path: str) -> str:
+    """Read-only: the full text of ``repo_relative_path`` inside the immutable commit ``rev``.
+
+    Uses ``git show <rev>:<path>``, which reads only the object database -- like
+    ``_git_blob_sha``, it never touches the working tree or the index and never depends on
+    the Repository's current HEAD.
+    """
+
+    result = subprocess.run(
+        ["git", "show", f"{rev}:{repo_relative_path}"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert result.returncode == 0, (
+        f"git show {rev}:{repo_relative_path} failed (exit {result.returncode}): "
+        f"{result.stderr.strip()}"
+    )
+    return result.stdout
+
+
 def test_et_061_evidence_no_longer_claims_req_12212_advancement() -> None:
     """IR-070 C-1: the mis-mapping must be explicitly corrected before GOV-013 ingests it."""
 
@@ -2159,13 +2212,33 @@ def test_req_12212_frozen_packaging_verified_but_no_build_or_dist_persists() -> 
 
 
 def test_the_requirements_catalog_and_traceability_matrix_are_untouched_by_et_061_r1() -> None:
-    """Catalog/Matrix reconciliation is GOV-013's job, explicitly out of ET-061-R1's scope."""
+    """Catalog/Matrix reconciliation is GOV-013's job, explicitly out of ET-061-R1's scope.
 
-    catalog = REQUIREMENTS_CATALOG.read_text(encoding="utf-8")
-    matrix = TRACEABILITY_MATRIX.read_text(encoding="utf-8")
+    The invariant ET-061-R1's own Work Order (C-G4) and Execution Record (A-9) established is
+    that ET-061-R1's own *commit* left the Requirements Catalog and Traceability Matrix
+    byte-identical -- not that the Repository's present-day files must stay frozen at
+    ET-061-R1-era content forever. This test therefore compares the two immutable commit
+    objects directly (ET_061_R1_PARENT vs ET_061_R1_COMMIT), never the Repository's current
+    HEAD or working tree, so it keeps validating the same fact after every later, legitimate
+    Catalog/Matrix update (GOV-013 onward) instead of failing on each one.
+    """
 
-    assert "| Version | 1.14.0 |" in catalog
-    assert "REQ-12212, and REQ-12214..12217 remain **not implemented**" in catalog
-    assert "REQ-12212, and REQ-12214..12217 remain **not implemented**" in matrix
-    for text in (catalog, matrix):
-        assert "ET-061-R1" not in text
+    catalog_path = REQUIREMENTS_CATALOG.relative_to(ROOT).as_posix()
+    matrix_path = TRACEABILITY_MATRIX.relative_to(ROOT).as_posix()
+
+    for label, path in (("Requirements Catalog", catalog_path), ("Traceability Matrix", matrix_path)):
+        before = _git_blob_sha(ET_061_R1_PARENT, path)
+        after = _git_blob_sha(ET_061_R1_COMMIT, path)
+        assert before == after, (
+            f"ET-061-R1's own commit {ET_061_R1_COMMIT} changed the {label} "
+            f"({path}): blob {before} -> {after}. ET-061-R1 Work Order C-G4 and Execution "
+            f"Record A-9 require this file to be byte-identical across that commit."
+        )
+
+    for label, path in (("Requirements Catalog", catalog_path), ("Traceability Matrix", matrix_path)):
+        historical_text = _git_show_text(ET_061_R1_COMMIT, path)
+        assert "ET-061-R1" not in historical_text, (
+            f"the {label} as it existed at ET-061-R1's own commit {ET_061_R1_COMMIT} already "
+            f"names ET-061-R1 -- a file ET-061-R1 left untouched cannot legitimately cite "
+            f"ET-061-R1's own, not-yet-created identifier."
+        )
