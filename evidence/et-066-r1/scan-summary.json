@@ -1,0 +1,34 @@
+{
+  "contract_version": "et-066-r1/scan-summary-1.0",
+  "predecessor": "ET-066 (Stop Condition Triggered — halted, not Closed; see evidence/et-066/, untouched by this task)",
+  "sbom_generated": true,
+  "sbom_generation_method": {
+    "tool": "syft.exe v1.44.0",
+    "command": "syft.exe file:<requirements.txt> -o json",
+    "note_on_manifest_filename": "The Evidence-Contract manifest 'packaging-time-dependencies.txt' is not recognized by Syft's python-package-cataloger by filename pattern (confirmed experimentally: both 'file:' and 'dir:' scans of that exact filename yield 0 artifacts). A byte-identical companion file 'requirements.txt' (same SHA-256: e50b25fa8f7826e9087d062a24ea7d4dcec374c9a09adbdd6ce83bfdfbb4b272) was created in this same evidence directory solely so Syft's filename-based cataloger recognizes it, and was fed to Syft instead. This deviation from the literal ET-066 Work Order plan was disclosed to and explicitly authorized by the Product Owner (chat decision 'A') before being applied.",
+    "artifacts_found": 7,
+    "artifacts_match_manifest": true
+  },
+  "grype_scan_executed": true,
+  "grype_scan_method": {
+    "tool": "grype.exe v0.112.0",
+    "command": "grype.exe sbom:<packaging-time-dependencies.sbom.json> -o json",
+    "db_freshness_override_applied": "GRYPE_DB_MAX_ALLOWED_BUILT_AGE=336h0m0s, per explicit Product Owner §4.6 Reuse Authorization (see tool-and-db-status.json)",
+    "exit_code": 0
+  },
+  "matches": [],
+  "matches_count": 0,
+  "reason": "Product Owner explicitly authorized §4.6 reuse of the hash-identical, calendar-stale Grype/Syft/vulnerability-database assets. Identity was independently re-verified; the freshness policy was overridden via a disclosed, bounded environment variable at scan time only (no download, update, or acquisition). The scan then executed to completion offline with zero vulnerability matches against the seven-package packaging-time closure.",
+  "prohibited_claims_confirmed_not_made": [
+    "v0.3.0 secure",
+    "release-safe",
+    "release-ready",
+    "RB-6 discharged",
+    "RB-7 discharged",
+    "RB-10 discharged",
+    "REQ-12216 unqualifiedly implemented",
+    "frozen binary reviewed",
+    "release artifact reviewed"
+  ],
+  "permitted_completion_language_used": "packaging-time dependency offline scan completed; packaging-time dependency SBOM produced; engineering evidence complete; REQ-12216 engineering evidence completed; governance reconciliation and release verification remain pending."
+}

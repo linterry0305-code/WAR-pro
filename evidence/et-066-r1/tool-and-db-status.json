@@ -1,0 +1,91 @@
+{
+  "contract_version": "et-066-r1/tool-and-db-status-1.0",
+  "asset_store_root": "C:\\Users\\\u6797\u8c50\u98c0\\Documents\\Codex\\war-pro-security-assets-et033",
+  "environment_no_scan": {
+    "GRYPE_DB_AUTO_UPDATE": "false",
+    "GRYPE_CHECK_FOR_APP_UPDATE": "false",
+    "SYFT_CHECK_FOR_APP_UPDATE": "false",
+    "GRYPE_DB_CACHE_DIR": "C:\\Users\\\u6797\u8c50\u98c0\\Documents\\Codex\\war-pro-security-assets-et033\\db"
+  },
+  "identity_verification": {
+    "grype_executable_sha256": {
+      "observed": "752108b8dbf71be11dc5620e6d419caff1b4e71a0f92d9a7d35acabe725c907a",
+      "expected_et033_et034_et066": "752108b8dbf71be11dc5620e6d419caff1b4e71a0f92d9a7d35acabe725c907a",
+      "match": true
+    },
+    "syft_executable_sha256": {
+      "observed": "9ac06a6fa07f9d083ac2a8f96f06f54ab4a75840f2331b5d6077d9cf85268e52",
+      "expected_et033_et034_et066": "9ac06a6fa07f9d083ac2a8f96f06f54ab4a75840f2331b5d6077d9cf85268e52",
+      "match": true
+    },
+    "grype_db_sha256": {
+      "observed": "b1c93f49f0bf15ed9c466e2197c22f7be95fba8b841d74e42d85867effafcdbd",
+      "expected_et033_et034_et066": "b1c93f49f0bf15ed9c466e2197c22f7be95fba8b841d74e42d85867effafcdbd",
+      "match": true
+    },
+    "db_source_checksum": {
+      "observed": "sha256:4089fed48894694510d7e5e2f7b9c261bc636eae459ae881f479a2e61c946046",
+      "expected_et033": "sha256:4089fed48894694510d7e5e2f7b9c261bc636eae459ae881f479a2e61c946046",
+      "match": true
+    },
+    "note": "All three hashes independently recomputed from the actual asset-store files this session (not copied from any prior evidence record)."
+  },
+  "raw_tool_output": {
+    "grype_version_-o_json": {
+      "application": "grype",
+      "version": "0.112.0",
+      "gitDescription": "v0.112.0",
+      "syftVersion": "v1.44.0",
+      "supportedDbSchema": 6,
+      "platform": "windows/amd64"
+    },
+    "syft_version_-o_json": {
+      "application": "syft",
+      "version": "1.44.0",
+      "gitDescription": "v1.44.0",
+      "schemaVersion": "16.1.3",
+      "platform": "windows/amd64"
+    },
+    "grype_db_status_no_override_-o_json": {
+      "schemaVersion": "v6.1.9",
+      "built": "2026-07-23T07:03:49Z",
+      "checked_at": "2026-08-05T07:45:26Z",
+      "computed_age": "13 days, 0:49:41 (~312.83 hours)",
+      "valid": false,
+      "error": "the vulnerability database was built 1 week ago (max allowed age is 5 days)",
+      "command_exit_code": 1
+    },
+    "grype_db_status_with_override": {
+      "override_applied": "GRYPE_DB_MAX_ALLOWED_BUILT_AGE=336h0m0s",
+      "override_rationale": "336h (14 days) is a disclosed, bounded value chosen to exceed the DB's actual measured age (~312.83h) with a small explicit margin, rather than disabling the age check entirely (GRYPE_DB_VALIDATE_AGE=false was not used, to keep the override auditable and bounded).",
+      "valid_under_override": true,
+      "no_download_or_update_performed": true
+    }
+  },
+  "version_and_schema_check": {
+    "grype_version": { "observed": "0.112.0", "expected": "0.112.0", "match": true },
+    "syft_version": { "observed": "1.44.0", "expected": "1.44.0", "match": true },
+    "db_schema_version": { "observed": "v6.1.9", "expected": "v6.1.9", "match": true },
+    "db_build_time": { "observed": "2026-07-23T07:03:49Z", "expected": "2026-07-23T07:03:49Z", "match": true }
+  },
+  "product_owner_reuse_authorization_et067_section_4_6": {
+    "recorded_verbatim_from_user_message": true,
+    "decision": "Path B — reuse the existing hash-identical, aged Grype/Syft/vulnerability-database assets under ET-067 \u00a74.6, rather than performing a \u00a74.8 Refresh.",
+    "authorizing_party": "Product Owner (user, this conversation)",
+    "authorization_timestamp_session_date": "2026-08-05",
+    "stated_rationale": [
+      "Identity has already been independently verified.",
+      "SHA-256 chain remains intact.",
+      "No corruption or publisher mismatch exists.",
+      "The only prior Stop Condition was the database freshness policy.",
+      "ET-067 established the formal governance mechanism for this exact scenario.",
+      "IR-090 organization-independently approved that governance."
+    ],
+    "explicit_disclosure": "This is the first operational exercise of ET-067 \u00a74.6 in this Repository, consistent with IR-090 \u00a713/\u00a716/\u00a717's own statement that the mechanism had not yet been exercised by any real future ET.",
+    "mechanism_used_to_effect_reuse": "GRYPE_DB_MAX_ALLOWED_BUILT_AGE=336h0m0s environment override at scan time (no download, no update, no acquisition, no network access)."
+  },
+  "finding": {
+    "summary": "All identity checks continue to match ET-033/034/066 recorded evidence exactly, independently reconfirmed this session. The database remains, in calendar terms, past Grype's default 5-day freshness threshold (~312.83h observed vs 120h default). Per the Product Owner's explicit, disclosed \u00a74.6 judgment call, a bounded 336h override was applied at scan time only, and the offline scan was executed.",
+    "classification": "disclosed \u00a74.6 reuse judgment call, not a hash mismatch, not corruption, not an identity discrepancy, not an undisclosed override"
+  }
+}

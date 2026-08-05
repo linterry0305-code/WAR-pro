@@ -1,0 +1,15 @@
+{
+  "contract_version": "et-066-r1/sha256-1.0",
+  "files": {
+    "packaging-time-dependencies.txt": "e50b25fa8f7826e9087d062a24ea7d4dcec374c9a09adbdd6ce83bfdfbb4b272",
+    "requirements.txt": "e50b25fa8f7826e9087d062a24ea7d4dcec374c9a09adbdd6ce83bfdfbb4b272",
+    "packaging-time-dependency-inventory.json": "32edd960cc22e1ebc529f0fe804d29e6df9580e5b6f4167a0f7bab0df854b82c",
+    "packaging-time-dependencies.sbom.json": "699bfaae27515609c43670440c624c6ff3686798ceaacd839a86d1360e87abb6",
+    "packaging-time-dependencies.grype.json": "74e9255bbbe47bb826d64f50e727d1fe70c9453ef24f32f1aad317450a689201",
+    "provenance.json": "82d895efe9ab39015ea3b971f49657cd19347630fb19f4bb0981e8f956fa9aec",
+    "tool-and-db-status.json": "65603e98418d9dc2986c3aabee4686a1de1a031d7325410ea86b19770a22fc39",
+    "scan-summary.json": "69dcfceec28c9ba74fdce69270a792b8ca2a7e154f8805827bf6af3527e6ca5f",
+    "execution.json": "d8d3e0e061747a7663bdc618f32bf8cd053989537f6be0881ad7ee4346490b79"
+  },
+  "note": "requirements.txt is a byte-identical companion to packaging-time-dependencies.txt (same hash), created solely for Syft filename recognition; packaging-time-dependencies.txt remains the canonical Evidence-Contract manifest. This file's own hash is not self-referential, consistent with ET-066's precedent."
+}

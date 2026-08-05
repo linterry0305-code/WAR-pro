@@ -1,0 +1,21 @@
+{
+  "contract_version": "et-066-r1/execution-1.0",
+  "steps": [
+    { "n": 1, "step": "Reconstruct repository baseline (HEAD, branch, origin/main, tags, working-tree status) via fresh git commands", "status": "executed", "result": "clean except pre-existing untracked wheelhouse/" },
+    { "n": 2, "step": "Independently recompute SHA-256 of grype.exe, syft.exe, vulnerability.db", "status": "executed", "result": "all three match ET-033/034/066 recorded values" },
+    { "n": 3, "step": "Record Product Owner §4.6 Reuse Authorization (Path B) exactly as stated in chat", "status": "executed", "result": "recorded verbatim in tool-and-db-status.json" },
+    { "n": 4, "step": "Re-verify seven-package closure against .venv metadata (pip show, dist-info METADATA hashes, pip check)", "status": "executed", "result": "all seven packages and hashes unchanged from ET-066; pip check clean" },
+    { "n": 5, "step": "Write packaging-time-dependencies.txt manifest", "status": "executed", "result": "SHA-256 e50b25fa...bfdfbb4b272, byte-identical to ET-066's manifest" },
+    { "n": 6, "step": "Run syft.exe file:<manifest> -o json", "status": "executed, failed acceptance", "result": "exit 0 but 0 artifacts found — manifest filename not recognized by Syft's python-package-cataloger" },
+    { "n": 7, "step": "Diagnose filename-recognition issue via scratchpad experiments (outside repository, no repo files touched)", "status": "executed", "result": "confirmed Syft requires a recognized filename (e.g. requirements.txt); content-based sniffing does not occur for either file: or dir: source types" },
+    { "n": 8, "step": "Halt and disclose finding to Product Owner; present two remediation options (A: byte-identical companion file, B: revise Evidence Contract via GOV process first)", "status": "executed", "result": "Product Owner selected option A" },
+    { "n": 9, "step": "Create byte-identical companion file requirements.txt in evidence/et-066-r1/, verify hash equality", "status": "executed", "result": "SHA-256 identical to packaging-time-dependencies.txt" },
+    { "n": 10, "step": "Run syft.exe file:<requirements.txt> -o json -> packaging-time-dependencies.sbom.json", "status": "executed", "result": "exit 0, 7 artifacts, exact match to manifest package set" },
+    { "n": 11, "step": "Check grype db status without override", "status": "executed", "result": "valid:false, built ~312.83h ago (>120h default), exit 1 — confirms Stop Condition still applies absent an explicit override" },
+    { "n": 12, "step": "Apply disclosed, bounded override GRYPE_DB_MAX_ALLOWED_BUILT_AGE=336h0m0s and run grype.exe sbom:<SBOM> -o json -> packaging-time-dependencies.grype.json", "status": "executed", "result": "exit 0, db reported valid under override, matches: []" },
+    { "n": 13, "step": "Run regression: pytest -q, pip check, git diff --check", "status": "executed", "result": "557 passed / 7 skipped / 0 failed; pip check clean; git diff --check clean" },
+    { "n": 14, "step": "Assemble full evidence set under evidence/et-066-r1/", "status": "executed", "result": "9 files present (7 from original Evidence Contract + requirements.txt companion, disclosed)" },
+    { "n": 15, "step": "Write Execution Record and session-level IR", "status": "executed", "result": "see tasks/ET-066-R1-*" },
+    { "n": 16, "step": "Evaluate commit gate", "status": "not executed", "result": "no git commit performed in this session; awaiting explicit Product Owner instruction to commit, per this Repository's commit-policy discipline and standing git-safety practice" }
+  ]
+}

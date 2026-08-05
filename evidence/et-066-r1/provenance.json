@@ -1,0 +1,30 @@
+{
+  "contract_version": "et-066-r1/provenance-1.0",
+  "repository_root": "C:\\Users\\\u6797\u8c50\u98c0\\Desktop\\\u9078\u80a1\u6e2c\u8a66\\wuzhi-invest-skill",
+  "branch": "main",
+  "head_sha": "05dc4eb5c88b1685c99da5de4ed1e5b6f6b3c09b",
+  "head_subject": "docs(ir-090): independently review ET-067 lifecycle strategy",
+  "head_parent": "63f662b01e62cf9e88003016c7d1bdde7aa6c1a3",
+  "origin_main": "e8e906ec94ffb15f0606f0400c67a2b3685e8c35",
+  "ahead_behind_origin_main": "47 ahead / 0 behind",
+  "working_tree_status_short_before_execution": ["?? wheelhouse/"],
+  "working_tree_status_short_after_execution": ["?? evidence/et-066-r1/", "?? wheelhouse/"],
+  "tags": ["v0.1.0", "v0.2.0"],
+  "python_version": ".venv/Scripts/python.exe -V => Python 3.14.2",
+  "windows_platform": "Windows 11 Home, build 10.0.26200",
+  "pyinstaller_version": "6.21.0",
+  "desktop_app_spec_sha256": "b72d97b8b03502d2d23671f81f0d68be1078e982ca512222a55535dd3c2fd7dc",
+  "session_date": "2026-08-05",
+  "predecessor_task": {
+    "et": "ET-066",
+    "outcome": "Stop Condition Triggered — halted, not Closed",
+    "review": "IR-088 (session-level, no blocking condition, does not resolve reuse-vs-refresh question)",
+    "evidence_directory": "evidence/et-066/ (untouched by this task; preserved as historical record)"
+  },
+  "governing_strategy": {
+    "et": "ET-067 — Security Asset Lifecycle Strategy",
+    "review": "IR-090 (organization-independent, APPROVED, no Defect, no remediation required)",
+    "clause_exercised": "\u00a74.6 Reuse Authorization (first real exercise, per IR-090 \u00a713/\u00a717 residual item)"
+  },
+  "notes": "All values re-derived directly from git objects, .venv metadata, and local file hashing in this session; none carried over from any prior session, transcript, or completion summary."
+}
