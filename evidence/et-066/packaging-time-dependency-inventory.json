@@ -1,0 +1,93 @@
+{
+  "contract_version": "et-066/inventory-1.0",
+  "generated_from": "installed .venv package metadata (pip show + dist-info METADATA/RECORD), read-only",
+  "repository_head_sha": "9d6dd9cf71b63bd033131ce73e207433bddf6de1",
+  "python_version": "3.14.2",
+  "platform": "windows/amd64 (Windows 11 Home 10.0.26200)",
+  "pyinstaller_version": "6.21.0",
+  "desktop_app_spec_sha256": "b72d97b8b03502d2d23671f81f0d68be1078e982ca512222a55535dd3c2fd7dc",
+  "packages": [
+    {
+      "name": "pyinstaller",
+      "version": "6.21.0",
+      "classification": "direct",
+      "parent": null,
+      "environment_marker": null,
+      "requires": ["altgraph", "packaging>=22.0", "pefile>=2022.5.30; sys_platform == 'win32'", "pyinstaller-hooks-contrib>=2026.6", "pywin32-ctypes>=0.2.1; sys_platform == 'win32'", "setuptools>=42.0.0"],
+      "metadata_location": ".venv/Lib/site-packages/pyinstaller-6.21.0.dist-info/METADATA",
+      "metadata_sha256": "5acfe668c0d37ca97f3234f3f025ed24962f662221fec20d20c9166d154548e2",
+      "wheel_distribution_identity": "not independently confirmable from local install metadata (no direct_url.json present in dist-info; no matching entry in local pip cache); hash binding uses installed METADATA/RECORD digests instead"
+    },
+    {
+      "name": "altgraph",
+      "version": "0.17.5",
+      "classification": "transitive",
+      "parent": "pyinstaller",
+      "environment_marker": null,
+      "requires": [],
+      "metadata_location": ".venv/Lib/site-packages/altgraph-0.17.5.dist-info/METADATA",
+      "metadata_sha256": "dc60641dba229a3aef09f764f562c38d908b930c92615af2e626af31d6ff19b5",
+      "wheel_distribution_identity": "not independently confirmable from local install metadata (no direct_url.json present)"
+    },
+    {
+      "name": "packaging",
+      "version": "26.2",
+      "classification": "transitive",
+      "parent": "pyinstaller, pyinstaller-hooks-contrib",
+      "note": "also independently required by pytest (excluded from this ET's scope); included here solely because it is pyinstaller's own transitive dependency",
+      "environment_marker": null,
+      "requires": [],
+      "metadata_location": ".venv/Lib/site-packages/packaging-26.2.dist-info/METADATA",
+      "metadata_sha256": "4f9cbcd7933415a4793f7767c98a2b6a512c823fc81c87337815705f230ecabf",
+      "wheel_distribution_identity": "not independently confirmable from local install metadata (no direct_url.json present)"
+    },
+    {
+      "name": "pefile",
+      "version": "2024.8.26",
+      "classification": "transitive",
+      "parent": "pyinstaller",
+      "environment_marker": "sys_platform == 'win32' (satisfied in this environment)",
+      "requires": [],
+      "metadata_location": ".venv/Lib/site-packages/pefile-2024.8.26.dist-info/METADATA",
+      "metadata_sha256": "8ad83a5f8659e8da6eeaabf2dafa0eebb8c05832a3def16a5db4dd0d52e72474",
+      "wheel_distribution_identity": "not independently confirmable from local install metadata (no direct_url.json present)"
+    },
+    {
+      "name": "pyinstaller-hooks-contrib",
+      "version": "2026.6",
+      "classification": "transitive",
+      "parent": "pyinstaller",
+      "environment_marker": null,
+      "requires": ["packaging>=22.0"],
+      "metadata_location": ".venv/Lib/site-packages/pyinstaller_hooks_contrib-2026.6.dist-info/METADATA",
+      "metadata_sha256": "ed6d46645fc409648ac6ed04d68b62cce72a6c9852c2ec6655d169f58a372954",
+      "wheel_distribution_identity": "not independently confirmable from local install metadata (no direct_url.json present)"
+    },
+    {
+      "name": "pywin32-ctypes",
+      "version": "0.2.3",
+      "classification": "transitive",
+      "parent": "pyinstaller",
+      "environment_marker": "sys_platform == 'win32' (satisfied in this environment)",
+      "requires": [],
+      "metadata_location": ".venv/Lib/site-packages/pywin32_ctypes-0.2.3.dist-info/METADATA",
+      "metadata_sha256": "1e3767d3faff4d5b9c347160883831098d1f25acf4306b02c9acdcc6bfb5883b",
+      "wheel_distribution_identity": "not independently confirmable from local install metadata (no direct_url.json present)"
+    },
+    {
+      "name": "setuptools",
+      "version": "83.0.0",
+      "classification": "transitive",
+      "parent": "pyinstaller",
+      "environment_marker": null,
+      "requires": [],
+      "metadata_location": ".venv/Lib/site-packages/setuptools-83.0.0.dist-info/METADATA",
+      "metadata_sha256": "26e45e90de763c6938d93d1df2ecd6782a0f1514d41cbd22ebef4e0ab6475771",
+      "wheel_distribution_identity": "not independently confirmable from local install metadata (no direct_url.json present)"
+    }
+  ],
+  "closure_verification": "pip show pyinstaller Requires-line enumerates exactly altgraph, packaging, pefile, pyinstaller-hooks-contrib, pywin32-ctypes, setuptools; pip check reports no broken requirements; the seven-entry set is closed (no further transitive expansion) and matches the fixed scope exactly",
+  "prior_provenance_reference_not_reverified_this_session": {
+    "note": "ET-062/IR-075 recorded an externally-verified PyPI publisher SHA-256 for the pyinstaller-6.21.0-py3-none-win_amd64.whl wheel (7fae06c494ce0ebfe6bd3055c0e409def884f63af2e3705d06bd431ad9237fc7). This session did not re-fetch that value (no network access authorized) and cites it only as historical context, not as fresh evidence."
+  }
+}

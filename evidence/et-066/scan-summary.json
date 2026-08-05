@@ -1,0 +1,21 @@
+{
+  "contract_version": "et-066/scan-summary-1.0",
+  "sbom_generated": false,
+  "grype_scan_executed": false,
+  "reason": "Stop Condition triggered at the tool/DB integrity verification stage (see tool-and-db-status.json 'finding'), before the Syft SBOM-generation step or the Grype vulnerability-scan step of the canonical pipeline was reached.",
+  "matches": null,
+  "matches_note": "not applicable — no Grype scan was run against any SBOM this session",
+  "engineering_evidence_state": "packaging-time dependency inventory and manifest completed and verified (packaging-time-dependencies.txt, packaging-time-dependency-inventory.json); SBOM and vulnerability-scan evidence not produced",
+  "requirement_claim": "REQ-12216 engineering evidence NOT completed; this ET is Stopped, not Closed",
+  "prohibited_claims_confirmed_not_made": [
+    "v0.3.0 secure",
+    "release-safe",
+    "release-ready",
+    "RB-6 discharged",
+    "RB-7 discharged",
+    "RB-10 discharged",
+    "REQ-12216 unqualifiedly implemented",
+    "frozen binary reviewed",
+    "release artifact reviewed"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "contract_version": "et-066/execution-1.0",
+  "outcome": "Stop Condition Triggered",
+  "steps_performed": [
+    {
+      "step": "Repository baseline reconstruction",
+      "result": "pass",
+      "detail": "HEAD 9d6dd9cf71b63bd033131ce73e207433bddf6de1, working tree clean except pre-existing '?? wheelhouse/' (12 untracked wheel files); no other stop-triggering dirt found"
+    },
+    {
+      "step": "Governance document verbatim re-check",
+      "result": "pass",
+      "detail": "RCR-007 REQ-12216, ADR-0012 D5 and Phase K Step 8 ('Security and SBOM'), IR-058 RB-6/RB-7, GOV-019/IR-087 RB-10 all re-read directly from their source files and match the Work Order's citations verbatim"
+    },
+    {
+      "step": "Seven-package packaging-time closure fresh validation against .venv metadata",
+      "result": "pass",
+      "detail": "pip show + dist-info METADATA for all seven packages confirms the exact fixed scope, closed dependency set, no unexpected additional transitive package; see packaging-time-dependency-inventory.json"
+    },
+    {
+      "step": "Packaging-time manifest creation",
+      "result": "produced",
+      "detail": "packaging-time-dependencies.txt written; deterministic ordering; exactly seven pinned entries"
+    },
+    {
+      "step": "External tool/DB integrity (hash/version/schema) verification",
+      "result": "pass",
+      "detail": "grype.exe, syft.exe, vulnerability.db SHA-256 and versions all match ET-033/ET-034 recorded evidence exactly; see tool-and-db-status.json"
+    },
+    {
+      "step": "External DB validity/freshness check (grype db status)",
+      "result": "FAIL — Stop Condition",
+      "detail": "grype reports valid:false, 'the vulnerability database was built 1 week ago (max allowed age is 5 days)'; database is ~13 days old at session date 2026-08-05; not a hash mismatch or corruption; see tool-and-db-status.json 'finding'"
+    },
+    {
+      "step": "Product Owner escalation",
+      "result": "decision obtained",
+      "detail": "presented as an explicit in-chat choice: halt (Stop Condition) vs. disclosed override of grype's max-allowed-age check; Product Owner selected halt"
+    },
+    {
+      "step": "Syft SBOM generation",
+      "result": "not executed",
+      "detail": "pipeline halted before this stage per Product Owner decision"
+    },
+    {
+      "step": "Grype vulnerability scan",
+      "result": "not executed",
+      "detail": "pipeline halted before this stage per Product Owner decision"
+    },
+    {
+      "step": "Evidence file production",
+      "result": "partial",
+      "detail": "packaging-time-dependencies.txt, packaging-time-dependency-inventory.json, tool-and-db-status.json, provenance.json, scan-summary.json, execution.json, sha256.json produced; packaging-time-dependencies.sbom.json and packaging-time-dependencies.grype.json NOT produced (no scan ran)"
+    }
+  ],
+  "final_working_tree_check": "git status --short after all evidence-file writes must show only: '?? wheelhouse/' plus the newly added, untracked 'evidence/et-066/' files and the three new 'tasks/' files — no modification to any pre-existing tracked file",
+  "commit_made": false,
+  "push_tag_made": false,
+  "network_access_made": false,
+  "tool_or_db_update_made": false,
+  "package_install_upgrade_removal_made": false
+}

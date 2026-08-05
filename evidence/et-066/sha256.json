@@ -1,0 +1,24 @@
+{
+  "contract_version": "et-066/sha256-1.0",
+  "evidence_files": {
+    "packaging-time-dependencies.txt": "e50b25fa8f7826e9087d062a24ea7d4dcec374c9a09adbdd6ce83bfdfbb4b272",
+    "packaging-time-dependency-inventory.json": "4befc5c21df9a374562142b051e74382a07aa7c6638fdc76d77ca0653c2a5915",
+    "tool-and-db-status.json": "ba26761788f53fa8bb81d9e9b1030872138f1dab94b51ba1d623176bb8075dfe",
+    "provenance.json": "0a293853d644b68f22a09f22b7b219b4b3fee5595eb1128811319a30c87de888",
+    "scan-summary.json": "891025868dc36cab61533fff79d72a92e34e8d0b70d3df06f45f10e398d30005",
+    "execution.json": "889c3ebf5178d367feeb8e9fb1c785233bcf8d3a2f56931a31178313457c5cde"
+  },
+  "not_produced": [
+    "packaging-time-dependencies.sbom.json",
+    "packaging-time-dependencies.grype.json"
+  ],
+  "external_asset_hashes_referenced": {
+    "grype.exe": "752108b8dbf71be11dc5620e6d419caff1b4e71a0f92d9a7d35acabe725c907a",
+    "syft.exe": "9ac06a6fa07f9d083ac2a8f96f06f54ab4a75840f2331b5d6077d9cf85268e52",
+    "vulnerability.db": "b1c93f49f0bf15ed9c466e2197c22f7be95fba8b841d74e42d85867effafcdbd"
+  },
+  "repository_asset_hashes_referenced": {
+    "desktop_app.spec": "b72d97b8b03502d2d23671f81f0d68be1078e982ca512222a55535dd3c2fd7dc"
+  },
+  "note": "This file is not self-referential (its own hash is not listed) and was computed after all other evidence files were finalized."
+}
