@@ -1,0 +1,71 @@
+213 INFO: PyInstaller: 6.21.0, contrib hooks: 2026.6
+214 INFO: Python: 3.14.2
+278 INFO: Platform: Windows-11-10.0.26200-SP0
+279 INFO: Python environment: C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-skill\.venv
+285 INFO: Removing temporary files and cleaning cache in C:\Users\林豐穎\AppData\Local\pyinstaller
+288 INFO: Module search paths (PYTHONPATH):
+['C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill',
+ 'C:\\Users\\林豐穎\\AppData\\Local\\Python\\pythoncore-3.14-64\\python314.zip',
+ 'C:\\Users\\林豐穎\\AppData\\Local\\Python\\pythoncore-3.14-64\\DLLs',
+ 'C:\\Users\\林豐穎\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib',
+ 'C:\\Users\\林豐穎\\AppData\\Local\\Python\\pythoncore-3.14-64',
+ 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\.venv',
+ 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\.venv\\Lib\\site-packages',
+ 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill']
+845 INFO: Appending 'datas' from .spec
+845 INFO: checking Analysis
+846 INFO: Building Analysis because Analysis-00.toc is non existent
+846 INFO: Looking for Python shared library...
+846 INFO: Using Python shared library: C:\Users\林豐穎\AppData\Local\Python\pythoncore-3.14-64\python314.dll
+846 INFO: Running Analysis Analysis-00.toc
+846 INFO: Target bytecode optimization level: 0
+846 INFO: Initializing module dependency graph...
+848 INFO: Initializing module graph hook caches...
+883 INFO: Analyzing modules for base_library.zip ...
+3627 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+4418 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+4928 INFO: Processing standard module hook 'hook-math.py' from 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+5221 INFO: Processing standard module hook 'hook-difflib.py' from 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+5269 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+12159 INFO: Caching module dependency graph...
+12185 INFO: Analyzing C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-skill\desktop_app\__main__.py
+12303 INFO: Processing pre-find-module-path hook 'hook-tkinter.py' from 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+12306 INFO: TclTkInfo: initializing cached Tcl/Tk info...
+12935 INFO: Processing standard module hook 'hook-_tkinter.py' from 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+13135 INFO: Processing module hooks (post-graph stage)...
+13137 INFO: Processing standard module hook 'hook-_tkinter.py' from 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+13145 INFO: Performing binary vs. data reclassification (931 entries)
+31437 INFO: Looking for ctypes DLLs
+31441 INFO: Analyzing run-time hooks ...
+31442 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+31456 INFO: Including run-time hook 'pyi_rth__tkinter.py' from 'C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+31483 INFO: Creating base_library.zip...
+31500 INFO: Looking for dynamic libraries
+31805 INFO: Extra DLL search directories (AddDllDirectory): []
+31805 INFO: Extra DLL search directories (PATH): []
+32202 INFO: Warnings written to C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-release-staging\v0.3.0\build\desktop_app\warn-desktop_app.txt
+32217 INFO: Graph cross-reference written to C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-release-staging\v0.3.0\build\desktop_app\xref-desktop_app.html
+32294 INFO: checking PYZ
+32294 INFO: Building PYZ because PYZ-00.toc is non existent
+32295 INFO: Building PYZ (ZlibArchive) C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-release-staging\v0.3.0\build\desktop_app\PYZ-00.pyz
+32399 INFO: Building PYZ (ZlibArchive) C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-release-staging\v0.3.0\build\desktop_app\PYZ-00.pyz completed successfully.
+32407 INFO: checking PKG
+32408 INFO: Building PKG because PKG-00.toc is non existent
+32408 INFO: Building PKG (CArchive) WAR Pro.pkg
+32452 INFO: Building PKG (CArchive) WAR Pro.pkg completed successfully.
+32453 INFO: Bootloader C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-skill\.venv\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+32453 INFO: checking EXE
+32453 INFO: Building EXE because EXE-00.toc is non existent
+32453 INFO: Building EXE from EXE-00.toc
+32454 INFO: Copying bootloader EXE to C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-release-staging\v0.3.0\build\desktop_app\WAR Pro.exe
+32651 INFO: Copying icon to EXE
+32749 INFO: Copying 0 resources to EXE
+32749 INFO: Embedding manifest in EXE
+32863 INFO: Appending PKG archive to EXE
+32951 INFO: Fixing EXE headers
+33394 INFO: Building EXE from EXE-00.toc completed successfully.
+33401 INFO: checking COLLECT
+33401 INFO: Building COLLECT because COLLECT-00.toc is non existent
+33401 INFO: Building COLLECT COLLECT-00.toc
+35284 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+35297 INFO: Build complete! The results are available in: C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-release-staging\v0.3.0\dist

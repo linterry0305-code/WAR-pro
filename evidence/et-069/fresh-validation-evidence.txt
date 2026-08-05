@@ -1,0 +1,66 @@
+# ET-069 Fresh Validation Evidence
+# All checks re-run in this session, after the build/freeze/handoff/smoke steps,
+# immediately before authoring the Execution Record and before any commit.
+
+## pytest -q -p no:cacheprovider
+557 passed, 7 skipped, 2 warnings in 3.56s
+(warnings: pre-existing jsonschema.RefResolver DeprecationWarning in
+tests/test_knowledge_repository_runtime.py:7, unrelated to this ET)
+Matches the baseline independently confirmed by GOV-020 §12, IR-093 §10, and
+ET-068 Execution Record §6 exactly. No deviation.
+
+## pip check
+.venv/Scripts/python.exe -m pip check
+=> No broken requirements found.
+
+## git diff --check
+=> clean, exit 0
+
+## HEAD drift check (before build vs. after all evidence written)
+Before: 3f5513ee172ea64b590c741c43d845508a9717f6
+After:  3f5513ee172ea64b590c741c43d845508a9717f6
+=> No drift.
+
+## Prohibited-file check
+git diff --name-only -- desktop_app desktop_app.spec war_pro pyproject.toml adr \
+  "tasks/RCR-*" spec/04-requirements-catalog.md spec/governance/traceability-matrix.md \
+  config schemas tests wheelhouse release-readiness-checklist.md
+=> (empty)
+
+## Tag check
+git tag -l => v0.1.0, v0.2.0 (unchanged; no v0.3.0 tag created)
+
+## Push check
+git log origin/main..HEAD --oneline | wc -l => 53 (unchanged from session start;
+nothing pushed)
+
+## Working tree status
+git status --short =>
+  ?? evidence/et-069/
+  ?? tasks/ET-069-release-candidate-artifact-build-work-order.md
+  ?? wheelhouse/  (pre-existing, unrelated)
+(tasks/ET-069-*-execution-record.md and tasks/IR-096-*.md, plus this file itself,
+are added after this evidence file is written, immediately before the single commit)
+
+## No-binary-tracked check
+`file evidence/et-069/*` => all ASCII/UTF-8 text or JSON text data; no binary.
+No dist/, build/, .zip, or .exe path appears anywhere in `git status --short`
+or `git diff --name-only` output at any point in this session.
+
+## No-residual-process check
+See evidence/et-069/smoke-test-evidence.txt Part 3 — independently re-confirmed
+via `Get-Process -Name "WAR Pro"`: no matching process.
+
+## Summary
+
+| Check | Result |
+|---|---|
+| pytest | 557 passed / 7 skipped / 0 failed |
+| pip check | clean |
+| git diff --check | clean |
+| HEAD drift | none |
+| prohibited-file diff | empty |
+| tags | unchanged (v0.1.0, v0.2.0 only) |
+| push | none (still 53 ahead / 0 behind) |
+| binary tracked | none |
+| residual process | none |

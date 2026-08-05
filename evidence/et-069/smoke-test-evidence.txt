@@ -1,0 +1,63 @@
+# ET-069 Smoke Validation Evidence
+# Two parts per Work Order §12: (1) recipe-level corroboration via the existing pytest
+# smoke test (not cited as pass evidence for this ET's own artifact), (2) artifact-level
+# evidence via a throwaway ad hoc script targeting THIS ET's own frozen WAR Pro.exe.
+
+## Part 1 — Recipe-level corroboration (tests/test_desktop_app_windows_smoke.py, unmodified)
+
+Command:
+  cd <repo root>
+  ET063_RUN_WINDOWS_SMOKE_TEST=1 .venv/Scripts/python.exe -m pytest -q -v tests/test_desktop_app_windows_smoke.py
+
+Result:
+  platform win32 -- Python 3.14.2, pytest-9.1.1, pluggy-1.6.0
+  collected 2 items
+  tests\test_desktop_app_windows_smoke.py ..                               [100%]
+  2 passed in 17.98s
+
+Disclosure: this run built its OWN fresh, independently isolated onedir bundle via
+tmp_path_factory (per the test module's own fixture design), NOT the bundle staged by
+this ET. It is retained as corroboration that the same committed HEAD/spec/toolchain
+combination reliably produces a launchable, cleanly-exiting build — it is not, by
+itself, evidence about THIS ET's own frozen artifact. Part 2 below supplies that.
+
+## Part 2 — Artifact-level evidence (ad hoc script, scratchpad, deleted after use)
+
+Target: <staging_root>\v0.3.0\dist\WAR Pro\WAR Pro.exe (this ET's own frozen exe;
+the same bytes as WAR Pro/WAR Pro.exe inside the frozen WAR-Pro-v0.3.0-windows-x64.zip)
+
+Technique: identical to tests/test_desktop_app_windows_smoke.py's own
+test_the_frozen_executable_launches_reaches_gui_and_exits_cleanly — direct-path
+subprocess.Popen launch (no shell=True), ctypes/user32.dll EnumWindows +
+GetWindowThreadProcessId + GetWindowTextW PID-matched window detection,
+user32.PostMessageW(hwnd, WM_CLOSE, 0, 0), process.wait() with an explicit timeout,
+exit-code assertion, post-exit window-gone re-poll, finally-gated cleanup-only kill.
+
+Captured output:
+  [ET-069-smoke] exe_path=C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-release-staging\v0.3.0\dist\WAR Pro\WAR Pro.exe
+  [ET-069-smoke] launch_cwd=C:\tmp\et069-launch-cwd-zct1dxj6
+  [ET-069-smoke] subprocess pid=17080
+  [ET-069-smoke] window handle found: hwnd=196611266
+  [ET-069-smoke] sending WM_CLOSE (0x0010) to hwnd=196611266
+  [ET-069-smoke] process exited on its own with exit_code=0
+  [ET-069-smoke] RESULT=PASS
+  [ET-069-smoke] cleanup: process already exited, poll=0
+
+Launch cwd (C:\tmp\et069-launch-cwd-zct1dxj6) independently confirmed not relative to
+the repository root before launch, matching ET-063's own isolation discipline.
+
+## Part 3 — No-residual-process check (independent, after both parts above)
+
+PowerShell: Get-Process -Name "WAR Pro" -ErrorAction SilentlyContinue
+Result: no matching process. NO_RESIDUAL_PROCESS confirmed.
+
+## Summary
+
+| Check | Result |
+|---|---|
+| Part 1 (recipe-level pytest, own fresh build) | 2 passed |
+| Part 2 (artifact-level, this ET's own frozen exe) | PASS — real subprocess, window found by PID match, clean WM_CLOSE exit, exit_code=0, no lingering window |
+| Part 3 (no residual process, independent re-check) | Confirmed — no residual `WAR Pro` process |
+
+Scripts used for Part 2 were written to the scratchpad directory, executed once, and
+deleted immediately after use; only this evidence file is retained.
