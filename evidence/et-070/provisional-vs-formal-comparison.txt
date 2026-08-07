@@ -1,0 +1,34 @@
+ET-070 — Provisional-vs-Formal SHA-256 Comparison
+Independently re-derived this session, not copied from ET-069 or IR-097's own recorded text.
+
+Artifact: WAR-Pro-v0.3.0-windows-x64.zip
+  Provisional value (ET-069 Execution Record §7, evidence/et-069/build-provenance.json):
+    6d0c6626913dec621c9316cfea3c626bdd8f4b7d1d6c7ef794ed11b346ab71ba
+  Formal value (this ET, freshly recomputed from raw bytes at the staging path,
+    PowerShell Get-FileHash -Algorithm SHA256):
+    6d0c6626913dec621c9316cfea3c626bdd8f4b7d1d6c7ef794ed11b346ab71ba
+  Result: MATCH
+
+Artifact: WAR Pro.exe (onedir copy, dist\WAR Pro\WAR Pro.exe)
+  Provisional value (ET-069 Execution Record §7):
+    50a9648847d42c630808fddb5fb4e48dbaf74c11add0cc6ca95a3042f182d313
+  Formal value (this ET, freshly recomputed from raw bytes):
+    50a9648847d42c630808fddb5fb4e48dbaf74c11add0cc6ca95a3042f182d313
+  Result: MATCH
+
+Artifact: WAR Pro.exe (extracted from inside the ZIP via Python zipfile.read)
+  Provisional value (ET-069 Execution Record §7, "byte-identical to the onedir copy"):
+    50a9648847d42c630808fddb5fb4e48dbaf74c11add0cc6ca95a3042f182d313
+  Formal value (this ET, zipfile.ZipFile.read('WAR Pro/WAR Pro.exe') + hashlib.sha256,
+    ZipFile.testzip() -> None immediately prior):
+    50a9648847d42c630808fddb5fb4e48dbaf74c11add0cc6ca95a3042f182d313
+  Result: MATCH
+
+Overall determination: MATCH across all three independently recomputed values.
+No chain-of-custody failure. No artifact mutation since ET-069's freeze (2026-08-05)
+through this ET's execution (2026-08-07), independently confirmed by this ET in
+addition to IR-097's own independent confirmation on 2026-08-07.
+
+This comparison is engineering identity/mutation-detection evidence only. It does not
+by itself constitute REQ-12214 implementation, and does not discharge RB-4, RB-9,
+RB-10, or RB-11 (ET-068 §4.18, this ET's Work Order §14).

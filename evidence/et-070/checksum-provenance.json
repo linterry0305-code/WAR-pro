@@ -1,0 +1,57 @@
+{
+  "contract_version": "1.0",
+  "et_id": "ET-070",
+  "session_date": "2026-08-07",
+  "produced_by": "Checksum Generation and Publication Preparation ET",
+  "governing_strategy": "ET-068 \u00a74.4/\u00a74.6/\u00a74.13/\u00a74.21(b)",
+  "source_build_et": "ET-069",
+  "source_build_commit": "3f5513ee172ea64b590c741c43d845508a9717f6",
+  "et_069_commit": "c11668dbf76a9709c7119d428d1f9e65a5daa301",
+  "organization_independent_review_of_source": "IR-097",
+  "organization_independent_review_of_strategy": "IR-095",
+  "handoff_manifest_reference": "evidence/et-069/handoff-manifest.json",
+  "staging_path": "C:\\Users\\\u6797\u8c50\u7a4e\\Desktop\\\u9078\u80a1\u6e2c\u8a66\\wuzhi-invest-release-staging\\v0.3.0",
+  "canonical_artifact": {
+    "filename": "WAR-Pro-v0.3.0-windows-x64.zip",
+    "size_bytes": 11847110,
+    "sha256_formal": "6d0c6626913dec621c9316cfea3c626bdd8f4b7d1d6c7ef794ed11b346ab71ba"
+  },
+  "internal_executable": {
+    "filename": "WAR Pro.exe",
+    "size_bytes": 2299778,
+    "sha256_formal_onedir_copy": "50a9648847d42c630808fddb5fb4e48dbaf74c11add0cc6ca95a3042f182d313",
+    "sha256_formal_zip_internal_copy": "50a9648847d42c630808fddb5fb4e48dbaf74c11add0cc6ca95a3042f182d313"
+  },
+  "zip_integrity": {
+    "entry_count": 949,
+    "first_entry": "WAR Pro/WAR Pro.exe",
+    "testzip_result": null
+  },
+  "toolchain_binding": {
+    "python_version": "3.14.2",
+    "pyinstaller_version": "6.21.0",
+    "desktop_app_spec_sha256": "b72d97b8b03502d2d23671f81f0d68be1078e982ca512222a55535dd3c2fd7dc"
+  },
+  "hash_computation_method": "PowerShell Get-FileHash -Algorithm SHA256 for the on-disk ZIP and onedir EXE; Python 3.14.2 stdlib zipfile.ZipFile.read('WAR Pro/WAR Pro.exe') + hashlib.sha256 for the ZIP-internal EXE entry, with ZipFile.testzip() run immediately before extraction",
+  "provisional_vs_formal_comparison": {
+    "zip_provisional_hash_source": "evidence/et-069/build-provenance.json",
+    "zip_provisional_value": "6d0c6626913dec621c9316cfea3c626bdd8f4b7d1d6c7ef794ed11b346ab71ba",
+    "zip_formal_value": "6d0c6626913dec621c9316cfea3c626bdd8f4b7d1d6c7ef794ed11b346ab71ba",
+    "exe_provisional_value": "50a9648847d42c630808fddb5fb4e48dbaf74c11add0cc6ca95a3042f182d313",
+    "exe_formal_value": "50a9648847d42c630808fddb5fb4e48dbaf74c11add0cc6ca95a3042f182d313",
+    "result": "MATCH"
+  },
+  "checksum_manifest": {
+    "filename": "WAR-Pro-v0.3.0-SHA256SUMS.txt",
+    "repository_copy": "evidence/et-070/WAR-Pro-v0.3.0-SHA256SUMS.txt",
+    "staging_copy": "<staging>\\v0.3.0\\WAR-Pro-v0.3.0-SHA256SUMS.txt",
+    "copies_byte_identical": true,
+    "encoding": "UTF-8, no BOM",
+    "line_endings": "LF only, trailing newline on final line"
+  },
+  "no_artifact_mutation": true,
+  "no_rebuild": true,
+  "no_overwrite": true,
+  "no_publication_status": "not published; evidence and staging-side draft manifest only",
+  "note": "None of these facts carried over from any prior session, transcript, subagent report, or completion summary; all re-derived directly from raw artifact bytes and git objects in this session, per this ET's Work Order \u00a75/\u00a78."
+}

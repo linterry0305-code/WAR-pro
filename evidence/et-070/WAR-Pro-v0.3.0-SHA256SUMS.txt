@@ -1,0 +1,2 @@
+6d0c6626913dec621c9316cfea3c626bdd8f4b7d1d6c7ef794ed11b346ab71ba  WAR-Pro-v0.3.0-windows-x64.zip
+50a9648847d42c630808fddb5fb4e48dbaf74c11add0cc6ca95a3042f182d313  WAR Pro.exe
