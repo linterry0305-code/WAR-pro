@@ -1,0 +1,9 @@
+{
+  "contract_version": "et-071/sha256-1.0",
+  "files": {
+    "sbom-reconciliation.md": "bc93d9bbc2bd206c22faa2bf726ff2aae37835a68c14cac4d11509e4f87396bb",
+    "sbom-composite-index.json": "e8f14fb8dd00e045c95cfb8867d4a032750b670e3bd8226a5940cc0de4472269",
+    "fresh-validation-evidence.txt": "d2a09b56b93951f7699f09da2ce11897cca96f0bea93321a55dfdfab7b330b45"
+  },
+  "note": "This file is not self-referential (its own hash is not listed), mirroring the evidence/et-034/sha256.json and evidence/et-066/sha256.json precedent shape. Hashes computed via sha256sum over the exact committed bytes."
+}
