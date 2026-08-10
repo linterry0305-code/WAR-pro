@@ -1,0 +1,63 @@
+ET-073 -- Fresh Validation Evidence (all checks re-run this session, not carried over)
+
+1. Full test suite
+   Command: .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider
+   Result: 565 passed, 7 skipped, 2 warnings
+   Comparison: identical to IR-117 \u00a718's independently re-executed baseline (565 passed,
+   7 skipped, 2 warnings) and to ET-072 Execution Record \u00a717's second-run count. Skip
+   count (7: opt-in PyInstaller/Windows-smoke tests, one symlink skip) and warning count
+   (2: pre-existing jsonschema.RefResolver deprecation notice) unchanged. No new failure,
+   no new skip, no new warning. This ET modified no test file (Authorized File Boundary,
+   Work Order \u00a718) -- the suite was run as a proportionate packaging-engineering check
+   (Work Order \u00a721), not because any test changed.
+
+2. pip check
+   Command: .venv/Scripts/python.exe -m pip check
+   Result: No broken requirements found.
+
+3. git diff --check (working tree)
+   Result: exit 0 -- no conflict marker, no whitespace error.
+
+4. HEAD drift check
+   Before build: 151d482e6fe5e98f969840b589401f2d76cf2a28
+   After build:  151d482e6fe5e98f969840b589401f2d76cf2a28
+   After freeze: 151d482e6fe5e98f969840b589401f2d76cf2a28
+   Before this validation: 151d482e6fe5e98f969840b589401f2d76cf2a28
+   Result: No drift at any checkpoint.
+
+5. Prohibited-file diff check
+   Command: git diff --name-only -- desktop_app.spec desktop_app war_pro pyproject.toml
+            adr "tasks/RCR-*" spec config schemas tests wheelhouse evidence/et-069
+            evidence/et-070 evidence/et-071
+   Result: empty -- no prohibited path modified.
+
+6. Tags
+   Local: v0.1.0, v0.2.0 (unchanged; no v0.3.0 created)
+   Remote (git ls-remote --tags origin, re-checked): v0.1.0, v0.2.0 (unchanged)
+
+7. Push
+   Result: none performed. origin/main unchanged at e8e906ec94ffb15f0606f0400c67a2b3685e8c35;
+   local ahead/behind unchanged in kind (75 ahead / 0 behind before this ET's own commit).
+
+8. Binary tracked
+   Result: none. evidence/et-073/* confirmed all text/JSON. No ZIP, EXE, dist/, or build/
+   path exists anywhere inside the repository tree at any point -- the only such paths
+   created were under the external staging root
+   C:\Users\\\u6797\u8c50\u98c0\Desktop\\\u9078\u80a1\u6e2c\u8a66\wuzhi-invest-release-staging\v0.3.0-et073\.
+
+9. Runtime verification
+   Result: none performed, by design (Work Order \u00a717 no-runtime-verification boundary).
+   The frozen WAR Pro.exe was never launched, smoke-tested, or fault-injected in this ET.
+
+10. Checksum publication
+    Result: none performed, by design (Work Order \u00a716 checksum boundary). Only
+    provisional / build-binding-only hashes were computed (evidence/et-073/build-provenance.json,
+    evidence/et-073/handoff-manifest.json).
+
+11. Working tree immediately before the commit step
+    git status --porcelain=v2 --branch showed exactly:
+      ? evidence/et-073/
+      ? tasks/ET-073-v0.3.0-release-candidate-fresh-rebuild-work-order.md
+      ? wheelhouse/  (pre-existing, unrelated to this ET)
+    No other path -- Authorized File Boundary respected exactly, prior to adding
+    tasks/ET-073-*-execution-record.md and tasks/IR-118-*.md below.

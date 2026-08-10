@@ -1,0 +1,40 @@
+ET-073 -- Resource Boundary Verification
+Fresh-checked this session against the built onedir bundle at:
+C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-release-staging\v0.3.0-et073\dist\WAR Pro\
+
+1. Onedir top-level entries (expected: exactly WAR Pro.exe + _internal/):
+   WAR Pro.exe
+   _internal
+
+   Result: MATCH -- no additional top-level file or directory.
+
+2. _internal/config/ exact contents (expected: exactly the four REQUIRED_CONFIG_FILENAMES
+   from desktop_app.spec, no more, no less):
+   decision_weights.yaml
+   evidence_lifetime.yaml
+   extraction_rules.yaml
+   source_trust.yaml
+
+   Result: MATCH -- exactly the four files desktop_app.spec's `datas` list authorizes.
+   No source-tree fallback, no unauthorized extra config file.
+
+3. _internal/ top-level entries beyond config/ (expected: PyInstaller-managed Python
+   runtime, stdlib extension modules, and Tk/Tcl runtime only -- all implied by the
+   spec's Analysis()/EXE()/COLLECT() call, none explicitly added by this ET):
+   VCRUNTIME140.dll, _bz2.pyd, _decimal.pyd, _hashlib.pyd, _lzma.pyd, _socket.pyd,
+   _ssl.pyd, _tcl_data/, _tk_data/, _tkinter.pyd, _zstd.pyd, base_library.zip,
+   libcrypto-3.dll, libssl-3.dll, python314.dll, select.pyd, tcl8/, tcl86t.dll,
+   tk86t.dll, unicodedata.pyd, zlib1.dll
+
+   Result: MATCH -- standard PyInstaller onedir runtime set for a Tkinter application
+   on CPython 3.14 (Tcl/Tk bundled because desktop_app/shell uses tkinter; SSL/crypto
+   bundled transitively by dependency analysis). No source repository path
+   (schemas/, spec/, adr/, tasks/, wheelhouse/, examples/, templates/, references/,
+   docs/, war_pro/, .git/) appears anywhere in the bundle -- confirmed by a recursive
+   directory-name search across the entire onedir tree, zero matches.
+
+4. No resource was added, removed, or relocated to make this build pass. desktop_app.spec
+   was reused verbatim (SHA-256 b72d97b8b03502d2d23671f81f0d68be1078e982ca512222a55535dd3c2fd7dc,
+   unchanged since ET-066/ET-069) -- see evidence/et-073/build-provenance.json.
+
+Verdict: Resource boundary respected exactly. No Stop Condition triggered.
