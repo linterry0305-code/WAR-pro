@@ -1,0 +1,20 @@
+{
+  "et": "ET-075",
+  "date": "2026-08-10",
+  "os_caption": "Microsoft Windows 11 Home",
+  "os_version": "10.0.26200",
+  "python_version_repo_venv": "3.14.2",
+  "pytest_version_repo_venv": "9.1.1",
+  "repo_root": "C:/Users/林豐穎/Desktop/選股測試/wuzhi-invest-skill",
+  "repo_branch": "main",
+  "repo_head_at_start": "0e22a6165bfaa38bfde6ea17591de59148f07a6e",
+  "repo_head_subject_at_start": "docs(ir-121): organization-independently review et-074 formal checksum generation",
+  "repo_status_before": "?? wheelhouse/",
+  "authoritative_artifact_root": "C:/Users/林豐穎/Desktop/選股測試/wuzhi-invest-release-staging/v0.3.0-et073",
+  "scratchpad_root": "C:/tmp/claude/G---------Obsidian-Vault/b29432c0-b8d1-47ae-bce6-a4d268ad4b83/scratchpad/et-075-disposable",
+  "tooling": {
+    "window_enumeration": "PowerShell 5.1, Add-Type C# P/Invoke of user32.dll: EnumWindows, EnumChildWindows, GetWindowThreadProcessId, GetWindowTextW, GetClassNameW, GetWindowRect, IsWindowVisible, PostMessageW, SendMessageW",
+    "methodology_precedent": "tasks/ET-063-windows-11-frozen-binary-smoke-test-and-subprocess-validation-execution-record.md, tests/test_desktop_app_windows_smoke.py",
+    "note": "PID/hostname-Chinese-character paths passed as script -ExePath/-LaunchCwd parameters at invocation time, never hardcoded as literals inside the .ps1 files themselves -- embedding non-ASCII literals directly in a Windows PowerShell 5.1 script file produced encoding corruption (mojibake) the first time it was tried; passing them as invocation-time parameters from the calling shell resolved this cleanly."
+  }
+}

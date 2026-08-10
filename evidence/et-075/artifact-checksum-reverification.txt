@@ -1,0 +1,29 @@
+ET-075 Artifact Checksum Re-verification
+Authoritative path: C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-release-staging\v0.3.0-et073\
+Recorded values (ET-074 execution record / evidence/et-074/WAR-Pro-v0.3.0-SHA256SUMS.txt, independently reconfirmed by IR-121):
+  WAR-Pro-v0.3.0-windows-x64.zip  11847372 bytes  SHA-256 76624b2c18fd4bbe50044528715178c449c50e7fd3d4c8c735edcd3f84249d0a
+  dist\WAR Pro\WAR Pro.exe        2300273 bytes   SHA-256 d2b82df810c574cddbd35ff371bbabda955286e69e37c5014b5984cd6243e77f
+
+=== PRE-TEST verification (before any launch/copy/fault-injection this session) ===
+Tool 1: sha256sum (Git Bash coreutils)
+  76624b2c18fd4bbe50044528715178c449c50e7fd3d4c8c735edcd3f84249d0a *WAR-Pro-v0.3.0-windows-x64.zip
+  d2b82df810c574cddbd35ff371bbabda955286e69e37c5014b5984cd6243e77f *dist/WAR Pro/WAR Pro.exe
+Tool 2: PowerShell Get-FileHash -Algorithm SHA256
+  ZIP hash: 76624B2C18FD4BBE50044528715178C449C50E7FD3D4C8C735EDCD3F84249D0A
+  ZIP size: 11847372
+  EXE hash: D2B82DF810C574CDDBD35FF371BBABDA955286E69E37C5014B5984CD6243E77F
+  EXE size: 2300273
+Result: MATCH (case-insensitive hex comparison), both tools, both files. No Stop Condition.
+
+=== POST-TEST verification (after normal smoke, disposable-copy creation, fault injection, both faulted launches, and screenshot capture) ===
+Tool: PowerShell Get-FileHash -Algorithm SHA256
+  POST-TEST ZIP hash: 76624B2C18FD4BBE50044528715178C449C50E7FD3D4C8C735EDCD3F84249D0A
+  POST-TEST ZIP size: 11847372
+  POST-TEST EXE hash: D2B82DF810C574CDDBD35FF371BBABDA955286E69E37C5014B5984CD6243E77F
+  POST-TEST EXE size: 2300273
+Result: MATCH -- identical to pre-test values and to the ET-074/IR-121 recorded values. The disposable copy used for fault injection was fully isolated; the authoritative original artifact was never mutated by this ET.
+
+Additional post-test directory-level check (dist\WAR Pro\ onedir tree at the authoritative path):
+  file count: 949 (unchanged from pre-test)
+  total size: 26712959 bytes (unchanged from pre-test)
+  _internal\config\ still contains all four required files: decision_weights.yaml, evidence_lifetime.yaml, extraction_rules.yaml, source_trust.yaml

@@ -1,0 +1,24 @@
+ET-075 Normal-Path Smoke Test -- unmodified authoritative artifact
+Exe launched: C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-release-staging\v0.3.0-et073\dist\WAR Pro\WAR Pro.exe
+Launch method: PowerShell Start-Process -FilePath <exe> -WorkingDirectory <isolated scratchpad cwd> -PassThru
+Launch cwd: C:\tmp\claude\G---------Obsidian-Vault\b29432c0-b8d1-47ae-bce6-a4d268ad4b83\scratchpad\et-075-disposable\normal-launch-cwd (outside both the Repository and the release-staging directory)
+Window-appear timeout: 20.0s (poll interval 0.25s)
+Clean-exit timeout: 15.0s
+
+Captured output (verbatim):
+[ET-075][normal] exe_path=C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-release-staging\v0.3.0-et073\dist\WAR Pro\WAR Pro.exe
+[ET-075][normal] launch_cwd=C:\tmp\claude\G---------Obsidian-Vault\b29432c0-b8d1-47ae-bce6-a4d268ad4b83\scratchpad\et-075-disposable\normal-launch-cwd
+[ET-075][normal] subprocess pid=40768
+[ET-075][normal] window: hwnd=1117038 title='WAR Pro' class='TkTopLevel' visible=True rect=(52,52,1441,522)
+[ET-075][normal] sending WM_CLOSE to hwnd=1117038
+[ET-075][normal] process exited on its own with exit_code=0
+[ET-075][normal] no child processes remain under pid 40768
+[ET-075][normal] pid 40768 no longer present in process list
+[ET-075][normal] RESULT: exit_code=0 window_found=True
+
+Interpretation:
+- Real OS subprocess (pid 40768), not an import of desktop_app modules.
+- One visible top-level window found for that exact pid: title "WAR Pro", class "TkTopLevel" (the real Tk root, i.e. MainWindow's window, distinct from the dialog class observed in the faulted run -- see faulted-run logs), size 1389x470 (rect (52,52,1441,522)).
+- A native WM_CLOSE (0x0010) posted to that window's own handle triggered Tk's default WM_DELETE_WINDOW handler (destroy()); the process exited on its own (no kill/terminate needed) with exit code 0 -- composition.main()'s EXIT_OK path.
+- No orphan/child process remained under that pid after exit.
+- This establishes the baseline main-window signature (class TkTopLevel, title "WAR Pro", ~1389x470) used for comparison against the faulted run's window (class #32770, ~494x218).

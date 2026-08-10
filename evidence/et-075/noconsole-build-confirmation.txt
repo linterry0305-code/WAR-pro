@@ -1,0 +1,6 @@
+ET-075 --noconsole / windowed build confirmation
+
+`grep -n "console" desktop_app.spec` (the exact spec used to produce the ET-073 frozen artifact this ET verifies, unmodified by this ET) ->
+  desktop_app.spec:62:    console=False,
+
+Confirms the authoritative v0.3.0-et073 artifact is a console=False (windowed / --noconsole-equivalent) PyInstaller onedir build -- exactly the build configuration RB-12's remaining criterion names ("no PyInstaller build, no `--noconsole` binary ... were exercised"). No console window is attached to either the normal-path or the faulted-path subprocess launches performed by this ET; the only visible surfaces observed in either run were the application's own Tk windows (main window / error dialog), never a console/terminal window.

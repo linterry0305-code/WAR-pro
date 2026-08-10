@@ -1,0 +1,20 @@
+ET-075 Faulted-Run Attempt 1 (WM_CLOSE + taskkill fallback)
+Exe launched: C:\tmp\claude\G---------Obsidian-Vault\b29432c0-b8d1-47ae-bce6-a4d268ad4b83\scratchpad\et-075-disposable\WAR Pro\WAR Pro.exe (disposable copy, decision_weights.yaml renamed away)
+Launch cwd: C:\tmp\claude\G---------Obsidian-Vault\b29432c0-b8d1-47ae-bce6-a4d268ad4b83\scratchpad\et-075-disposable\faulted-launch-cwd
+
+Captured output (verbatim):
+[ET-075][faulted] exe_path=C:\tmp\claude\G---------Obsidian-Vault\b29432c0-b8d1-47ae-bce6-a4d268ad4b83\scratchpad\et-075-disposable\WAR Pro\WAR Pro.exe
+[ET-075][faulted] launch_cwd=C:\tmp\claude\G---------Obsidian-Vault\b29432c0-b8d1-47ae-bce6-a4d268ad4b83\scratchpad\et-075-disposable\faulted-launch-cwd
+[ET-075][faulted] subprocess pid=31956
+[ET-075][faulted] window: hwnd=921954 title='WAR Pro' class='#32770' visible=True rect=(529,331,1023,549)
+[ET-075][faulted] process still running after window wait? True
+[ET-075][faulted] screenshot saved: ...\et-075-faulted-dialog-screenshot.png (494x218)
+[ET-075][faulted] attempting WM_CLOSE to hwnd=921954
+[ET-075][faulted] WM_CLOSE did not exit process within 10s, trying taskkill (no /F)
+[ET-075][faulted] taskkill: SUCCESS: Sent termination signal to the process with PID 31956.
+[ET-075][faulted] final exit_code=1 has_exited=True
+[ET-075][faulted] no child processes remain under pid 31956
+[ET-075][faulted] pid 31956 no longer present in process list
+[ET-075][faulted] RESULT: exit_code=1 window_count=1
+
+Disclosed observation: WM_CLOSE (0x0010) posted directly to the dialog's own hwnd did not dismiss it within the 10s timeout -- unlike the normal-path Tk root, this window is a native Win32 dialog (class #32770, created by tkinter.messagebox.showerror under the hood) and did not respond to WM_CLOSE the same way the Tk root did. `taskkill /PID 31956` (without /F -- a graceful-close request, not TerminateProcess) was then issued and the process exited on its own within the subsequent 10s wait (the "forcing Kill()" fallback branch was never reached in this run). Because the process's own natural WaitForExit succeeded (rather than a forced .Kill()), exit_code=1 is read from Process.ExitCode after a genuine exit, not imposed by this script -- but because WM_CLOSE + taskkill were both in flight, this attempt alone cannot cleanly attribute which specific signal caused the exit. See faulted-run-attempt2-log.txt for a repeat using a more targeted BM_CLICK-on-OK-button approach, which produced the same qualitative result (window found, same class/rect, exit code 1, no orphan) with an additional, more targeted close signal.

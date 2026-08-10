@@ -1,0 +1,18 @@
+{
+  "trigger_type": "rename (not delete) of one required packaged config file",
+  "applied_to": "disposable copy only -- C:/tmp/claude/G---------Obsidian-Vault/b29432c0-b8d1-47ae-bce6-a4d268ad4b83/scratchpad/et-075-disposable/WAR Pro/_internal/config/decision_weights.yaml",
+  "action": "renamed decision_weights.yaml -> decision_weights.yaml.et075-removed",
+  "original_untouched_confirmation": "C:/Users/林豐穎/Desktop/選股測試/wuzhi-invest-release-staging/v0.3.0-et073/dist/WAR Pro/_internal/config/ re-listed immediately after the rename: decision_weights.yaml, evidence_lifetime.yaml, extraction_rules.yaml, source_trust.yaml -- all four present, unchanged",
+  "code_path_reasoning": {
+    "call_chain": "desktop_app.shell.composition.main() -> services_factory() (default build_services) -> AnalysisService() -> ResourceLocator().config_dir() -> ResourceError raised because decision_weights.yaml is missing from REQUIRED_CONFIG_FILENAMES",
+    "why_pre_root": "composition.main() calls services = services_factory() strictly before root = root_factory(); the exception is raised and caught while root is still None, so the `else` branch (bootstrap_root_factory, added by ET-072) executes rather than the existing-root branch (ET-059)",
+    "why_STARTUP_FAILURES_member": "ResourceError is explicitly listed in composition.STARTUP_FAILURES (composition.py line ~41-45), not caught by a wildcard/bare except",
+    "source_files_read_not_modified": [
+      "desktop_app/shell/composition.py",
+      "desktop_app/application/analysis_service.py",
+      "desktop_app/resource_locator.py"
+    ]
+  },
+  "no_production_code_touched": true,
+  "no_pyinstaller_rebuild": true
+}

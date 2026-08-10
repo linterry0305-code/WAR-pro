@@ -1,0 +1,16 @@
+{
+  "source_path": "C:/Users/林豐穎/Desktop/選股測試/wuzhi-invest-release-staging/v0.3.0-et073/dist/WAR Pro",
+  "destination_path": "C:/tmp/claude/G---------Obsidian-Vault/b29432c0-b8d1-47ae-bce6-a4d268ad4b83/scratchpad/et-075-disposable/WAR Pro",
+  "copy_start_utc": "2026-08-10T09:45:22Z",
+  "copy_end_utc": "2026-08-10T09:45:24Z",
+  "pre_mutation_inventory": {
+    "file_count": 949,
+    "total_size_bytes": 26712959
+  },
+  "post_copy_inventory": {
+    "file_count": 949,
+    "total_size_bytes": 26712959
+  },
+  "isolation_confirmation": "destination is under the scratchpad directory, outside both the git repository (C:/Users/林豐穎/Desktop/選股測試/wuzhi-invest-skill) and the release-staging directory (C:/Users/林豐穎/Desktop/選股測試/wuzhi-invest-release-staging); source directory re-verified unchanged (949 files, 26712959 bytes, all four _internal/config/*.yaml files present) after the copy and after all subsequent fault-injection testing",
+  "cleanup": "disposable copy directory deleted at end of ET-075 (see cleanup-and-orphan-verification.txt); this manifest is the only record kept"
+}

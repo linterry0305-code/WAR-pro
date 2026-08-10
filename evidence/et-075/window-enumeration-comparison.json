@@ -1,0 +1,40 @@
+{
+  "baseline_normal_run": {
+    "pid": 40768,
+    "hwnd": 1117038,
+    "title": "WAR Pro",
+    "class_name": "TkTopLevel",
+    "visible": true,
+    "rect": [52, 52, 1441, 522],
+    "size_px": [1389, 470]
+  },
+  "faulted_run_attempt_1": {
+    "pid": 31956,
+    "hwnd": 921954,
+    "title": "WAR Pro",
+    "class_name": "#32770",
+    "visible": true,
+    "rect": [529, 331, 1023, 549],
+    "size_px": [494, 218]
+  },
+  "faulted_run_attempt_2": {
+    "pid": 11992,
+    "hwnd": 330656,
+    "title": "WAR Pro",
+    "class_name": "#32770",
+    "visible": true,
+    "rect": [529, 331, 1023, 549],
+    "size_px": [494, 218]
+  },
+  "comparison": {
+    "title_alone_not_discriminating": "both the real main window (show via root.title(WINDOW_TITLE)) and the error dialog (via messagebox.showerror('WAR Pro', ...)) carry the literal title 'WAR Pro' -- confirmed by direct read of desktop_app/shell/main_window.py lines ~69, ~280, ~316 before this test was designed. Title text alone is therefore explicitly not used as the sole discriminator in this ET, per the Work Order's own instruction",
+    "discriminators_used": [
+      "window class: 'TkTopLevel' (main window, both prior ET-063 and this ET's own normal-path run) vs '#32770' (faulted run, both attempts) -- '#32770' is the standard Windows dialog class, consistent with a native MessageBox-style presentation, not assumed in advance",
+      "size: main window ~1389x470 (large, resizable app shell) vs faulted-run window 494x218 (small, dialog-shaped) -- reproduced identically across both faulted attempts",
+      "PID scoping: every window recorded here was independently confirmed owned by the exact PID this ET's own subprocess launch produced, via GetWindowThreadProcessId -- never a stray/unrelated window",
+      "absence: the faulted run never produced a TkTopLevel-class 'WAR Pro' window at any point in either attempt (confirmed by full EnumWindows result for that PID, not merely by whether the expected title matched)",
+      "visual confirmation: screenshot of the faulted-run window shows the literal text 'WAR Pro could not start: Required config file(s) missing from resource root ... decision_weights.yaml: ...' with a red error icon -- see dialog-visual-evidence.txt"
+    ],
+    "evidence_tier": "strong -- same exact PID as the launch this ET performed, a new visible top-level window distinct in both class and size from the baseline, plus direct visual confirmation of the dialog's own error text (not merely the fallback tier of 'no window in baseline vs a window in the faulted run')"
+  }
+}

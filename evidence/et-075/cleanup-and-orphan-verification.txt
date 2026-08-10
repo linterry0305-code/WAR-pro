@@ -1,0 +1,19 @@
+ET-075 Cleanup and Orphan Verification
+
+Orphan checks (performed after each launch, and once more at end of session before cleanup):
+  `tasklist` filtered for "WAR Pro" after normal-path smoke: no matching task.
+  `Get-CimInstance Win32_Process -Filter "ParentProcessId=40768"` (normal run): none.
+  `tasklist` filtered for "WAR Pro" after faulted-run attempt 1 (pid 31956): no matching task.
+  `Get-CimInstance Win32_Process -Filter "ParentProcessId=31956"`: none.
+  `tasklist` filtered for "WAR Pro" after faulted-run attempt 2 (pid 11992): no matching task.
+  `Get-CimInstance Win32_Process -Filter "ParentProcessId=11992"`: none.
+  Final session-end check: `tasklist | grep -i "WAR Pro"` -> "confirmed: no WAR Pro.exe process running anywhere".
+
+Cleanup actions performed at the end of this ET (after all evidence text above was captured):
+  - Deleted the disposable copy directory: C:\tmp\claude\G---------Obsidian-Vault\b29432c0-b8d1-47ae-bce6-a4d268ad4b83\scratchpad\et-075-disposable\WAR Pro\ (the mutated onedir tree, including the renamed decision_weights.yaml.et075-removed).
+  - Deleted all scratch helper scripts: win32-helper.ps1, normal-smoke.ps1, faulted-run.ps1, and their .log outputs (content already transcribed verbatim into this evidence directory before deletion).
+  - Deleted both screenshot PNGs (et-075-faulted-dialog-screenshot.png, et-075-faulted-dialog-screenshot-attempt1.png) from the scratchpad after their content was described and hashed into dialog-visual-evidence.txt.
+  - Deleted the launch-cwd scratch directories (normal-launch-cwd, faulted-launch-cwd, faulted-launch-cwd2).
+  - Nothing from the scratchpad is committed to the Repository; the Repository's own evidence/et-075/ directory (this file and its siblings) is the only durable record of this ET's execution.
+
+Post-cleanup repository drift check: `git status --short` and `git rev-parse HEAD` re-confirmed HEAD unchanged from this ET's own baseline throughout, and the only new paths present are this ET's own authored files (Work Order, Execution Record, evidence/et-075/*, IR-122) plus the pre-existing, untouched `?? wheelhouse/`.

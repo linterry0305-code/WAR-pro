@@ -1,0 +1,22 @@
+ET-075 Dialog Visual Evidence (description only -- PNG not committed, per this repository's flat text/json evidence convention already established by evidence/et-069 through evidence/et-074)
+
+Two screenshots were captured via PowerShell (System.Drawing.Graphics.CopyFromScreen over the dialog window's own on-screen rectangle, read from GetWindowRect -- no interactive tool, no external dependency), saved locally in the scratchpad directory (outside the Repository, never committed) and deleted at ET-075 cleanup:
+
+Screenshot A (faulted-run attempt 1)
+  Local path (scratchpad, deleted after this ET): et-075-faulted-dialog-screenshot-attempt1.png
+  Dimensions: 494x218 px
+  SHA-256: e6a176e398745c52a940e3c7838dbfa362acf40a243c9960b428c14a1dd6557c
+
+Screenshot B (faulted-run attempt 2)
+  Local path (scratchpad, deleted after this ET): et-075-faulted-dialog-screenshot.png
+  Dimensions: 494x218 px
+  SHA-256: 82ce1a2a7f855ed64a39d7c05dfd54dbf3f5891511f93bd2e41f91579ac672b4
+
+Visual content (both screenshots, independently observed by this session before deletion):
+- A small, standalone dialog window titled "WAR Pro" in its own title bar, positioned centered-ish on screen, overlapping the terminal/editor windows already open on this desktop (visible in the captured region's background, cropped by the capture rectangle to the dialog's own bounds).
+- A red circular error icon (standard Windows MessageBoxIcon.Error / MB_ICONERROR glyph) on the dialog's left side.
+- Message text, legible in full: "WAR Pro could not start:" followed by a blank line, then "Required config file(s) missing from resource root: decision_weights.yaml: " followed by a path (the ResourceLocator's own config directory path inside the disposable copy's _internal\config\).
+- This message text is exactly the str() of the ResourceError raised by ResourceLocator.config_dir() (desktop_app/resource_locator.py lines ~178-182: "Required config file(s) missing from resource root: " + ", ".join(missing)), routed through composition.main()'s message = str(exc) and then into show_error_dialog's messagebox.showerror("WAR Pro", f"WAR Pro could not start:\n\n{message}", parent=root) -- confirmed by direct source read, not inferred from the screenshot alone.
+- No main application window (the placeholder/validation-workflow UI) is visible anywhere in either screenshot or in the underlying full-desktop state at the time of capture.
+
+This is treated as direct, first-hand visual confirmation that the packaged, windowed (--noconsole) frozen binary genuinely renders a GUI-visible fatal-error surface for a pre-root startup failure, not merely that some window with a matching class/PID appeared.

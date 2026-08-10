@@ -1,0 +1,26 @@
+ET-075 Faulted-Run Attempt 2 (BM_CLICK on OK button + WM_CLOSE + taskkill fallback)
+Exe launched: C:\tmp\claude\G---------Obsidian-Vault\b29432c0-b8d1-47ae-bce6-a4d268ad4b83\scratchpad\et-075-disposable\WAR Pro\WAR Pro.exe (same disposable copy, same fault still in place -- re-verified decision_weights.yaml.et075-removed present, no other file touched, no lingering WAR Pro.exe process before this relaunch)
+Launch cwd: C:\tmp\claude\G---------Obsidian-Vault\b29432c0-b8d1-47ae-bce6-a4d268ad4b83\scratchpad\et-075-disposable\faulted-launch-cwd2 (fresh directory, distinct from attempt 1's cwd)
+
+Captured output (verbatim):
+[ET-075][faulted] exe_path=C:\tmp\claude\G---------Obsidian-Vault\b29432c0-b8d1-47ae-bce6-a4d268ad4b83\scratchpad\et-075-disposable\WAR Pro\WAR Pro.exe
+[ET-075][faulted] launch_cwd=C:\tmp\claude\G---------Obsidian-Vault\b29432c0-b8d1-47ae-bce6-a4d268ad4b83\scratchpad\et-075-disposable\faulted-launch-cwd2
+[ET-075][faulted] subprocess pid=11992
+[ET-075][faulted] window: hwnd=330656 title='WAR Pro' class='#32770' visible=True rect=(529,331,1023,549)
+[ET-075][faulted] process still running after window wait? True
+[ET-075][faulted] screenshot saved: ...\et-075-faulted-dialog-screenshot.png (494x218)
+[ET-075][faulted] child button found: hwnd=919754 title='確定' class='Button'
+[ET-075][faulted] attempting BM_CLICK on button hwnd=919754 title='確定'
+[ET-075][faulted] BM_CLICK (or no button found) did not exit process within 10s, trying WM_CLOSE to dialog hwnd=330656
+[ET-075][faulted] WM_CLOSE did not exit process within 10s, trying taskkill (no /F)
+[ET-075][faulted] taskkill: SUCCESS: Sent termination signal to the process with PID 11992.
+[ET-075][faulted] final exit_code=1 has_exited=True
+[ET-075][faulted] no child processes remain under pid 11992
+[ET-075][faulted] pid 11992 no longer present in process list
+[ET-075][faulted] RESULT: exit_code=1 window_count=1
+
+Disclosed observations:
+- Reproduced exactly the same window signature as attempt 1: class '#32770', rect (529,331,1023,549) -> 494x218px -- deterministic and repeatable.
+- A native OK-labelled button ('確定' -- Traditional Chinese "OK/Confirm", consistent with the desktop's Windows display-language default) was found as a child window of the dialog, class 'Button'.
+- SendMessage(BM_CLICK) to that button did not, by itself, dismiss the dialog within 10s -- an unexpected, disclosed finding, not silently reinterpreted. The follow-on WM_CLOSE to the dialog hwnd and then `taskkill /PID` (no /F, graceful) were both also attempted, and the process exited on its own (WaitForExit succeeded) before the forced `.Kill()` fallback branch was ever reached, in both attempts.
+- Because three graceful signals (BM_CLICK, WM_CLOSE, taskkill's own close request) were all in flight across the two attempts before either process actually exited, this ET cannot cleanly attribute the exit to exactly one signal in isolation. What is not in doubt, in both attempts: (a) a real, visible, dialog-class window appeared, owned by the exact faulted-launch PID, distinct in class and size from the normal-path main window; (b) no main application window (class TkTopLevel, title "WAR Pro", ~1389x470) ever appeared in either faulted run; (c) the process never reached EXIT_OK -- both attempts ended with exit_code=1; (d) `.Kill()`/TerminateProcess was never invoked in either attempt -- the process always exited via its own WaitForExit success after a graceful-close signal; (e) no orphan process remained after either attempt.
