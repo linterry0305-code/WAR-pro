@@ -837,11 +837,24 @@ def test_main_window_default_after_scheduler_uses_root_after() -> None:
 # --------------------------------------------------------------------------------------
 
 
-def test_visible_error_reporter_is_not_called_before_a_root_exists() -> None:
+def test_visible_error_reporter_is_called_via_a_bootstrap_root_before_a_root_exists() -> None:
+    """ET-072 (RB-12): a pre-root failure now also gets a best-effort visible presentation,
+    via a temporary bootstrap root -- superseding this test's pre-ET-072 name and assertion,
+    which locked in the opposite (the gap ET-072 closes). Full coverage of the bootstrap path
+    lives in ``tests/test_desktop_app_shell_startup_errors.py``; this test only re-confirms
+    the ET-059-era root-exists policy's counterpart now holds for the pre-root case too.
+    """
+
     visible_calls: list[tuple[Any, str]] = []
+    bootstrap_roots: list[_FakeRoot] = []
 
     def _boom() -> composition.ApplicationServices:
         raise ResourceError("no config", path=Path("nowhere"))
+
+    def _bootstrap_root_factory() -> _FakeRoot:
+        root = _FakeRoot()
+        bootstrap_roots.append(root)
+        return root
 
     code = composition.main(
         services_factory=_boom,
@@ -849,10 +862,13 @@ def test_visible_error_reporter_is_not_called_before_a_root_exists() -> None:
         window_factory=lambda root, services: (_ for _ in ()).throw(AssertionError("unreachable")),
         error_reporter=lambda message: None,
         visible_error_reporter=lambda root, message: visible_calls.append((root, message)),
+        bootstrap_root_factory=_bootstrap_root_factory,
     )
 
     assert code == composition.EXIT_STARTUP_FAILED
-    assert visible_calls == []
+    assert len(bootstrap_roots) == 1
+    assert visible_calls == [(bootstrap_roots[0], "no config: nowhere")]
+    assert bootstrap_roots[0].destroy_calls == 1
 
 
 def test_visible_error_reporter_is_called_once_when_the_root_already_exists() -> None:

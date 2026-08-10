@@ -90,6 +90,7 @@ def main(
     window_factory: Callable[[Any, ApplicationServices], Any] = MainWindow,
     error_reporter: Callable[[str], None] = report_startup_error,
     visible_error_reporter: Callable[[Any, str], None] = show_error_dialog,
+    bootstrap_root_factory: Callable[[], Any] = create_root,
 ) -> int:
     """Start the Desktop Shell and return a process exit code.
 
@@ -105,15 +106,18 @@ def main(
     Every default here is the production one; the factory parameters exist so the whole
     sequence -- including each failure path -- is verifiable with no display attached.
 
-    ``visible_error_reporter`` (ET-059, IR-060 O-10 / RB-12) is attempted **only** when a
-    root already exists at the point of failure -- i.e. only a window-construction failure,
-    never a pre-root failure (``services_factory``/``root_factory`` raising), since no live
-    Tk instance exists yet in that case and this function never constructs a second,
-    unmanaged root solely to show one. ``error_reporter`` (``stderr``) is unconditional and
-    fires in every case regardless of whether the visible dialog succeeds -- a failure
-    inside ``visible_error_reporter`` (no display, or a test double standing in for a real
-    root) is swallowed here, deliberately and narrowly, because it decorates the
-    authoritative fail-closed signal rather than being it.
+    ``visible_error_reporter`` (ET-059, IR-060 O-10 / RB-12) is attempted on **every**
+    startup failure: when a root already exists at the point of failure (a
+    window-construction failure), it is shown on that root, which is then destroyed exactly
+    as before ET-072. When no root exists yet (a pre-root failure -- ``services_factory`` or
+    ``root_factory`` itself raising), ``bootstrap_root_factory`` (ET-072, RB-12) supplies a
+    temporary Tk root used only to host the dialog; it is withdrawn and then destroyed
+    immediately afterward and is never shown as, or mistaken for, the application's real
+    window. ``error_reporter`` (``stderr``) is unconditional and fires in every case
+    regardless of whether either visible-presentation attempt succeeds -- a failure creating,
+    presenting through, or destroying the bootstrap root (no display, or a test double
+    standing in for a real one) is swallowed here, deliberately and narrowly, because it
+    decorates the authoritative fail-closed signal rather than being it.
     """
 
     del argv  # ET-058 defines no command-line surface; accepted for entry-point symmetry.
@@ -131,6 +135,23 @@ def main(
             except Exception:
                 pass
             root.destroy()
+        else:
+            bootstrap_root: Any = None
+            try:
+                bootstrap_root = bootstrap_root_factory()
+                try:
+                    bootstrap_root.withdraw()
+                except Exception:
+                    pass
+                visible_error_reporter(bootstrap_root, message)
+            except Exception:
+                pass
+            finally:
+                if bootstrap_root is not None:
+                    try:
+                        bootstrap_root.destroy()
+                    except Exception:
+                        pass
         error_reporter(message)
         return EXIT_STARTUP_FAILED
 

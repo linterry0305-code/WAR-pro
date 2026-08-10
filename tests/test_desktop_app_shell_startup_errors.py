@@ -9,10 +9,20 @@ Every path is exercised headlessly through ``main()``'s factory seams: no real `
 real event loop, no display. The two properties each test defends are the same two ADR-0012 D9
 demands: nothing is papered over into an apparent success, and no fallback configuration is
 silently substituted for the one that could not be resolved.
+
+ET-072 extends this module's coverage to the *pre-root* branch of the same boundary: a
+best-effort, GUI-visible presentation via ``bootstrap_root_factory``/``visible_error_reporter``
+for a failure where no root exists yet (``services_factory``/``root_factory`` itself raising),
+layered on top of the unconditional ``stderr`` signal this module already covered. Every
+pre-existing pre-root-failure test below is extended with an explicit fake
+``bootstrap_root_factory`` so it stays headless-safe under the new default -- otherwise the
+default combination of a real bootstrap root and the real dialog reporter would show an actual
+blocking dialog on a machine with a display, rather than merely failing quietly.
 """
 
 from __future__ import annotations
 
+import inspect
 import sys
 from pathlib import Path
 from typing import Any, Callable
@@ -21,7 +31,7 @@ import pytest
 
 from desktop_app.resource_locator import ResourceError
 from desktop_app.shell import composition
-from desktop_app.shell.main_window import report_startup_error
+from desktop_app.shell.main_window import create_root, report_startup_error
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,6 +41,8 @@ class _FakeRoot:
         self.mainloop_calls = 0
         self.destroy_calls = 0
 
+        self.withdraw_calls = 0
+
     def title(self, text: str) -> None:
         return None
 
@@ -39,6 +51,9 @@ class _FakeRoot:
 
     def destroy(self) -> None:
         self.destroy_calls += 1
+
+    def withdraw(self) -> None:
+        self.withdraw_calls += 1
 
 
 class _FakeWindow:
@@ -119,6 +134,7 @@ def test_a_failing_composition_root_creates_no_gui_and_returns_failure() -> None
         services_factory=_boom,
         root_factory=_root_factory(roots),
         window_factory=_window_factory(windows),
+        bootstrap_root_factory=_root_factory([]),
         error_reporter=messages.append,
     )
 
@@ -139,6 +155,7 @@ def test_analysis_service_construction_failure_builds_no_window(
     code = composition.main(
         root_factory=_root_factory(roots),
         window_factory=_window_factory(windows),
+        bootstrap_root_factory=_root_factory([]),
         error_reporter=lambda message: None,
     )
 
@@ -157,6 +174,7 @@ def test_analysis_service_construction_failure_enters_no_event_loop(
     composition.main(
         root_factory=_root_factory(roots),
         window_factory=_window_factory([]),
+        bootstrap_root_factory=_root_factory([]),
         error_reporter=lambda message: None,
     )
 
@@ -174,6 +192,7 @@ def test_export_service_construction_failure_builds_no_window(
     code = composition.main(
         root_factory=_root_factory([]),
         window_factory=_window_factory(windows),
+        bootstrap_root_factory=_root_factory([]),
         error_reporter=lambda message: None,
     )
 
@@ -217,6 +236,7 @@ def test_root_factory_failure_returns_failure_and_builds_no_window(
     code = composition.main(
         root_factory=_boom,
         window_factory=_window_factory(windows),
+        bootstrap_root_factory=_root_factory([]),
         error_reporter=lambda message: None,
     )
 
@@ -236,6 +256,7 @@ def test_a_value_error_from_a_service_constructor_is_a_startup_failure(
     code = composition.main(
         root_factory=_root_factory([]),
         window_factory=_window_factory([]),
+        bootstrap_root_factory=_root_factory([]),
         error_reporter=messages.append,
     )
 
@@ -255,6 +276,7 @@ def test_the_reported_message_is_the_exception_s_own_text(
     composition.main(
         root_factory=_root_factory([]),
         window_factory=_window_factory([]),
+        bootstrap_root_factory=_root_factory([]),
         error_reporter=messages.append,
     )
 
@@ -274,6 +296,7 @@ def test_a_frozen_runtime_without_resources_fails_closed_with_no_source_tree_fal
     code = composition.main(
         root_factory=_root_factory([]),
         window_factory=_window_factory(windows),
+        bootstrap_root_factory=_root_factory([]),
         error_reporter=messages.append,
     )
 
@@ -294,6 +317,7 @@ def test_a_failed_startup_writes_nothing_to_disk(
     composition.main(
         root_factory=_root_factory([]),
         window_factory=_window_factory([]),
+        bootstrap_root_factory=_root_factory([]),
         error_reporter=lambda message: None,
     )
 
@@ -352,3 +376,211 @@ def test_the_startup_error_reporter_writes_one_readable_line_to_stderr(
 def test_startup_failure_exit_code_is_non_zero_and_distinct_from_success() -> None:
     assert composition.EXIT_STARTUP_FAILED != composition.EXIT_OK
     assert composition.EXIT_STARTUP_FAILED != 0
+
+
+# --- ET-072: pre-root startup failure GUI presentation (RB-12) --------------------------
+
+
+def test_default_bootstrap_root_factory_is_create_root() -> None:
+    signature = inspect.signature(composition.main)
+    assert signature.parameters["bootstrap_root_factory"].default is create_root
+
+
+def test_pre_root_service_failure_attempts_bootstrap_presentation() -> None:
+    """A: services_factory() raising is a pre-root failure -- the bootstrap seam fires."""
+
+    bootstrap_roots: list[_FakeRoot] = []
+    visible_calls: list[tuple[Any, str]] = []
+    messages: list[str] = []
+
+    def _boom() -> composition.ApplicationServices:
+        raise ResourceError("Resource directory not found", path=Path("nowhere") / "config")
+
+    code = composition.main(
+        services_factory=_boom,
+        root_factory=_root_factory([]),
+        window_factory=_window_factory([]),
+        bootstrap_root_factory=_root_factory(bootstrap_roots),
+        visible_error_reporter=lambda root, message: visible_calls.append((root, message)),
+        error_reporter=messages.append,
+    )
+
+    assert code == composition.EXIT_STARTUP_FAILED
+    assert len(bootstrap_roots) == 1
+    assert visible_calls == [(bootstrap_roots[0], messages[0])]
+    assert bootstrap_roots[0].withdraw_calls == 1
+    assert bootstrap_roots[0].destroy_calls == 1
+    assert bootstrap_roots[0].mainloop_calls == 0
+
+
+def test_root_factory_failure_attempts_bootstrap_presentation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """B: root_factory() raising is also a pre-root failure -- the bootstrap seam fires too."""
+
+    monkeypatch.setattr(composition, "AnalysisService", _inert([]))
+    monkeypatch.setattr(composition, "ExportService", _inert([]))
+    bootstrap_roots: list[_FakeRoot] = []
+    visible_calls: list[tuple[Any, str]] = []
+    messages: list[str] = []
+
+    def _boom() -> Any:
+        raise composition.GUI_STARTUP_ERRORS[0]("no window station")
+
+    code = composition.main(
+        root_factory=_boom,
+        window_factory=_window_factory([]),
+        bootstrap_root_factory=_root_factory(bootstrap_roots),
+        visible_error_reporter=lambda root, message: visible_calls.append((root, message)),
+        error_reporter=messages.append,
+    )
+
+    assert code == composition.EXIT_STARTUP_FAILED
+    assert len(bootstrap_roots) == 1
+    assert visible_calls == [(bootstrap_roots[0], messages[0])]
+    assert bootstrap_roots[0].destroy_calls == 1
+
+
+def test_root_factory_failure_with_failing_bootstrap_falls_back_to_stderr_only(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """B continued: if the bootstrap factory itself also fails, execution falls back safely."""
+
+    monkeypatch.setattr(composition, "AnalysisService", _inert([]))
+    monkeypatch.setattr(composition, "ExportService", _inert([]))
+    visible_calls: list[tuple[Any, str]] = []
+    messages: list[str] = []
+
+    def _boom() -> Any:
+        raise composition.GUI_STARTUP_ERRORS[0]("no window station")
+
+    def _bootstrap_boom() -> Any:
+        raise composition.GUI_STARTUP_ERRORS[0]("no display for a bootstrap root either")
+
+    code = composition.main(
+        root_factory=_boom,
+        window_factory=_window_factory([]),
+        bootstrap_root_factory=_bootstrap_boom,
+        visible_error_reporter=lambda root, message: visible_calls.append((root, message)),
+        error_reporter=messages.append,
+    )
+
+    assert code == composition.EXIT_STARTUP_FAILED
+    assert visible_calls == []
+    assert len(messages) == 1
+
+
+def test_a_failing_visible_error_reporter_during_bootstrap_does_not_prevent_the_stderr_signal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """C: the bootstrap root is obtained, but the dialog reporter itself raises."""
+
+    monkeypatch.setattr(composition, "AnalysisService", _failing(ResourceError("no config")))
+    monkeypatch.setattr(composition, "ExportService", _inert([]))
+    bootstrap_roots: list[_FakeRoot] = []
+    messages: list[str] = []
+
+    def _broken_visible_reporter(root: Any, message: str) -> None:
+        raise RuntimeError("dialog failed to render")
+
+    code = composition.main(
+        root_factory=_root_factory([]),
+        window_factory=_window_factory([]),
+        bootstrap_root_factory=_root_factory(bootstrap_roots),
+        visible_error_reporter=_broken_visible_reporter,
+        error_reporter=messages.append,
+    )
+
+    assert code == composition.EXIT_STARTUP_FAILED
+    assert len(bootstrap_roots) == 1
+    assert bootstrap_roots[0].destroy_calls == 1
+    assert len(messages) == 1
+
+
+def test_a_failing_bootstrap_root_destroy_does_not_prevent_the_stderr_signal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Cleanup failure must not suppress stderr or convert failure into success."""
+
+    monkeypatch.setattr(composition, "AnalysisService", _failing(ResourceError("no config")))
+    monkeypatch.setattr(composition, "ExportService", _inert([]))
+    visible_calls: list[tuple[Any, str]] = []
+    messages: list[str] = []
+
+    class _UndestroyableRoot:
+        def withdraw(self) -> None:
+            return None
+
+        def destroy(self) -> None:
+            raise RuntimeError("cannot destroy")
+
+    code = composition.main(
+        root_factory=_root_factory([]),
+        window_factory=_window_factory([]),
+        bootstrap_root_factory=_UndestroyableRoot,
+        visible_error_reporter=lambda root, message: visible_calls.append((root, message)),
+        error_reporter=messages.append,
+    )
+
+    assert code == composition.EXIT_STARTUP_FAILED
+    assert len(visible_calls) == 1
+    assert len(messages) == 1
+
+
+def test_window_construction_failure_does_not_invoke_bootstrap_root_factory(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """E: the existing-root failure path (ET-059) is unaffected by ET-072."""
+
+    monkeypatch.setattr(composition, "AnalysisService", _inert([]))
+    monkeypatch.setattr(composition, "ExportService", _inert([]))
+    roots: list[_FakeRoot] = []
+    bootstrap_calls: list[_FakeRoot] = []
+
+    def _boom(root: Any, services: Any) -> Any:
+        raise composition.GUI_STARTUP_ERRORS[0]("cannot create widget")
+
+    def _bootstrap_factory() -> _FakeRoot:
+        bootstrap_root = _FakeRoot()
+        bootstrap_calls.append(bootstrap_root)
+        return bootstrap_root
+
+    code = composition.main(
+        root_factory=_root_factory(roots),
+        window_factory=_boom,
+        bootstrap_root_factory=_bootstrap_factory,
+        error_reporter=lambda message: None,
+    )
+
+    assert code == composition.EXIT_STARTUP_FAILED
+    assert len(roots) == 1
+    assert roots[0].destroy_calls == 1
+    assert bootstrap_calls == []
+
+
+def test_successful_startup_does_not_invoke_bootstrap_root_factory(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """F: the success path (ET-058) is unaffected by ET-072."""
+
+    monkeypatch.setattr(composition, "AnalysisService", _inert([]))
+    monkeypatch.setattr(composition, "ExportService", _inert([]))
+    roots: list[_FakeRoot] = []
+    windows: list[_FakeWindow] = []
+    bootstrap_calls: list[_FakeRoot] = []
+
+    def _bootstrap_factory() -> _FakeRoot:
+        bootstrap_root = _FakeRoot()
+        bootstrap_calls.append(bootstrap_root)
+        return bootstrap_root
+
+    code = composition.main(
+        root_factory=_root_factory(roots),
+        window_factory=_window_factory(windows),
+        bootstrap_root_factory=_bootstrap_factory,
+        error_reporter=lambda message: None,
+    )
+
+    assert code == composition.EXIT_OK
+    assert bootstrap_calls == []
+    assert roots[0].mainloop_calls == 1
