@@ -1,0 +1,61 @@
+{
+  "contract_version": "et-070/checksum-provenance-1.0",
+  "et_id": "ET-074",
+  "session_date": "2026-08-10",
+  "produced_by": "Formal Checksum Generation ET (narrower scope than ET-070's Checksum Generation and Publication Preparation precedent)",
+  "governing_strategy": "ET-068 \u00a74.4/\u00a74.6/\u00a74.13/\u00a74.21(b); ET-070 (structural precedent, independently re-read this session)",
+  "source_build_et": "ET-073",
+  "source_build_commit": "151d482e6fe5e98f969840b589401f2d76cf2a28",
+  "et_073_commit": "cece814362962580568dfbd7b3c57bf666624467",
+  "organization_independent_review_of_source": "IR-119",
+  "session_level_review_of_source": "IR-118",
+  "handoff_manifest_reference": "evidence/et-073/handoff-manifest.json",
+  "staging_path": "C:\\Users\\\u6797\u8c50\u98c0\\Desktop\\\u9078\u80a1\u6e2c\u8a66\\wuzhi-invest-release-staging\\v0.3.0-et073",
+  "supersedes_evidence": "evidence/et-070/checksum-provenance.json (ET-070's own evidence describes ET-069's now-superseded bytes at a different staging path -- it is unmodified and not overwritten; this document does not restate or reuse ET-070's recorded hash values as if they described ET-073's bytes)",
+  "canonical_artifact": {
+    "filename": "WAR-Pro-v0.3.0-windows-x64.zip",
+    "size_bytes": 11847372,
+    "sha256_formal": "76624b2c18fd4bbe50044528715178c449c50e7fd3d4c8c735edcd3f84249d0a"
+  },
+  "internal_executable": {
+    "filename": "WAR Pro.exe",
+    "size_bytes": 2300273,
+    "sha256_formal_onedir_copy": "d2b82df810c574cddbd35ff371bbabda955286e69e37c5014b5984cd6243e77f",
+    "sha256_formal_zip_internal_copy": "d2b82df810c574cddbd35ff371bbabda955286e69e37c5014b5984cd6243e77f"
+  },
+  "zip_integrity": {
+    "entry_count": 949,
+    "first_entry": "WAR Pro/WAR Pro.exe",
+    "testzip_result": null
+  },
+  "toolchain_binding": {
+    "python_version": "Python 3.14.2 (artifact build); Python 3.10 (this ET's own zipfile/hashlib recomputation host interpreter)",
+    "pyinstaller_version": "6.21.0",
+    "desktop_app_spec_sha256": "b72d97b8b03502d2d23671f81f0d68be1078e982ca512222a55535dd3c2fd7dc"
+  },
+  "hash_computation_method": "Two independent full-file recomputations of both the ZIP and the onedir EXE -- GNU coreutils sha256sum (Git Bash) and PowerShell Get-FileHash -Algorithm SHA256 (.NET implementation) -- plus a third, independently implemented extraction check: Python 3.10 stdlib zipfile.ZipFile.read('WAR Pro/WAR Pro.exe') + hashlib.sha256 against the ZIP-internal copy, with ZipFile.testzip() run immediately before extraction.",
+  "provisional_vs_formal_comparison": {
+    "zip_provisional_hash_source": "evidence/et-073/handoff-manifest.json (provisional_zip_sha256)",
+    "zip_provisional_value": "76624b2c18fd4bbe50044528715178c449c50e7fd3d4c8c735edcd3f84249d0a",
+    "zip_formal_value": "76624b2c18fd4bbe50044528715178c449c50e7fd3d4c8c735edcd3f84249d0a",
+    "exe_provisional_value": "d2b82df810c574cddbd35ff371bbabda955286e69e37c5014b5984cd6243e77f",
+    "exe_formal_value": "d2b82df810c574cddbd35ff371bbabda955286e69e37c5014b5984cd6243e77f",
+    "result": "MATCH"
+  },
+  "checksum_manifest": {
+    "filename": "WAR-Pro-v0.3.0-SHA256SUMS.txt",
+    "repository_copy": "evidence/et-074/WAR-Pro-v0.3.0-SHA256SUMS.txt",
+    "staging_copy": "<staging>\\v0.3.0-et073\\WAR-Pro-v0.3.0-SHA256SUMS.txt",
+    "copies_byte_identical": true,
+    "byte_size": 175,
+    "encoding": "UTF-8, no BOM",
+    "line_endings": "LF only, trailing newline on final line"
+  },
+  "no_artifact_mutation": true,
+  "no_rebuild": true,
+  "no_overwrite": true,
+  "no_release_notes_draft": "Not produced by this ET -- Mission scope explicitly excludes Release Notes / publication-preparation prose (Release Notes Boundary). evidence/et-070/release-notes-draft.md remains ET-070's own artifact, bound to ET-069's superseded bytes, unmodified by this ET.",
+  "no_publication_status": "not published; evidence only",
+  "no_rb_req_change": "REQ-12214, RB-4, RB-9, RB-10, RB-11, RB-12 are not declared implemented/published/discharged by this ET or this document -- see tasks/ET-074-formal-checksum-generation-work-order.md \u00a713.",
+  "note": "None of these facts carried over from any prior session, transcript, subagent report, completion summary, or from the Mission prompt (which supplied no inline hash values of its own); all re-derived directly from raw artifact bytes and git objects in this session."
+}

@@ -1,0 +1,17 @@
+{
+  "contract_version": "et-070/sha256-1.0",
+  "evidence_files": {
+    "checksum-provenance.json": "9570403faeda61907b3f3dc87691905e870dfeababc0b09ce2bae33e51400adc",
+    "provisional-vs-formal-comparison.txt": "9733a88a260dcc383079499acccfadd002f4c99a25e9fbdf2f878ee2ec1f978b",
+    "WAR-Pro-v0.3.0-SHA256SUMS.txt": "ef38f519a59f9c8ebb61e1ec979d39c480f0b688dfa5ea35e061759a9d7ebb8e",
+    "fresh-validation-evidence.txt": "7ce9a07287ba2acef9e34a73f1e1cd9cf2bbefae97d0aafe4bbc327eab6b4c57"
+  },
+  "repository_asset_hashes_referenced": {
+    "desktop_app.spec": "b72d97b8b03502d2d23671f81f0d68be1078e982ca512222a55535dd3c2fd7dc"
+  },
+  "external_staging_asset_hashes_referenced": {
+    "WAR-Pro-v0.3.0-windows-x64.zip": "76624b2c18fd4bbe50044528715178c449c50e7fd3d4c8c735edcd3f84249d0a",
+    "WAR Pro.exe": "d2b82df810c574cddbd35ff371bbabda955286e69e37c5014b5984cd6243e77f"
+  },
+  "note": "This file is not self-referential (its own hash is not listed) and was computed after all other evidence/et-074 files were finalized, mirroring the evidence/et-070/sha256.json precedent shape."
+}

@@ -1,0 +1,47 @@
+ET-074 Fresh Validation Evidence — 2026-08-10
+
+=== .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider ===
+........................................................................ [ 12%]
+ssss............................s....................................... [ 25%]
+........................................................................ [ 37%]
+........................................................................ [ 50%]
+.............................................................ss......... [ 62%]
+........................................................................ [ 75%]
+........................................................................ [ 88%]
+....................................................................     [100%]
+565 passed, 7 skipped, 2 warnings in 2.98s
+
+(565 passed vs. ET-070's own baseline of 557 passed -- expected increase, reflecting
+test additions from ET-071/ET-072 landing between ET-070 and this ET; skip count (7)
+and warning count (2) unchanged. No unexplained deviation.)
+
+=== .venv/Scripts/python.exe -m pip check ===
+No broken requirements found.
+
+=== git diff --check ===
+exit code: 0
+
+=== git status --short (before this ET's own commit) ===
+?? evidence/et-074/
+?? tasks/ET-074-formal-checksum-generation-work-order.md
+?? wheelhouse/
+
+(wheelhouse/ pre-existing and unrelated -- present before this ET began, not part of the
+Authorized File Boundary, not staged by this ET's commit.)
+
+=== prohibited-path diff check (desktop_app, desktop_app.spec, war_pro, pyproject.toml,
+    adr, tasks/RCR-*, spec/04-requirements-catalog.md, spec/governance/traceability-matrix.md,
+    config, schemas, tests, evidence/et-070/**, evidence/et-073/**, wheelhouse) ===
+(empty above = clean)
+
+=== tags (unchanged check) ===
+v0.1.0
+v0.2.0
+
+=== ahead/behind (origin/main...HEAD) ===
+0	77
+
+=== staging artifact re-hash after all evidence-generation activity ===
+ZIP  sha256sum: 76624b2c18fd4bbe50044528715178c449c50e7fd3d4c8c735edcd3f84249d0a  (unchanged from §5 of the Work Order)
+EXE  sha256sum: d2b82df810c574cddbd35ff371bbabda955286e69e37c5014b5984cd6243e77f  (unchanged from §5 of the Work Order)
+Result: artifact bytes confirmed unchanged after this ET's read-only hashing activity.

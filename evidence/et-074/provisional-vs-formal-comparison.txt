@@ -1,0 +1,52 @@
+ET-074 — Provisional-vs-Formal SHA-256 Comparison
+Independently re-derived this session, not copied from ET-073, IR-118, IR-119, or the Mission prompt (which supplied no inline hash values of its own).
+
+Artifact: WAR-Pro-v0.3.0-windows-x64.zip
+  Provisional value (evidence/et-073/handoff-manifest.json, provisional_zip_sha256):
+    76624b2c18fd4bbe50044528715178c449c50e7fd3d4c8c735edcd3f84249d0a
+  Formal value #1 (this ET, GNU coreutils sha256sum, Git Bash):
+    76624b2c18fd4bbe50044528715178c449c50e7fd3d4c8c735edcd3f84249d0a
+  Formal value #2 (this ET, PowerShell Get-FileHash -Algorithm SHA256, independent .NET implementation):
+    76624B2C18FD4BBE50044528715178C449C50E7FD3D4C8C735EDCD3F84249D0A
+  Result: MATCH (case-insensitive; hex value identical across all three)
+
+Artifact: WAR Pro.exe (onedir copy, dist\WAR Pro\WAR Pro.exe)
+  Provisional value (evidence/et-073/handoff-manifest.json, provisional_exe_sha256):
+    d2b82df810c574cddbd35ff371bbabda955286e69e37c5014b5984cd6243e77f
+  Formal value #1 (this ET, sha256sum):
+    d2b82df810c574cddbd35ff371bbabda955286e69e37c5014b5984cd6243e77f
+  Formal value #2 (this ET, PowerShell Get-FileHash):
+    D2B82DF810C574CDDBD35FF371BBABDA955286E69E37C5014B5984CD6243E77F
+  Result: MATCH
+
+Artifact: WAR Pro.exe (extracted from inside the ZIP via Python 3.10 zipfile.read)
+  Provisional value (evidence/et-073/handoff-manifest.json, provisional_exe_sha256,
+    "onedir and zip-internal copies expected byte-identical" per ET-073/ET-070 precedent shape):
+    d2b82df810c574cddbd35ff371bbabda955286e69e37c5014b5984cd6243e77f
+  Formal value (this ET, zipfile.ZipFile.read('WAR Pro/WAR Pro.exe') + hashlib.sha256,
+    ZipFile.testzip() -> None immediately prior, 949 entries, first entry 'WAR Pro/WAR Pro.exe'):
+    d2b82df810c574cddbd35ff371bbabda955286e69e37c5014b5984cd6243e77f
+  Result: MATCH
+
+Toolchain binding (re-verified independently, not accepted from prior text):
+  desktop_app.spec fresh sha256sum: b72d97b8b03502d2d23671f81f0d68be1078e982ca512222a55535dd3c2fd7dc
+  Recorded value (evidence/et-073/handoff-manifest.json): b72d97b8b03502d2d23671f81f0d68be1078e982ca512222a55535dd3c2fd7dc
+  Result: MATCH
+  source_commit_sha 151d482e6fe5e98f969840b589401f2d76cf2a28: confirmed resolvable git commit object,
+  confirmed the direct parent of ET-073's own build commit cece814362962580568dfbd7b3c57bf666624467.
+
+handoff-manifest.json chain-of-custody check:
+  evidence/et-073/handoff-manifest.json (repository copy) vs.
+  <staging>\v0.3.0-et073\handoff-manifest.json (staging copy):
+  diff exit code 0 -- byte-identical.
+
+Overall determination: MATCH across all values, computed by three independently implemented
+hash routines (GNU coreutils, .NET/PowerShell, Python stdlib) in full agreement. No
+chain-of-custody failure. No artifact mutation since ET-073's freeze (2026-08-10 16:11:36+08:00,
+per evidence/et-073/handoff-manifest.json freeze_timestamp) through this ET's execution
+(2026-08-10), independently confirmed by this ET in addition to IR-119's own independent
+confirmation on 2026-08-10.
+
+This comparison is engineering identity/mutation-detection evidence only. It does not by
+itself constitute REQ-12214 implementation or publication, and does not discharge RB-4, RB-9,
+RB-10, or RB-12 (tasks/ET-074-formal-checksum-generation-work-order.md §13).
