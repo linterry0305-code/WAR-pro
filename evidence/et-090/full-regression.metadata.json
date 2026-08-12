@@ -1,0 +1,19 @@
+{
+  "label": "full-regression",
+  "command": [
+    "C:\\Users\\\u6797\u8c50\u7a4e\\Desktop\\\u9078\u80a1\u6e2c\u8a66\\wuzhi-invest-skill\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider"
+  ],
+  "cwd": "C:\\Users\\\u6797\u8c50\u7a4e\\Desktop\\\u9078\u80a1\u6e2c\u8a66\\wuzhi-invest-skill",
+  "exit_code": 1,
+  "elapsed_seconds": 37.958,
+  "environment": {
+    "TEMP": "C:\\tmp",
+    "TMP": "C:\\tmp",
+    "PYTEST_ADDOPTS": null
+  }
+}
