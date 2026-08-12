@@ -1,0 +1,22 @@
+﻿{
+    "parent":  "C:\\tmp",
+    "target":  "C:\\tmp\\et087-c2-a2-1fdd45d4be1b4feb89a50a33b78cccd1",
+    "target_existed_before":  false,
+    "parent_exists":  true,
+    "pytest_residual_before":  false,
+    "probe":  {
+                  "error":  "System.Management.Automation.ParameterBindingException: A parameter cannot be found that matches parameter name \u0027LiteralPath\u0027.\r\n   at System.Management.Automation.ExceptionHandlingOps.CheckActionPreference(FunctionContext funcContext, Exception exception)\r\n   at System.Management.Automation.Interpreter.ActionCallInstruction`2.Run(InterpretedFrame frame)\r\n   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)\r\n   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)"
+              },
+    "acl":  {
+                "inheritance_protected":  false,
+                "owner":  "MSI\\林豐穎",
+                "access":  [
+                               "S-1-5-21-2799765588-1039151999-3254158873-3684279944:Modify, Synchronize:Allow:inherited=False",
+                               "BUILTIN\\Administrators:FullControl:Allow:inherited=True",
+                               "NT AUTHORITY\\SYSTEM:FullControl:Allow:inherited=True",
+                               "BUILTIN\\Users:ReadAndExecute, Synchronize:Allow:inherited=True",
+                               "NT AUTHORITY\\Authenticated Users:Modify, Synchronize:Allow:inherited=True",
+                               "NT AUTHORITY\\Authenticated Users:-536805376:Allow:inherited=True"
+                           ]
+            }
+}

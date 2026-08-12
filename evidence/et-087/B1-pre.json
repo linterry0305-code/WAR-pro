@@ -1,0 +1,20 @@
+﻿{
+    "parent":  "C:\\Users\\林豐穎\\AppData\\Local",
+    "target":  "C:\\Users\\林豐穎\\AppData\\Local\\et087-c2-b1-c12939870ca64780bb25278801d2ee6a",
+    "target_existed_before":  false,
+    "parent_exists":  true,
+    "pytest_residual_before":  false,
+    "probe":  {
+                  "error":  "System.Management.Automation.ParameterBindingException: A parameter cannot be found that matches parameter name \u0027LiteralPath\u0027.\r\n   at System.Management.Automation.ExceptionHandlingOps.CheckActionPreference(FunctionContext funcContext, Exception exception)\r\n   at System.Management.Automation.Interpreter.ActionCallInstruction`2.Run(InterpretedFrame frame)\r\n   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)\r\n   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)"
+              },
+    "acl":  {
+                "inheritance_protected":  false,
+                "owner":  "MSI\\林豐穎",
+                "access":  [
+                               "MSI\\CodexSandboxUsers:ReadAndExecute, Synchronize:Allow:inherited=True",
+                               "NT AUTHORITY\\SYSTEM:FullControl:Allow:inherited=True",
+                               "BUILTIN\\Administrators:FullControl:Allow:inherited=True",
+                               "MSI\\林豐穎:FullControl:Allow:inherited=True"
+                           ]
+            }
+}

@@ -1,0 +1,25 @@
+﻿{
+    "timestamp":  "2026-08-12T12:23:50.1008553+08:00",
+    "repository":  "C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill",
+    "branch":  "main",
+    "head":  "d4e52a188793b08da507893916803b425bbede24",
+    "origin_main":  "e8e906ec94ffb15f0606f0400c67a2b3685e8c35",
+    "c2":  "32375d8c2019523c90621f8af3ff6f685e3d5ef7",
+    "worktree_before":  [
+                            "\"C:/Users/\\346\\236\\227\\350\\261\\220\\347\\251\\216/Desktop/\\351\\201\\270\\350\\202\\241\\346\\270\\254\\350\\251\\246/wuzhi-invest-skill\" d4e52a1 [main]"
+                        ],
+    "tags":  [
+                 "v0.1.0",
+                 "v0.2.0"
+             ],
+    "status_before":  [
+                          "?? evidence/et-087/",
+                          "?? wheelhouse/"
+                      ],
+    "python":  "Python 3.14.2",
+    "pytest":  "pytest 9.1.1",
+    "ir143_local_artifact":  false,
+    "wheelhouse_status":  [
+                              "?? wheelhouse/"
+                          ]
+}
