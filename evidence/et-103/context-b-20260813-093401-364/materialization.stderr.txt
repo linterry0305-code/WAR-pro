@@ -1,0 +1,6 @@
+﻿No signature to verify for file:///C:/Users/林豐穎/Desktop/選股測試/wuzhi-invest-skill/evidence/et-103/context-b-20260813-093401-364/verified-windows-3.14.7.json
+Installing Python 3.14.7.
+[ERROR] Failed to download. Please connect to the internet and try again.
+[ERROR] An error occurred. Please check any output above, or the log file, and try again.
+Log file for this session: C:\tmp\python_install_20260813173725_40996.log
+If you cannot resolve it yourself, please report the error with your log file at https://github.com/python/pymanager

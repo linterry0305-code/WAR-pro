@@ -1,0 +1,86 @@
+>> Writing logs to C:\tmp\python_install_20260813173725_40996.log
+>> Python installation manager 26.3
+Copyright (c) Python Software Foundation. All Rights Reserved.
+
+BEGIN install_command.execute: ['pythoncore-3.14-64']
+Searching for Python with ID pythoncore-3.14-64
+Selecting package with tag=pythoncore-3.14-64 and platform=-64
+Fetching: file:///C:/Users/林豐穎/Desktop/選股測試/wuzhi-invest-skill/evidence/et-103/context-b-20260813-093401-364/verified-windows-3.14.7.json
+>  No signature to verify for file:///C:/Users/林豐穎/Desktop/選股測試/wuzhi-invest-skill/evidence/et-103/context-b-20260813-093401-364/verified-windows-3.14.7.json
+>> Storing file:///C:/Users/林豐穎/Desktop/選股測試/wuzhi-invest-skill/evidence/et-103/context-b-20260813-093401-364/verified-windows-3.14.7.json as source of package
+>  Installing Python 3.14.7.
+>> Tag: PythonCore\3.14-64
+Starting download package https://www.python.org/ftp/python/3.14.7/python-3.14.7-amd64.zip to C:\Users\林豐穎\AppData\Local\Python\_cache\pythoncore-3.14-64-3.14.7.zip
+_bits_urlretrieve: https://www.python.org/ftp/python/3.14.7/python-3.14.7-amd64.zip
+Starting new BITS job: https://www.python.org/ftp/python/3.14.7/python-3.14.7-amd64.zip -> C:\Users\林豐穎\AppData\Local\Python\_cache\pythoncore-3.14-64-3.14.7.zip
+Writing C:\Users\林豐穎\AppData\Local\Python\_cache\pythoncore-3.14-64-3.14.7.job
+Downloading https://www.python.org/ftp/python/3.14.7/python-3.14.7-amd64.zip
+>> Failed to download using BITS. Retrying with fallback method.
+ERROR:
+Traceback (most recent call last):
+  File "manage\urlutils.py", line 465, in urlretrieve
+  File "manage\urlutils.py", line 138, in _bits_urlretrieve
+OSError: [WinError 12002] Download error: 操作逾時
+
+winhttp_urlopen: https://www.python.org/ftp/python/3.14.7/python-3.14.7-amd64.zip
+winhttp_isconnected: False
+!! Failed to download. Please connect to the internet and try again.
+!! An error occurred. Please check any output above, or the log file, and try again.
+>  Log file for this session: C:\tmp\python_install_20260813173725_40996.log
+>  If you cannot resolve it yourself, please report the error with your log file at https://github.com/python/pymanager
+TRACEBACK:
+Traceback (most recent call last):
+  File "manage\urlutils.py", line 175, in _winhttp_urlopen
+OSError: [WinError 12007] 無法解析伺服器名稱或位址
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "manage\urlutils.py", line 483, in urlretrieve
+  File "manage\urlutils.py", line 192, in _winhttp_urlretrieve
+  File "manage\urlutils.py", line 181, in _winhttp_urlopen
+manage.urlutils.NoInternetError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "manage\install_command.py", line 804, in execute
+  File "manage\install_command.py", line 562, in _install_one
+  File "manage\install_command.py", line 443, in _download_one
+  File "manage\install_command.py", line 140, in download_package
+  File "manage\urlutils.py", line 491, in urlretrieve
+RuntimeError: Failed to download. Please connect to the internet and try again.
+
+END install_command.execute
+SILENCED ERROR
+Traceback (most recent call last):
+  File "manage\urlutils.py", line 175, in _winhttp_urlopen
+OSError: [WinError 12007] 無法解析伺服器名稱或位址
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "manage\urlutils.py", line 483, in urlretrieve
+  File "manage\urlutils.py", line 192, in _winhttp_urlretrieve
+  File "manage\urlutils.py", line 181, in _winhttp_urlopen
+manage.urlutils.NoInternetError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "manage\install_command.py", line 804, in execute
+  File "manage\install_command.py", line 562, in _install_one
+  File "manage\install_command.py", line 443, in _download_one
+  File "manage\install_command.py", line 140, in download_package
+  File "manage\urlutils.py", line 491, in urlretrieve
+RuntimeError: Failed to download. Please connect to the internet and try again.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "manage\__init__.py", line 51, in main
+  File "manage\commands.py", line 874, in execute
+  File "manage\install_command.py", line 807, in execute
+  File "manage\install_command.py", line 712, in _fatal_install_error
+SystemExit: 1
+

@@ -1,0 +1,1 @@
+﻿{"timestampUtc":"2026-08-13T09:44:36.0111609Z","classification":"MATERIALIZATION_GATE_FAILED","message":"pymanager materialization did not complete with exit code zero.","materializationAttempted":true,"afterSnapshotCompleted":true}
