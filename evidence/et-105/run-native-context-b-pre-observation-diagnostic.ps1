@@ -3,11 +3,11 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $expectedRoot = 'C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-skill'
-$governanceAnchorCommit = 'd35878baa09c582b67618772abde5ea5cada50d5'
-$executionAuthorityCertificatePath = 'evidence/et-105/execution-authority-certificate.json'
+$governanceAnchorCommit = '7ec1600d1cea6b7cc15e0c9c8b5c0554b51e555a'
+$executionAuthorityCertificatePath = 'evidence/et-105/execution-authority-certificate-et-109-r1.json'
 $mainHelperPath = 'evidence/et-105/run-native-context-b-local-configuration-observation.ps1'
 $diagnosticHelperPath = 'evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1'
-$allowedGovernanceSuccessorPaths = @('tasks/IR-167-organization-independent-review-of-et-109-derived-execution-authority-and-full-commit-range-audit.md')
+$allowedGovernanceSuccessorPaths = @('tasks/IR-168-organization-independent-review-of-et-109-r1-per-commit-audit-allowlist-construction-and-regression-fidelity-correction.md')
 $maxGovernanceSuccessorCommits = 1
 $expectedLogHash = '432106581BF63116C6535995FB89045865C99BAA944BA6E13F21D9789A56243E'
 $getFullPathTelemetry = New-Object System.Collections.Generic.List[object]
@@ -95,6 +95,23 @@ function Assert-FullCommitHexId {
     if ($null -eq $Value -or -not ($Value -is [string]) -or ($Value -notmatch '^[0-9a-f]{40}$')) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' is not a full 40-hex Git object identity.') }
 }
 
+function Assert-ScalarProcessAllowlist {
+    param([object[]]$Allowlist, [int]$ExpectedCount, [string]$Context)
+    if ($null -eq $Allowlist) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' is null.') }
+    if ($Allowlist.Count -ne $ExpectedCount) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' has ' + $Allowlist.Count + ' entries where ' + $ExpectedCount + ' are required.') }
+    foreach ($entry in $Allowlist) {
+        if ($null -eq $entry) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains a null entry.') }
+        if ($entry -is [array]) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains a nested array entry.') }
+        if ($entry.GetType().FullName -cne 'System.Management.Automation.PSCustomObject') { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains an entry that is not a scalar command record.') }
+        if (-not ($entry.Name -is [string]) -or [string]::IsNullOrWhiteSpace($entry.Name)) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains an entry whose Name is not a non-empty scalar string.') }
+        if (-not ($entry.Executable -is [string]) -or [string]::IsNullOrWhiteSpace($entry.Executable)) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains an entry whose Executable is not a non-empty scalar string.') }
+        if (-not ($entry.Arguments -is [array]) -or $entry.Arguments.Count -lt 1) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains an entry whose argument vector is not a non-empty array.') }
+        foreach ($argument in $entry.Arguments) {
+            if (-not ($argument -is [string]) -or $argument.Length -lt 1) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains an entry with a non-scalar or empty argument.') }
+        }
+    }
+}
+
 function New-GitBaselineProcessAllowlist {
     param([string]$GitExecutablePath)
     return @(
@@ -141,6 +158,17 @@ function New-GitCommitAuditProcessAllowlist {
     return ,@($entries.ToArray())
 }
 
+function New-GitCommitAuditAllowlist {
+    param([object[]]$RangeAllowlist, [string]$GitExecutablePath, [string[]]$Commits)
+    $commitAuditEntries = New-GitCommitAuditProcessAllowlist -GitExecutablePath $GitExecutablePath -Commits $Commits
+    $combined = New-Object System.Collections.Generic.List[object]
+    foreach ($rangeEntry in $RangeAllowlist) { $combined.Add($rangeEntry) }
+    foreach ($auditEntry in $commitAuditEntries) { $combined.Add($auditEntry) }
+    $allowlist = [object[]]$combined.ToArray()
+    Assert-ScalarProcessAllowlist -Allowlist $allowlist -ExpectedCount ($RangeAllowlist.Count + (2 * $Commits.Count)) -Context 'per-commit audit allowlist'
+    return ,$allowlist
+}
+
 function Split-GitStdoutLines {
     param([string]$Value)
     return ,@($Value -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_.Length -gt 0 })
@@ -177,7 +205,7 @@ function Assert-CompleteCommitRangeAudit {
     }
     if ($firstParentRange.Count -gt 0 -and $firstParentRange[$firstParentRange.Count - 1] -cne $HeadCommit) { throw 'BASELINE_GATE_FAILED: successor range does not terminate at HEAD.' }
     if ($firstParentRange.Count -eq 0 -and $AnchorCommit -cne $HeadCommit) { throw 'BASELINE_GATE_FAILED: empty successor range does not terminate at HEAD.' }
-    $auditAllowlist = @(@($RangeAllowlist) + @(New-GitCommitAuditProcessAllowlist -GitExecutablePath $GitExecutablePath -Commits $firstParentRange))
+    $auditAllowlist = New-GitCommitAuditAllowlist -RangeAllowlist $RangeAllowlist -GitExecutablePath $GitExecutablePath -Commits $firstParentRange
     $consumedPaths = New-Object System.Collections.Generic.List[string]
     $auditedTransitions = New-Object System.Collections.Generic.List[object]
     $expectedParent = $AnchorCommit
@@ -212,6 +240,8 @@ function Assert-CompleteCommitRangeAudit {
         maxSuccessorCommits = $MaxSuccessorCommits
         allowedSuccessorPaths = @($AllowedSuccessorPaths)
         auditedTransitions = @($auditedTransitions.ToArray())
+        auditedTransitionCount = $auditedTransitions.Count
+        auditAllowlistEntryCount = $auditAllowlist.Count
     }
 }
 
@@ -265,6 +295,10 @@ function Emit-DiagnosticEnvelope {
         getFullPathBoundaries = $getFullPathTelemetry
     } | ConvertTo-Json -Depth 12
 }
+
+# --- ET-109 DEFINITIONS END --- everything above this marker is definition-only and is
+# --- dot-sourced verbatim by the regression harness so that regressions exercise the
+# --- shipped allowlist, Git runner and per-commit audit rather than a replica.
 
 $stateProducer = Invoke-DiagnosticStage -StageName 'state-persistence regression producer' -Action {
     [pscustomobject]@{ value = 'diagnostic-state'; valueType = 'System.String' }
@@ -362,6 +396,7 @@ if (-not $gitScalarRegressionStage.completed) { Emit-DiagnosticEnvelope -Complet
 $repositoryBaselineStage = Invoke-DiagnosticStage -StageName 'Git repository baseline' -Action {
     $gitExecutablePath = $gitResolution.SelectedPath
     if ($gitExecutablePath -is [array] -or -not ($gitExecutablePath -is [string]) -or [string]::IsNullOrWhiteSpace($gitExecutablePath)) { throw 'BASELINE_GATE_FAILED: selected Git executable path is invalid.' }
+    # >>> ET-109 BASELINE GATE SEQUENCE BEGIN
     $stageGitDerivedRoot = (Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git rev-parse --show-toplevel' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', '--show-toplevel') -WorkingDirectory $expectedCanonicalRoot).Trim()
     $branch = (Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git branch --show-current' -GitExecutablePath $gitExecutablePath -Arguments @('branch', '--show-current') -WorkingDirectory $expectedCanonicalRoot).Trim()
     $head = (Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git rev-parse HEAD' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', 'HEAD') -WorkingDirectory $expectedCanonicalRoot).Trim()
@@ -413,6 +448,7 @@ $repositoryBaselineStage = Invoke-DiagnosticStage -StageName 'Git repository bas
     $unstaged = Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git diff --name-status' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--name-status') -WorkingDirectory $expectedCanonicalRoot
     [void](Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git diff --check' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--check') -WorkingDirectory $expectedCanonicalRoot)
     if ($staged.Trim().Length -ne 0 -or $unstaged.Trim().Length -ne 0) { throw 'BASELINE_GATE_FAILED: tracked drift present.' }
+    # <<< ET-109 BASELINE GATE SEQUENCE END
     [pscustomobject]@{ gitExecutablePath = $gitExecutablePath; gitExecutablePathType = $gitExecutablePath.GetType().FullName; gitDerivedRoot = $stageGitDerivedRoot; branch = $branch; head = $head; parent = $parent; subject = $subject; governanceAnchorCommit = $governanceAnchorCommit; executionAnchorCommit = $executionAnchorCommit; executionAnchorDerivedByAncestry = $derivedAnchorByAncestry; executionAnchorDerivedByCertificate = $derivedAnchorByCertificate; executionAnchorParent = $executionAnchorParents[0]; executionCertificateBlob = $executionCertificateBlob; executionAuthorityCertificate = $authorityCertificate; executionMainHelperBlob = $executionMainHelperBlob; executionDiagnosticHelperBlob = $executionDiagnosticHelperBlob; currentMainHelperBlob = $currentMainHelperBlob; currentDiagnosticHelperBlob = $currentDiagnosticHelperBlob; commitRangeAudit = $commitRangeAudit; status = $status; staged = $staged; unstaged = $unstaged; diffCheckExitCode = 0 }
 }
 if (-not $repositoryBaselineStage.completed) { Emit-DiagnosticEnvelope -Completed $false; exit 1 }

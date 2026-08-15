@@ -3,11 +3,11 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $expectedRoot = 'C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-skill'
-$governanceAnchorCommit = 'd35878baa09c582b67618772abde5ea5cada50d5'
-$executionAuthorityCertificatePath = 'evidence/et-105/execution-authority-certificate.json'
+$governanceAnchorCommit = '7ec1600d1cea6b7cc15e0c9c8b5c0554b51e555a'
+$executionAuthorityCertificatePath = 'evidence/et-105/execution-authority-certificate-et-109-r1.json'
 $mainHelperPath = 'evidence/et-105/run-native-context-b-local-configuration-observation.ps1'
 $diagnosticHelperPath = 'evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1'
-$allowedGovernanceSuccessorPaths = @('tasks/IR-167-organization-independent-review-of-et-109-derived-execution-authority-and-full-commit-range-audit.md')
+$allowedGovernanceSuccessorPaths = @('tasks/IR-168-organization-independent-review-of-et-109-r1-per-commit-audit-allowlist-construction-and-regression-fidelity-correction.md')
 $maxGovernanceSuccessorCommits = 1
 $expectedLogHash = '432106581BF63116C6535995FB89045865C99BAA944BA6E13F21D9789A56243E'
 
@@ -74,6 +74,23 @@ function Assert-FullCommitHexId {
     if ($null -eq $Value -or -not ($Value -is [string]) -or ($Value -notmatch '^[0-9a-f]{40}$')) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' is not a full 40-hex Git object identity.') }
 }
 
+function Assert-ScalarProcessAllowlist {
+    param([object[]]$Allowlist, [int]$ExpectedCount, [string]$Context)
+    if ($null -eq $Allowlist) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' is null.') }
+    if ($Allowlist.Count -ne $ExpectedCount) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' has ' + $Allowlist.Count + ' entries where ' + $ExpectedCount + ' are required.') }
+    foreach ($entry in $Allowlist) {
+        if ($null -eq $entry) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains a null entry.') }
+        if ($entry -is [array]) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains a nested array entry.') }
+        if ($entry.GetType().FullName -cne 'System.Management.Automation.PSCustomObject') { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains an entry that is not a scalar command record.') }
+        if (-not ($entry.name -is [string]) -or [string]::IsNullOrWhiteSpace($entry.name)) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains an entry whose name is not a non-empty scalar string.') }
+        if (-not ($entry.executable -is [string]) -or [string]::IsNullOrWhiteSpace($entry.executable)) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains an entry whose executable is not a non-empty scalar string.') }
+        if (-not ($entry.arguments -is [array]) -or $entry.arguments.Count -lt 1) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains an entry whose argument vector is not a non-empty array.') }
+        foreach ($argument in $entry.arguments) {
+            if (-not ($argument -is [string]) -or $argument.Length -lt 1) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' contains an entry with a non-scalar or empty argument.') }
+        }
+    }
+}
+
 function New-GitBaselineProcessAllowlist {
     param([string]$GitExecutablePath)
     return @(
@@ -118,6 +135,17 @@ function New-GitCommitAuditProcessAllowlist {
         $entries.Add([pscustomobject]@{ scope = 'precondition/history-audit'; name = ('git diff-tree ' + $commit); executable = $GitExecutablePath; arguments = @('diff-tree', '-r', '--no-renames', '--no-commit-id', $commit) })
     }
     return ,@($entries.ToArray())
+}
+
+function New-GitCommitAuditAllowlist {
+    param([object[]]$RangeAllowlist, [string]$GitExecutablePath, [string[]]$Commits)
+    $commitAuditEntries = New-GitCommitAuditProcessAllowlist -GitExecutablePath $GitExecutablePath -Commits $Commits
+    $combined = New-Object System.Collections.Generic.List[object]
+    foreach ($rangeEntry in $RangeAllowlist) { $combined.Add($rangeEntry) }
+    foreach ($auditEntry in $commitAuditEntries) { $combined.Add($auditEntry) }
+    $allowlist = [object[]]$combined.ToArray()
+    Assert-ScalarProcessAllowlist -Allowlist $allowlist -ExpectedCount ($RangeAllowlist.Count + (2 * $Commits.Count)) -Context 'per-commit audit allowlist'
+    return ,$allowlist
 }
 
 function Invoke-AllowlistedGitBaselineProcess {
@@ -195,7 +223,7 @@ function Assert-CompleteCommitRangeAudit {
     }
     if ($firstParentRange.Count -gt 0 -and $firstParentRange[$firstParentRange.Count - 1] -cne $HeadCommit) { throw 'BASELINE_GATE_FAILED: successor range does not terminate at HEAD.' }
     if ($firstParentRange.Count -eq 0 -and $AnchorCommit -cne $HeadCommit) { throw 'BASELINE_GATE_FAILED: empty successor range does not terminate at HEAD.' }
-    $auditAllowlist = @(@($RangeAllowlist) + @(New-GitCommitAuditProcessAllowlist -GitExecutablePath $GitExecutablePath -Commits $firstParentRange))
+    $auditAllowlist = New-GitCommitAuditAllowlist -RangeAllowlist $RangeAllowlist -GitExecutablePath $GitExecutablePath -Commits $firstParentRange
     $consumedPaths = New-Object System.Collections.Generic.List[string]
     $auditedTransitions = New-Object System.Collections.Generic.List[object]
     $expectedParent = $AnchorCommit
@@ -230,6 +258,8 @@ function Assert-CompleteCommitRangeAudit {
         maxSuccessorCommits = $MaxSuccessorCommits
         allowedSuccessorPaths = @($AllowedSuccessorPaths)
         auditedTransitions = @($auditedTransitions.ToArray())
+        auditedTransitionCount = $auditedTransitions.Count
+        auditAllowlistEntryCount = $auditAllowlist.Count
         auditAllowlist = $auditAllowlist
     }
 }
@@ -355,6 +385,10 @@ function Get-ManagerConfigObservation {
     } catch { return New-LocalObservation -Name 'Manager user configuration metadata and content' -Started $started -ExitCode 1 -Stdout '' -Stderr ($_ | Out-String) }
 }
 
+# --- ET-109 DEFINITIONS END --- everything above this marker is definition-only and is
+# --- dot-sourced verbatim by the regression harness so that regressions exercise the
+# --- shipped allowlist, Git runner and per-commit audit rather than a replica.
+
 $identityGate = Assert-IdentityGate
 Test-CanonicalRepositoryPathRegression
 $expectedCanonicalRepositoryRoot = ConvertTo-CanonicalWindowsDirectoryPath -Path $expectedRoot
@@ -365,6 +399,7 @@ Test-GitExecutableResolutionRegression
 $gitResolution = Resolve-GitExecutablePath
 $gitExecutablePath = $gitResolution.SelectedPath
 $baselineCommandRecords = New-GitBaselineProcessAllowlist -GitExecutablePath $gitExecutablePath
+# >>> ET-109 BASELINE GATE SEQUENCE BEGIN
 $gitDerivedRepositoryRoot = (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git rev-parse --show-toplevel' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', '--show-toplevel') -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
 $gitDerivedCanonicalRepositoryRoot = ConvertTo-CanonicalWindowsDirectoryPath -Path $gitDerivedRepositoryRoot
 if (-not [string]::Equals($expectedCanonicalRepositoryRoot, $gitDerivedCanonicalRepositoryRoot, [StringComparison]::OrdinalIgnoreCase)) { throw 'BASELINE_GATE_FAILED: repository root mismatch.' }
@@ -419,6 +454,7 @@ $staged = Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -N
 $unstaged = Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git diff --name-status' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--name-status') -WorkingDirectory $expectedCanonicalRepositoryRoot
 [void](Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git diff --check' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--check') -WorkingDirectory $expectedCanonicalRepositoryRoot)
 if ($staged.Trim().Length -ne 0 -or $unstaged.Trim().Length -ne 0) { throw 'BASELINE_GATE_FAILED: tracked drift present.' }
+# <<< ET-109 BASELINE GATE SEQUENCE END
 
 $retainedLog = Join-Path $repositoryRoot 'evidence\et-103\python-install-manager-20260813173725-40996.log'
 $actualLogHash = (Get-FileHash -LiteralPath $retainedLog -Algorithm SHA256).Hash
