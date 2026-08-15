@@ -3,11 +3,11 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $expectedRoot = 'C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-skill'
-$governanceAnchorCommit = '7ec1600d1cea6b7cc15e0c9c8b5c0554b51e555a'
-$executionAuthorityCertificatePath = 'evidence/et-105/execution-authority-certificate-et-109-r1.json'
+$governanceAnchorCommit = 'd745f4b9f4e4883708f83eeeb2d2ae23e676b543'
+$executionAuthorityCertificatePath = 'evidence/et-105/execution-authority-certificate-et-110.json'
 $mainHelperPath = 'evidence/et-105/run-native-context-b-local-configuration-observation.ps1'
 $diagnosticHelperPath = 'evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1'
-$allowedGovernanceSuccessorPaths = @('tasks/IR-168-organization-independent-review-of-et-109-r1-per-commit-audit-allowlist-construction-and-regression-fidelity-correction.md')
+$allowedGovernanceSuccessorPaths = @('tasks/IR-169-organization-independent-review-of-et-110-observation-phase-process-runner-thread-safety-correction.md')
 $maxGovernanceSuccessorCommits = 1
 $expectedLogHash = '432106581BF63116C6535995FB89045865C99BAA944BA6E13F21D9789A56243E'
 $getFullPathTelemetry = New-Object System.Collections.Generic.List[object]

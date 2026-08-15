@@ -1,0 +1,17 @@
+{
+  "schema": "ET-109-execution-authority/v1",
+  "governanceAnchorCommit": "d745f4b9f4e4883708f83eeeb2d2ae23e676b543",
+  "governanceAnchorRecord": "tasks/IR-168-organization-independent-review-of-et-109-r1-per-commit-audit-allowlist-construction-and-regression-fidelity-correction.md",
+  "certificatePath": "evidence/et-105/execution-authority-certificate-et-110.json",
+  "mainHelperPath": "evidence/et-105/run-native-context-b-local-configuration-observation.ps1",
+  "diagnosticHelperPath": "evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1",
+  "mainHelperBlob": "898cff7a7f13b1c2d251b167afc30159eaa8a68c",
+  "diagnosticHelperBlob": "13b83f3c218f209d7145bdb9122c3aa244578933",
+  "allowedSuccessorPaths": [
+    "tasks/IR-169-organization-independent-review-of-et-110-observation-phase-process-runner-thread-safety-correction.md"
+  ],
+  "maxSuccessorCommits": 1,
+  "allowedSuccessorStatus": "A",
+  "allowedSuccessorMode": "100644",
+  "mergeCommitsAllowed": false
+}
