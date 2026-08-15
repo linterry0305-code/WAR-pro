@@ -1,16 +1,14 @@
 ﻿[CmdletBinding()]
-param(
-    [Parameter(Mandatory = $true)]
-    [ValidatePattern('^[0-9a-f]{40}$')]
-    [string]$ExecutionCommit
-)
+param()
 
 $ErrorActionPreference = 'Stop'
 $expectedRoot = 'C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-skill'
-$executionBindingManifestPath = 'evidence/et-105/execution-binding-manifest.json'
+$governanceAnchorCommit = 'd35878baa09c582b67618772abde5ea5cada50d5'
+$executionAuthorityCertificatePath = 'evidence/et-105/execution-authority-certificate.json'
 $mainHelperPath = 'evidence/et-105/run-native-context-b-local-configuration-observation.ps1'
 $diagnosticHelperPath = 'evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1'
-$allowedGovernanceSuccessorPath = 'tasks/IR-166-organization-independent-review-of-et-108-execution-trust-binding-repair.md'
+$allowedGovernanceSuccessorPaths = @('tasks/IR-167-organization-independent-review-of-et-109-derived-execution-authority-and-full-commit-range-audit.md')
+$maxGovernanceSuccessorCommits = 1
 $expectedLogHash = '432106581BF63116C6535995FB89045865C99BAA944BA6E13F21D9789A56243E'
 
 function Assert-IdentityGate {
@@ -71,6 +69,11 @@ function Test-GitExecutableResolutionRegression {
     if ([string]::IsNullOrWhiteSpace([IO.Path]::GetFullPath($selectedPath))) { throw 'BASELINE_GATE_FAILED: git resolution regression check failed.' }
 }
 
+function Assert-FullCommitHexId {
+    param([object]$Value, [string]$Context)
+    if ($null -eq $Value -or -not ($Value -is [string]) -or ($Value -notmatch '^[0-9a-f]{40}$')) { throw ('BASELINE_GATE_FAILED: ' + $Context + ' is not a full 40-hex Git object identity.') }
+}
+
 function New-GitBaselineProcessAllowlist {
     param([string]$GitExecutablePath)
     return @(
@@ -78,20 +81,43 @@ function New-GitBaselineProcessAllowlist {
         [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git branch --show-current'; executable = $GitExecutablePath; arguments = @('branch', '--show-current') },
         [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git rev-parse HEAD'; executable = $GitExecutablePath; arguments = @('rev-parse', 'HEAD') },
         [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git rev-parse HEAD^'; executable = $GitExecutablePath; arguments = @('rev-parse', 'HEAD^') },
-        [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git rev-parse execution commit'; executable = $GitExecutablePath; arguments = @('rev-parse', ($ExecutionCommit + '^{commit}')) },
-        [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git merge-base --is-ancestor execution-commit HEAD'; executable = $GitExecutablePath; arguments = @('merge-base', '--is-ancestor', $ExecutionCommit, 'HEAD') },
-        [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git show execution binding manifest'; executable = $GitExecutablePath; arguments = @('show', ($ExecutionCommit + ':' + $executionBindingManifestPath)) },
-        [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git rev-parse execution main-helper blob'; executable = $GitExecutablePath; arguments = @('rev-parse', ($ExecutionCommit + ':' + $mainHelperPath)) },
-        [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git rev-parse execution diagnostic-helper blob'; executable = $GitExecutablePath; arguments = @('rev-parse', ($ExecutionCommit + ':' + $diagnosticHelperPath)) },
+        [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git rev-parse governance anchor commit'; executable = $GitExecutablePath; arguments = @('rev-parse', ($governanceAnchorCommit + '^{commit}')) },
+        [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git merge-base --is-ancestor governance-anchor HEAD'; executable = $GitExecutablePath; arguments = @('merge-base', '--is-ancestor', $governanceAnchorCommit, 'HEAD') },
+        [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git rev-list --ancestry-path governance-anchor..HEAD'; executable = $GitExecutablePath; arguments = @('rev-list', '--first-parent', '--ancestry-path', '--reverse', ($governanceAnchorCommit + '..HEAD')) },
+        [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git rev-list certificate-path introduction'; executable = $GitExecutablePath; arguments = @('rev-list', '--first-parent', '--reverse', 'HEAD', '--', $executionAuthorityCertificatePath) },
         [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git hash-object current main-helper'; executable = $GitExecutablePath; arguments = @('hash-object', ('--path=' + $mainHelperPath), $mainHelperPath) },
         [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git hash-object current diagnostic-helper'; executable = $GitExecutablePath; arguments = @('hash-object', ('--path=' + $diagnosticHelperPath), $diagnosticHelperPath) },
-        [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git diff --name-only execution-commit HEAD'; executable = $GitExecutablePath; arguments = @('diff', '--name-only', ($ExecutionCommit + '..HEAD')) },
         [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git log -1 --format=%s'; executable = $GitExecutablePath; arguments = @('log', '-1', '--format=%s') },
         [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git status --short --branch'; executable = $GitExecutablePath; arguments = @('status', '--short', '--branch') },
         [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git diff --cached --name-status'; executable = $GitExecutablePath; arguments = @('diff', '--cached', '--name-status') },
         [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git diff --name-status'; executable = $GitExecutablePath; arguments = @('diff', '--name-status') },
         [pscustomobject]@{ scope = 'precondition/baseline'; name = 'git diff --check'; executable = $GitExecutablePath; arguments = @('diff', '--check') }
     )
+}
+
+function New-GitExecutionAnchorProcessAllowlist {
+    param([string]$GitExecutablePath, [string]$AnchorCommit)
+    Assert-FullCommitHexId -Value $AnchorCommit -Context 'execution anchor allowlist commit'
+    return @(
+        [pscustomobject]@{ scope = 'precondition/anchor'; name = 'git rev-list --parents execution-anchor'; executable = $GitExecutablePath; arguments = @('rev-list', '--no-walk', '--parents', $AnchorCommit) },
+        [pscustomobject]@{ scope = 'precondition/anchor'; name = 'git show execution authority certificate'; executable = $GitExecutablePath; arguments = @('show', ($AnchorCommit + ':' + $executionAuthorityCertificatePath)) },
+        [pscustomobject]@{ scope = 'precondition/anchor'; name = 'git rev-parse execution certificate blob'; executable = $GitExecutablePath; arguments = @('rev-parse', ($AnchorCommit + ':' + $executionAuthorityCertificatePath)) },
+        [pscustomobject]@{ scope = 'precondition/anchor'; name = 'git rev-parse execution main-helper blob'; executable = $GitExecutablePath; arguments = @('rev-parse', ($AnchorCommit + ':' + $mainHelperPath)) },
+        [pscustomobject]@{ scope = 'precondition/anchor'; name = 'git rev-parse execution diagnostic-helper blob'; executable = $GitExecutablePath; arguments = @('rev-parse', ($AnchorCommit + ':' + $diagnosticHelperPath)) },
+        [pscustomobject]@{ scope = 'precondition/anchor'; name = 'git rev-list --first-parent execution-anchor..HEAD'; executable = $GitExecutablePath; arguments = @('rev-list', '--first-parent', '--reverse', ($AnchorCommit + '..HEAD')) },
+        [pscustomobject]@{ scope = 'precondition/anchor'; name = 'git rev-list --all-reachable execution-anchor..HEAD'; executable = $GitExecutablePath; arguments = @('rev-list', ($AnchorCommit + '..HEAD')) }
+    )
+}
+
+function New-GitCommitAuditProcessAllowlist {
+    param([string]$GitExecutablePath, [string[]]$Commits)
+    $entries = New-Object System.Collections.Generic.List[object]
+    foreach ($commit in $Commits) {
+        Assert-FullCommitHexId -Value $commit -Context 'successor audit allowlist commit'
+        $entries.Add([pscustomobject]@{ scope = 'precondition/history-audit'; name = ('git rev-list --parents ' + $commit); executable = $GitExecutablePath; arguments = @('rev-list', '--no-walk', '--parents', $commit) })
+        $entries.Add([pscustomobject]@{ scope = 'precondition/history-audit'; name = ('git diff-tree ' + $commit); executable = $GitExecutablePath; arguments = @('diff-tree', '-r', '--no-renames', '--no-commit-id', $commit) })
+    }
+    return ,@($entries.ToArray())
 }
 
 function Invoke-AllowlistedGitBaselineProcess {
@@ -131,6 +157,81 @@ function Get-AllowlistedGitBaselineStdout {
     $result = Invoke-AllowlistedGitBaselineProcess -Allowlist $Allowlist -Name $Name -FilePath $GitExecutablePath -Arguments $Arguments -WorkingDirectory $WorkingDirectory
     if ($result.exitCode -ne 0) { throw ('BASELINE_GATE_FAILED: Git baseline command failed: ' + ($result | ConvertTo-Json -Compress -Depth 4)) }
     return $result.stdout
+}
+
+function Split-GitStdoutLines {
+    param([string]$Value)
+    return ,@($Value -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_.Length -gt 0 })
+}
+
+function Get-GitCommitParents {
+    param([object[]]$Allowlist, [string]$Name, [string]$GitExecutablePath, [string]$Commit, [string]$WorkingDirectory)
+    $parentLine = (Get-AllowlistedGitBaselineStdout -Allowlist $Allowlist -Name $Name -GitExecutablePath $GitExecutablePath -Arguments @('rev-list', '--no-walk', '--parents', $Commit) -WorkingDirectory $WorkingDirectory).Trim()
+    $tokens = @($parentLine -split '\s+' | Where-Object { $_.Length -gt 0 })
+    if ($tokens.Count -lt 1 -or $tokens[0] -cne $Commit) { throw 'BASELINE_GATE_FAILED: commit parent record is inconsistent.' }
+    if ($tokens.Count -eq 1) { return ,@() }
+    return ,@($tokens[1..($tokens.Count - 1)] | Where-Object { $_.Length -gt 0 })
+}
+
+function Assert-CompleteCommitRangeAudit {
+    param(
+        [object[]]$RangeAllowlist,
+        [string]$GitExecutablePath,
+        [string]$WorkingDirectory,
+        [string]$AnchorCommit,
+        [string]$HeadCommit,
+        [string[]]$AllowedSuccessorPaths,
+        [int]$MaxSuccessorCommits
+    )
+    Assert-FullCommitHexId -Value $AnchorCommit -Context 'audited execution anchor'
+    Assert-FullCommitHexId -Value $HeadCommit -Context 'audited HEAD'
+    $firstParentRange = Split-GitStdoutLines -Value (Get-AllowlistedGitBaselineStdout -Allowlist $RangeAllowlist -Name 'git rev-list --first-parent execution-anchor..HEAD' -GitExecutablePath $GitExecutablePath -Arguments @('rev-list', '--first-parent', '--reverse', ($AnchorCommit + '..HEAD')) -WorkingDirectory $WorkingDirectory)
+    $allReachableRange = Split-GitStdoutLines -Value (Get-AllowlistedGitBaselineStdout -Allowlist $RangeAllowlist -Name 'git rev-list --all-reachable execution-anchor..HEAD' -GitExecutablePath $GitExecutablePath -Arguments @('rev-list', ($AnchorCommit + '..HEAD')) -WorkingDirectory $WorkingDirectory)
+    if ($firstParentRange.Count -ne $allReachableRange.Count) { throw 'BASELINE_GATE_FAILED: successor range contains history outside the first-parent chain.' }
+    $sortedFirstParent = @($firstParentRange | Sort-Object)
+    $sortedAllReachable = @($allReachableRange | Sort-Object)
+    for ($index = 0; $index -lt $sortedFirstParent.Count; $index++) {
+        if ($sortedFirstParent[$index] -cne $sortedAllReachable[$index]) { throw 'BASELINE_GATE_FAILED: successor range contains history outside the first-parent chain.' }
+    }
+    if ($firstParentRange.Count -gt 0 -and $firstParentRange[$firstParentRange.Count - 1] -cne $HeadCommit) { throw 'BASELINE_GATE_FAILED: successor range does not terminate at HEAD.' }
+    if ($firstParentRange.Count -eq 0 -and $AnchorCommit -cne $HeadCommit) { throw 'BASELINE_GATE_FAILED: empty successor range does not terminate at HEAD.' }
+    $auditAllowlist = @(@($RangeAllowlist) + @(New-GitCommitAuditProcessAllowlist -GitExecutablePath $GitExecutablePath -Commits $firstParentRange))
+    $consumedPaths = New-Object System.Collections.Generic.List[string]
+    $auditedTransitions = New-Object System.Collections.Generic.List[object]
+    $expectedParent = $AnchorCommit
+    foreach ($commit in $firstParentRange) {
+        Assert-FullCommitHexId -Value $commit -Context 'audited successor commit'
+        $parents = Get-GitCommitParents -Allowlist $auditAllowlist -Name ('git rev-list --parents ' + $commit) -GitExecutablePath $GitExecutablePath -Commit $commit -WorkingDirectory $WorkingDirectory
+        if ($parents.Count -ne 1) { throw 'BASELINE_GATE_FAILED: successor commit is a merge or root commit.' }
+        if ($parents[0] -cne $expectedParent) { throw 'BASELINE_GATE_FAILED: successor parent chain is discontinuous.' }
+        $rawTransitions = Split-GitStdoutLines -Value (Get-AllowlistedGitBaselineStdout -Allowlist $auditAllowlist -Name ('git diff-tree ' + $commit) -GitExecutablePath $GitExecutablePath -Arguments @('diff-tree', '-r', '--no-renames', '--no-commit-id', $commit) -WorkingDirectory $WorkingDirectory)
+        if ($rawTransitions.Count -ne 1) { throw 'BASELINE_GATE_FAILED: successor commit changes an unauthorized number of tracked paths.' }
+        $transitionMatch = [regex]::Match($rawTransitions[0], '^:(?<sourceMode>[0-7]{6}) (?<destinationMode>[0-7]{6}) (?<sourceObject>[0-9a-f]+) (?<destinationObject>[0-9a-f]+) (?<status>[A-Z])\t(?<path>.+)$')
+        if (-not $transitionMatch.Success) { throw 'BASELINE_GATE_FAILED: successor tree transition is not parsable.' }
+        $transitionStatus = $transitionMatch.Groups['status'].Value
+        $transitionSourceMode = $transitionMatch.Groups['sourceMode'].Value
+        $transitionDestinationMode = $transitionMatch.Groups['destinationMode'].Value
+        $transitionPath = $transitionMatch.Groups['path'].Value
+        if ($transitionStatus -cne 'A') { throw 'BASELINE_GATE_FAILED: successor tree transition is not an authorized addition.' }
+        if ($transitionSourceMode -cne '000000' -or $transitionDestinationMode -cne '100644') { throw 'BASELINE_GATE_FAILED: successor tree transition has an unauthorized file mode.' }
+        if (@($AllowedSuccessorPaths | Where-Object { $_ -ceq $transitionPath }).Count -ne 1) { throw 'BASELINE_GATE_FAILED: successor commit changes an unauthorized path.' }
+        if ($consumedPaths.Contains($transitionPath)) { throw 'BASELINE_GATE_FAILED: an authorized successor path was changed more than once.' }
+        $consumedPaths.Add($transitionPath)
+        $auditedTransitions.Add([pscustomobject]@{ commit = $commit; parent = $parents[0]; status = $transitionStatus; sourceMode = $transitionSourceMode; destinationMode = $transitionDestinationMode; path = $transitionPath })
+        $expectedParent = $commit
+    }
+    if ($firstParentRange.Count -gt $MaxSuccessorCommits) { throw 'BASELINE_GATE_FAILED: successor commit count exceeds the authorized maximum.' }
+    return [pscustomobject]@{
+        anchorCommit = $AnchorCommit
+        headCommit = $HeadCommit
+        successorCommits = @($firstParentRange)
+        successorCommitCount = $firstParentRange.Count
+        allReachableCommitCount = $allReachableRange.Count
+        maxSuccessorCommits = $MaxSuccessorCommits
+        allowedSuccessorPaths = @($AllowedSuccessorPaths)
+        auditedTransitions = @($auditedTransitions.ToArray())
+        auditAllowlist = $auditAllowlist
+    }
 }
 
 function New-LocalObservation {
@@ -272,23 +373,51 @@ $branch = (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -
 $head = (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git rev-parse HEAD' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', 'HEAD') -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
 $parent = (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git rev-parse HEAD^' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', 'HEAD^') -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
 $subject = (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git log -1 --format=%s' -GitExecutablePath $gitExecutablePath -Arguments @('log', '-1', '--format=%s') -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
-$resolvedExecutionCommit = (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git rev-parse execution commit' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', ($ExecutionCommit + '^{commit}')) -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
-if ($resolvedExecutionCommit -ne $ExecutionCommit) { throw 'BASELINE_GATE_FAILED: execution commit is not a full immutable commit identity.' }
-[void](Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git merge-base --is-ancestor execution-commit HEAD' -GitExecutablePath $gitExecutablePath -Arguments @('merge-base', '--is-ancestor', $ExecutionCommit, 'HEAD') -WorkingDirectory $expectedCanonicalRepositoryRoot)
-$bindingManifest = (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git show execution binding manifest' -GitExecutablePath $gitExecutablePath -Arguments @('show', ($ExecutionCommit + ':' + $executionBindingManifestPath)) -WorkingDirectory $expectedCanonicalRepositoryRoot) | ConvertFrom-Json
-if ($bindingManifest.schema -ne 'ET-108-execution-binding/v1' -or $bindingManifest.mainHelperPath -ne $mainHelperPath -or $bindingManifest.diagnosticHelperPath -ne $diagnosticHelperPath -or $bindingManifest.allowedGovernanceSuccessorPath -ne $allowedGovernanceSuccessorPath) { throw 'BASELINE_GATE_FAILED: execution binding manifest is invalid.' }
-$executionMainHelperBlob = (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git rev-parse execution main-helper blob' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', ($ExecutionCommit + ':' + $mainHelperPath)) -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
-$executionDiagnosticHelperBlob = (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git rev-parse execution diagnostic-helper blob' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', ($ExecutionCommit + ':' + $diagnosticHelperPath)) -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
+if ($branch -ne 'main') { throw 'BASELINE_GATE_FAILED: branch mismatch.' }
+Assert-FullCommitHexId -Value $head -Context 'current HEAD'
+$resolvedGovernanceAnchor = (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git rev-parse governance anchor commit' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', ($governanceAnchorCommit + '^{commit}')) -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
+if ($resolvedGovernanceAnchor -cne $governanceAnchorCommit) { throw 'BASELINE_GATE_FAILED: governance anchor is not a full immutable commit identity.' }
+[void](Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git merge-base --is-ancestor governance-anchor HEAD' -GitExecutablePath $gitExecutablePath -Arguments @('merge-base', '--is-ancestor', $governanceAnchorCommit, 'HEAD') -WorkingDirectory $expectedCanonicalRepositoryRoot)
+$ancestryPathCommits = Split-GitStdoutLines -Value (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git rev-list --ancestry-path governance-anchor..HEAD' -GitExecutablePath $gitExecutablePath -Arguments @('rev-list', '--first-parent', '--ancestry-path', '--reverse', ($governanceAnchorCommit + '..HEAD')) -WorkingDirectory $expectedCanonicalRepositoryRoot)
+if ($ancestryPathCommits.Count -lt 1) { throw 'BASELINE_GATE_FAILED: no execution anchor commit exists after the governance anchor.' }
+$derivedAnchorByAncestry = $ancestryPathCommits[0]
+Assert-FullCommitHexId -Value $derivedAnchorByAncestry -Context 'ancestry-derived execution anchor'
+$certificateHistoryCommits = Split-GitStdoutLines -Value (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git rev-list certificate-path introduction' -GitExecutablePath $gitExecutablePath -Arguments @('rev-list', '--first-parent', '--reverse', 'HEAD', '--', $executionAuthorityCertificatePath) -WorkingDirectory $expectedCanonicalRepositoryRoot)
+if ($certificateHistoryCommits.Count -lt 1) { throw 'BASELINE_GATE_FAILED: the execution authority certificate path has no committed history.' }
+$derivedAnchorByCertificate = $certificateHistoryCommits[0]
+Assert-FullCommitHexId -Value $derivedAnchorByCertificate -Context 'certificate-derived execution anchor'
+if ($derivedAnchorByAncestry -cne $derivedAnchorByCertificate) { throw 'BASELINE_GATE_FAILED: independent execution anchor derivations disagree.' }
+if ($certificateHistoryCommits.Count -ne 1) { throw 'BASELINE_GATE_FAILED: the execution authority certificate path was changed after the execution anchor.' }
+$executionAnchorCommit = $derivedAnchorByAncestry
+$anchorCommandRecords = @(@($baselineCommandRecords) + @(New-GitExecutionAnchorProcessAllowlist -GitExecutablePath $gitExecutablePath -AnchorCommit $executionAnchorCommit))
+$executionAnchorParents = Get-GitCommitParents -Allowlist $anchorCommandRecords -Name 'git rev-list --parents execution-anchor' -GitExecutablePath $gitExecutablePath -Commit $executionAnchorCommit -WorkingDirectory $expectedCanonicalRepositoryRoot
+if ($executionAnchorParents.Count -ne 1) { throw 'BASELINE_GATE_FAILED: the execution anchor is a merge or root commit.' }
+if ($executionAnchorParents[0] -cne $governanceAnchorCommit) { throw 'BASELINE_GATE_FAILED: the execution anchor is not the immediate successor of the governance anchor.' }
+$authorityCertificate = (Get-AllowlistedGitBaselineStdout -Allowlist $anchorCommandRecords -Name 'git show execution authority certificate' -GitExecutablePath $gitExecutablePath -Arguments @('show', ($executionAnchorCommit + ':' + $executionAuthorityCertificatePath)) -WorkingDirectory $expectedCanonicalRepositoryRoot) | ConvertFrom-Json
+if ($authorityCertificate.schema -cne 'ET-109-execution-authority/v1') { throw 'BASELINE_GATE_FAILED: execution authority certificate schema is invalid.' }
+if ($authorityCertificate.governanceAnchorCommit -cne $governanceAnchorCommit) { throw 'BASELINE_GATE_FAILED: execution authority certificate names a different governance anchor.' }
+if ($authorityCertificate.certificatePath -cne $executionAuthorityCertificatePath -or $authorityCertificate.mainHelperPath -cne $mainHelperPath -or $authorityCertificate.diagnosticHelperPath -cne $diagnosticHelperPath) { throw 'BASELINE_GATE_FAILED: execution authority certificate binds different paths.' }
+if ($authorityCertificate.mergeCommitsAllowed -ne $false -or $authorityCertificate.allowedSuccessorStatus -cne 'A' -or $authorityCertificate.allowedSuccessorMode -cne '100644') { throw 'BASELINE_GATE_FAILED: execution authority certificate declares an unauthorized successor policy.' }
+if ([int]$authorityCertificate.maxSuccessorCommits -ne $maxGovernanceSuccessorCommits) { throw 'BASELINE_GATE_FAILED: execution authority certificate declares an unauthorized successor commit count.' }
+$certificateSuccessorPaths = @($authorityCertificate.allowedSuccessorPaths)
+if ($certificateSuccessorPaths.Count -ne $allowedGovernanceSuccessorPaths.Count) { throw 'BASELINE_GATE_FAILED: execution authority certificate declares an unauthorized successor path set.' }
+for ($successorPathIndex = 0; $successorPathIndex -lt $allowedGovernanceSuccessorPaths.Count; $successorPathIndex++) {
+    if ($certificateSuccessorPaths[$successorPathIndex] -cne $allowedGovernanceSuccessorPaths[$successorPathIndex]) { throw 'BASELINE_GATE_FAILED: execution authority certificate declares an unauthorized successor path set.' }
+}
+Assert-FullCommitHexId -Value $authorityCertificate.mainHelperBlob -Context 'certificate main-helper blob'
+Assert-FullCommitHexId -Value $authorityCertificate.diagnosticHelperBlob -Context 'certificate diagnostic-helper blob'
+$executionCertificateBlob = (Get-AllowlistedGitBaselineStdout -Allowlist $anchorCommandRecords -Name 'git rev-parse execution certificate blob' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', ($executionAnchorCommit + ':' + $executionAuthorityCertificatePath)) -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
+$executionMainHelperBlob = (Get-AllowlistedGitBaselineStdout -Allowlist $anchorCommandRecords -Name 'git rev-parse execution main-helper blob' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', ($executionAnchorCommit + ':' + $mainHelperPath)) -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
+$executionDiagnosticHelperBlob = (Get-AllowlistedGitBaselineStdout -Allowlist $anchorCommandRecords -Name 'git rev-parse execution diagnostic-helper blob' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', ($executionAnchorCommit + ':' + $diagnosticHelperPath)) -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
+if ($executionMainHelperBlob -cne $authorityCertificate.mainHelperBlob -or $executionDiagnosticHelperBlob -cne $authorityCertificate.diagnosticHelperBlob) { throw 'BASELINE_GATE_FAILED: execution anchor helper blobs do not match the authority certificate.' }
 $currentMainHelperBlob = (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git hash-object current main-helper' -GitExecutablePath $gitExecutablePath -Arguments @('hash-object', ('--path=' + $mainHelperPath), $mainHelperPath) -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
 $currentDiagnosticHelperBlob = (Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git hash-object current diagnostic-helper' -GitExecutablePath $gitExecutablePath -Arguments @('hash-object', ('--path=' + $diagnosticHelperPath), $diagnosticHelperPath) -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim()
-$successorPaths = @((Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git diff --name-only execution-commit HEAD' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--name-only', ($ExecutionCommit + '..HEAD')) -WorkingDirectory $expectedCanonicalRepositoryRoot).Trim() -split "`r?`n" | Where-Object { $_.Length -gt 0 })
+if ($executionMainHelperBlob -cne $currentMainHelperBlob -or $executionDiagnosticHelperBlob -cne $currentDiagnosticHelperBlob) { throw 'BASELINE_GATE_FAILED: current executing helper identity does not match the authorized execution anchor.' }
+$commitRangeAudit = Assert-CompleteCommitRangeAudit -RangeAllowlist $anchorCommandRecords -GitExecutablePath $gitExecutablePath -WorkingDirectory $expectedCanonicalRepositoryRoot -AnchorCommit $executionAnchorCommit -HeadCommit $head -AllowedSuccessorPaths $allowedGovernanceSuccessorPaths -MaxSuccessorCommits $maxGovernanceSuccessorCommits
 $status = Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git status --short --branch' -GitExecutablePath $gitExecutablePath -Arguments @('status', '--short', '--branch') -WorkingDirectory $expectedCanonicalRepositoryRoot
 $staged = Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git diff --cached --name-status' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--cached', '--name-status') -WorkingDirectory $expectedCanonicalRepositoryRoot
 $unstaged = Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git diff --name-status' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--name-status') -WorkingDirectory $expectedCanonicalRepositoryRoot
 [void](Get-AllowlistedGitBaselineStdout -Allowlist $baselineCommandRecords -Name 'git diff --check' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--check') -WorkingDirectory $expectedCanonicalRepositoryRoot)
-if ($branch -ne 'main') { throw 'BASELINE_GATE_FAILED: branch mismatch.' }
-if ($executionMainHelperBlob -ne $currentMainHelperBlob -or $executionDiagnosticHelperBlob -ne $currentDiagnosticHelperBlob) { throw 'BASELINE_GATE_FAILED: current helper identity does not match the execution commit.' }
-if ($successorPaths.Count -gt 0 -and (@($successorPaths | Where-Object { $_ -ne $allowedGovernanceSuccessorPath }).Count -gt 0)) { throw 'BASELINE_GATE_FAILED: unauthorized committed drift after the execution commit.' }
 if ($staged.Trim().Length -ne 0 -or $unstaged.Trim().Length -ne 0) { throw 'BASELINE_GATE_FAILED: tracked drift present.' }
 
 $retainedLog = Join-Path $repositoryRoot 'evidence\et-103\python-install-manager-20260813173725-40996.log'
@@ -324,8 +453,12 @@ $context = [pscustomobject]@{
 $baseline = [pscustomobject]@{
     repositoryRoot = $repositoryRoot; expectedRepositoryRootRaw = $expectedRoot; gitDerivedRepositoryRootRaw = $gitDerivedRepositoryRoot
     expectedRepositoryRootCanonical = $expectedCanonicalRepositoryRoot; gitDerivedRepositoryRootCanonical = $gitDerivedCanonicalRepositoryRoot
-    branch = $branch; head = $head; parent = $parent; subject = $subject; executionCommit = $ExecutionCommit; executionCommitIsAncestor = $true
-    executionMainHelperBlob = $executionMainHelperBlob; executionDiagnosticHelperBlob = $executionDiagnosticHelperBlob; currentMainHelperBlob = $currentMainHelperBlob; currentDiagnosticHelperBlob = $currentDiagnosticHelperBlob; successorPaths = $successorPaths; status = $status; staged = $staged; unstaged = $unstaged
+    branch = $branch; head = $head; parent = $parent; subject = $subject
+    governanceAnchorCommit = $governanceAnchorCommit; executionAnchorCommit = $executionAnchorCommit
+    executionAnchorDerivedByAncestry = $derivedAnchorByAncestry; executionAnchorDerivedByCertificate = $derivedAnchorByCertificate
+    executionAnchorParent = $executionAnchorParents[0]; executionCertificateBlob = $executionCertificateBlob; executionAuthorityCertificate = $authorityCertificate
+    executionMainHelperBlob = $executionMainHelperBlob; executionDiagnosticHelperBlob = $executionDiagnosticHelperBlob; currentMainHelperBlob = $currentMainHelperBlob; currentDiagnosticHelperBlob = $currentDiagnosticHelperBlob
+    commitRangeAudit = $commitRangeAudit; status = $status; staged = $staged; unstaged = $unstaged
     diffCheckExitCode = 0; retainedManagerLogSha256 = $actualLogHash; gitExecutablePath = $gitExecutablePath
     gitExecutableCandidatePaths = $gitResolution.CandidatePaths; gitExecutableCandidateCount = $gitResolution.CandidateCount
 }
@@ -333,6 +466,8 @@ Write-JsonFile -EvidenceRoot $evidenceRoot -Name 'context.json' -Value $context
 Write-JsonFile -EvidenceRoot $evidenceRoot -Name 'repository-baseline.json' -Value $baseline
 Write-JsonFile -EvidenceRoot $evidenceRoot -Name 'external-command-scope.json' -Value ([pscustomobject]@{
     preconditionBaselineCommands = $baselineCommandRecords
+    preconditionAnchorCommands = $anchorCommandRecords
+    preconditionHistoryAuditCommands = $commitRangeAudit.auditAllowlist
     et105ObservationProcessAllowlist = $processAllowlist
 })
 Write-JsonFile -EvidenceRoot $evidenceRoot -Name 'local-observations.json' -Value $observations
