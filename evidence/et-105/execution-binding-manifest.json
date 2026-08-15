@@ -1,0 +1,6 @@
+{
+  "schema": "ET-108-execution-binding/v1",
+  "mainHelperPath": "evidence/et-105/run-native-context-b-local-configuration-observation.ps1",
+  "diagnosticHelperPath": "evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1",
+  "allowedGovernanceSuccessorPath": "tasks/IR-166-organization-independent-review-of-et-108-execution-trust-binding-repair.md"
+}
