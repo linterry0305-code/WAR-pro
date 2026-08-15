@@ -3,7 +3,9 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $expectedRoot = 'C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-skill'
-$expectedHead = '5b9f1d13c0e6bf8bda288a6a090d623c22c29ce4'
+$reviewedObjectCommit = 'b44b6f66d31692ec1cb59f580f7a3686ae36006f'
+$reviewedMainHelperBlob = 'b7bddbbfa04470213a0db88a332bc0a9900aa260'
+$reviewedDiagnosticHelperBlob = 'dc4c4b8e12e05b46d4d74bb38ad2e2ac1a932e9a'
 $expectedLogHash = '432106581BF63116C6535995FB89045865C99BAA944BA6E13F21D9789A56243E'
 $getFullPathTelemetry = New-Object System.Collections.Generic.List[object]
 $stageTelemetry = New-Object System.Collections.Generic.List[object]
@@ -92,6 +94,9 @@ function New-GitBaselineProcessAllowlist {
         [pscustomobject]@{ Name = 'git branch --show-current'; Executable = $GitExecutablePath; Arguments = @('branch', '--show-current') },
         [pscustomobject]@{ Name = 'git rev-parse HEAD'; Executable = $GitExecutablePath; Arguments = @('rev-parse', 'HEAD') },
         [pscustomobject]@{ Name = 'git rev-parse HEAD^'; Executable = $GitExecutablePath; Arguments = @('rev-parse', 'HEAD^') },
+        [pscustomobject]@{ Name = 'git merge-base --is-ancestor reviewed-object HEAD'; Executable = $GitExecutablePath; Arguments = @('merge-base', '--is-ancestor', $reviewedObjectCommit, 'HEAD') },
+        [pscustomobject]@{ Name = 'git rev-parse reviewed main-helper blob'; Executable = $GitExecutablePath; Arguments = @('rev-parse', ($reviewedObjectCommit + ':evidence/et-105/run-native-context-b-local-configuration-observation.ps1')) },
+        [pscustomobject]@{ Name = 'git rev-parse reviewed diagnostic-helper blob'; Executable = $GitExecutablePath; Arguments = @('rev-parse', ($reviewedObjectCommit + ':evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1')) },
         [pscustomobject]@{ Name = 'git log -1 --format=%s'; Executable = $GitExecutablePath; Arguments = @('log', '-1', '--format=%s') },
         [pscustomobject]@{ Name = 'git status --short --branch'; Executable = $GitExecutablePath; Arguments = @('status', '--short', '--branch') },
         [pscustomobject]@{ Name = 'git diff --cached --name-status'; Executable = $GitExecutablePath; Arguments = @('diff', '--cached', '--name-status') },
@@ -252,11 +257,16 @@ $repositoryBaselineStage = Invoke-DiagnosticStage -StageName 'Git repository bas
     $head = (Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git rev-parse HEAD' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', 'HEAD') -WorkingDirectory $expectedCanonicalRoot).Trim()
     $parent = (Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git rev-parse HEAD^' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', 'HEAD^') -WorkingDirectory $expectedCanonicalRoot).Trim()
     $subject = (Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git log -1 --format=%s' -GitExecutablePath $gitExecutablePath -Arguments @('log', '-1', '--format=%s') -WorkingDirectory $expectedCanonicalRoot).Trim()
+    [void](Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git merge-base --is-ancestor reviewed-object HEAD' -GitExecutablePath $gitExecutablePath -Arguments @('merge-base', '--is-ancestor', $reviewedObjectCommit, 'HEAD') -WorkingDirectory $expectedCanonicalRoot)
+    $actualReviewedMainHelperBlob = (Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git rev-parse reviewed main-helper blob' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', ($reviewedObjectCommit + ':evidence/et-105/run-native-context-b-local-configuration-observation.ps1')) -WorkingDirectory $expectedCanonicalRoot).Trim()
+    $actualReviewedDiagnosticHelperBlob = (Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git rev-parse reviewed diagnostic-helper blob' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', ($reviewedObjectCommit + ':evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1')) -WorkingDirectory $expectedCanonicalRoot).Trim()
+    if ($branch -ne 'main') { throw 'BASELINE_GATE_FAILED: branch mismatch.' }
+    if ($actualReviewedMainHelperBlob -ne $reviewedMainHelperBlob -or $actualReviewedDiagnosticHelperBlob -ne $reviewedDiagnosticHelperBlob) { throw 'BASELINE_GATE_FAILED: reviewed helper blob mismatch.' }
     $status = Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git status --short --branch' -GitExecutablePath $gitExecutablePath -Arguments @('status', '--short', '--branch') -WorkingDirectory $expectedCanonicalRoot
     $staged = Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git diff --cached --name-status' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--cached', '--name-status') -WorkingDirectory $expectedCanonicalRoot
     $unstaged = Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git diff --name-status' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--name-status') -WorkingDirectory $expectedCanonicalRoot
     [void](Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git diff --check' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--check') -WorkingDirectory $expectedCanonicalRoot)
-    [pscustomobject]@{ gitExecutablePath = $gitExecutablePath; gitExecutablePathType = $gitExecutablePath.GetType().FullName; gitDerivedRoot = $stageGitDerivedRoot; branch = $branch; head = $head; parent = $parent; subject = $subject; status = $status; staged = $staged; unstaged = $unstaged; diffCheckExitCode = 0 }
+    [pscustomobject]@{ gitExecutablePath = $gitExecutablePath; gitExecutablePathType = $gitExecutablePath.GetType().FullName; gitDerivedRoot = $stageGitDerivedRoot; branch = $branch; head = $head; parent = $parent; subject = $subject; reviewedObjectCommit = $reviewedObjectCommit; reviewedObjectIsAncestor = $true; reviewedMainHelperBlob = $actualReviewedMainHelperBlob; reviewedDiagnosticHelperBlob = $actualReviewedDiagnosticHelperBlob; status = $status; staged = $staged; unstaged = $unstaged; diffCheckExitCode = 0 }
 }
 if (-not $repositoryBaselineStage.completed) { Emit-DiagnosticEnvelope -Completed $false; exit 1 }
 $repositoryBaseline = $repositoryBaselineStage.result
