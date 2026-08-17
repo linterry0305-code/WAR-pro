@@ -1,0 +1,17 @@
+{
+  "schema": "ET-113-successor-policy/v1",
+  "governanceAnchorCommit": "684c47614731dd5d3e6c210de10af7370b3abe76",
+  "governanceAnchorRecord": "tasks/IR-171-organization-independent-review-of-et-112-successor-path-continuity-repair.md",
+  "certificatePath": "evidence/et-105/execution-authority-certificate-et-113.json",
+  "mainHelperPath": "evidence/et-105/run-native-context-b-local-configuration-observation.ps1",
+  "diagnosticHelperPath": "evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1",
+  "mainHelperBlob": "ecdd5c051a391231bb9500a6cf412c9b56c7811f",
+  "diagnosticHelperBlob": "921d2b858e61d0056929e591f7a11178be3d52f2",
+  "canonicalVerdictHeader": "<!-- successor-policy-canonical-verdict/v1\\ndocument-type: organization-independent-review\\nverdict: <Approved|Approved with Observation|Rejected|STOP>\\n-->",
+  "successorTemplates": [
+    { "ordinal": 1, "paths": ["tasks/IR-172-organization-independent-review-of-et-113-canonical-verdict-gate-remediation.md"], "status": "A", "mode": "100644", "requiredVerdict": "Approved|Approved with Observation" },
+    { "ordinal": 2, "paths": ["tasks/ET-105-attempt-6-evidence-reconciliation.md", "evidence/et-105/context-b-20260815-125528-959/context.json", "evidence/et-105/context-b-20260815-125528-959/external-command-scope.json", "evidence/et-105/context-b-20260815-125528-959/final-classification.json", "evidence/et-105/context-b-20260815-125528-959/local-observations.json", "evidence/et-105/context-b-20260815-125528-959/repository-baseline.json"], "status": "A", "mode": "100644", "requiredVerdict": null },
+    { "ordinal": 3, "paths": ["tasks/IR-173-organization-independent-review-of-et-105-attempt-6-evidence-reconciliation.md"], "status": "A", "mode": "100644", "requiredVerdict": null }
+  ],
+  "mergeCommitsAllowed": false
+}

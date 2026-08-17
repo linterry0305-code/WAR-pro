@@ -3,14 +3,14 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $expectedRoot = 'C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-skill'
-$governanceAnchorCommit = '31f83bf62c7ecbb5219e02f351888a7b49933d32'
-$executionAuthorityCertificatePath = 'evidence/et-105/execution-authority-certificate-et-112.json'
+$governanceAnchorCommit = '684c47614731dd5d3e6c210de10af7370b3abe76'
+$executionAuthorityCertificatePath = 'evidence/et-105/execution-authority-certificate-et-113.json'
 $mainHelperPath = 'evidence/et-105/run-native-context-b-local-configuration-observation.ps1'
 $diagnosticHelperPath = 'evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1'
 $successorPolicyTemplates = @(
-    [pscustomobject]@{ ordinal = 1; paths = @('tasks/IR-171-organization-independent-review-of-et-112-successor-path-continuity-repair.md'); status = 'A'; mode = '100644'; requiredVerdict = 'Approved|Approved with Observation' },
+    [pscustomobject]@{ ordinal = 1; paths = @('tasks/IR-172-organization-independent-review-of-et-113-canonical-verdict-gate-remediation.md'); status = 'A'; mode = '100644'; requiredVerdict = 'Approved|Approved with Observation' },
     [pscustomobject]@{ ordinal = 2; paths = @('tasks/ET-105-attempt-6-evidence-reconciliation.md', 'evidence/et-105/context-b-20260815-125528-959/context.json', 'evidence/et-105/context-b-20260815-125528-959/external-command-scope.json', 'evidence/et-105/context-b-20260815-125528-959/final-classification.json', 'evidence/et-105/context-b-20260815-125528-959/local-observations.json', 'evidence/et-105/context-b-20260815-125528-959/repository-baseline.json'); status = 'A'; mode = '100644'; requiredVerdict = $null },
-    [pscustomobject]@{ ordinal = 3; paths = @('tasks/IR-172-organization-independent-review-of-et-105-attempt-6-evidence-reconciliation.md'); status = 'A'; mode = '100644'; requiredVerdict = $null }
+    [pscustomobject]@{ ordinal = 3; paths = @('tasks/IR-173-organization-independent-review-of-et-105-attempt-6-evidence-reconciliation.md'); status = 'A'; mode = '100644'; requiredVerdict = $null }
 )
 $expectedLogHash = '432106581BF63116C6535995FB89045865C99BAA944BA6E13F21D9789A56243E'
 
@@ -204,6 +204,16 @@ function Get-GitCommitParents {
     return ,@($tokens[1..($tokens.Count - 1)] | Where-Object { $_.Length -gt 0 })
 }
 
+function Get-CanonicalSuccessorPolicyVerdict {
+    param([string]$ReviewContent)
+    $pattern = '\A<!-- successor-policy-canonical-verdict/v1\r?\ndocument-type: organization-independent-review\r?\nverdict: (?<verdict>Approved|Approved with Observation|Rejected|STOP)\r?\n-->(?:\r?\n|\z)'
+    $headerMarkers = [regex]::Matches($ReviewContent, '(?m)^<!-- successor-policy-canonical-verdict/v1\r?$')
+    if ($headerMarkers.Count -ne 1) { throw 'BASELINE_GATE_FAILED: canonical predecessor review verdict header is duplicated or non-canonical.' }
+    $match = [regex]::Match($ReviewContent, $pattern)
+    if (-not $match.Success) { throw 'BASELINE_GATE_FAILED: canonical predecessor review verdict header is absent, malformed, duplicated, or non-canonical.' }
+    return $match.Groups['verdict'].Value
+}
+
 function Assert-CompleteCommitRangeAudit {
     param(
         [object[]]$RangeAllowlist,
@@ -256,8 +266,8 @@ function Assert-CompleteCommitRangeAudit {
             $verdictArguments = @('show', ($commit + ':' + $reviewPath))
             $verdictAllowlist = @($auditAllowlist) + @([pscustomobject]@{ name = 'git show review verdict'; executable = $GitExecutablePath; arguments = $verdictArguments })
             $reviewContent = Get-AllowlistedGitBaselineStdout -Allowlist $verdictAllowlist -Name 'git show review verdict' -GitExecutablePath $GitExecutablePath -Arguments $verdictArguments -WorkingDirectory $WorkingDirectory
-            $markers = [regex]::Matches($reviewContent, '<!-- successor-policy-verdict: (?<verdict>Approved|Approved with Observation) -->')
-            if ($markers.Count -ne 1 -or $markers[0].Groups['verdict'].Value -notmatch ('^(' + $template.requiredVerdict + ')$')) { throw 'BASELINE_GATE_FAILED: required predecessor review verdict is absent, ambiguous, or unacceptable.' }
+            $canonicalVerdict = Get-CanonicalSuccessorPolicyVerdict -ReviewContent $reviewContent
+            if ($canonicalVerdict -notmatch ('^(' + $template.requiredVerdict + ')$')) { throw 'BASELINE_GATE_FAILED: required predecessor review verdict is absent, ambiguous, or unacceptable.' }
         }
         $expectedParent = $commit
     }
@@ -439,7 +449,7 @@ $executionAnchorParents = Get-GitCommitParents -Allowlist $anchorCommandRecords 
 if ($executionAnchorParents.Count -ne 1) { throw 'BASELINE_GATE_FAILED: the execution anchor is a merge or root commit.' }
 if ($executionAnchorParents[0] -cne $governanceAnchorCommit) { throw 'BASELINE_GATE_FAILED: the execution anchor is not the immediate successor of the governance anchor.' }
 $authorityCertificate = (Get-AllowlistedGitBaselineStdout -Allowlist $anchorCommandRecords -Name 'git show execution authority certificate' -GitExecutablePath $gitExecutablePath -Arguments @('show', ($executionAnchorCommit + ':' + $executionAuthorityCertificatePath)) -WorkingDirectory $expectedCanonicalRepositoryRoot) | ConvertFrom-Json
-if ($authorityCertificate.schema -cne 'ET-112-successor-policy/v1') { throw 'BASELINE_GATE_FAILED: execution authority certificate schema is invalid.' }
+if ($authorityCertificate.schema -cne 'ET-113-successor-policy/v1') { throw 'BASELINE_GATE_FAILED: execution authority certificate schema is invalid.' }
 if ($authorityCertificate.governanceAnchorCommit -cne $governanceAnchorCommit) { throw 'BASELINE_GATE_FAILED: execution authority certificate names a different governance anchor.' }
 if ($authorityCertificate.certificatePath -cne $executionAuthorityCertificatePath -or $authorityCertificate.mainHelperPath -cne $mainHelperPath -or $authorityCertificate.diagnosticHelperPath -cne $diagnosticHelperPath) { throw 'BASELINE_GATE_FAILED: execution authority certificate binds different paths.' }
 if ($authorityCertificate.mergeCommitsAllowed -ne $false) { throw 'BASELINE_GATE_FAILED: execution authority certificate declares an unauthorized successor policy.' }
