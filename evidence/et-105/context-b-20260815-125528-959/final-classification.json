@@ -1,0 +1,11 @@
+﻿{
+    "timestampUtc":  "2026-08-15T12:55:29.9159767Z",
+    "classification":  "LOCAL_CONFIGURATION_EVIDENCE_COMPLETE",
+    "historicalConclusion":  "ET-103 records BITS WinError 12002 followed by WinHTTP WinError 12007; this capture makes no causal attribution.",
+    "failedObservationNames":  [
+
+                               ],
+    "requiredObservationCount":  10,
+    "successfulObservationCount":  10,
+    "outboundNetworkRequestsIntentionallyIssued":  false
+}

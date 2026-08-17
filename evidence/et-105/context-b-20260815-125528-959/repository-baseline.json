@@ -1,0 +1,314 @@
+﻿{
+    "repositoryRoot":  "C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill",
+    "expectedRepositoryRootRaw":  "C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill",
+    "gitDerivedRepositoryRootRaw":  "C:/Users/林豐穎/Desktop/選股測試/wuzhi-invest-skill",
+    "expectedRepositoryRootCanonical":  "C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill",
+    "gitDerivedRepositoryRootCanonical":  "C:\\Users\\林豐穎\\Desktop\\選股測試\\wuzhi-invest-skill",
+    "branch":  "main",
+    "head":  "d87b5ab27c996a3a0cdd88caa625317fc22706fe",
+    "parent":  "25a3a0efe3915797238ad7f0dbd3b56424b642e9",
+    "subject":  "docs(ir-169): organization-independent review of ET-110",
+    "governanceAnchorCommit":  "d745f4b9f4e4883708f83eeeb2d2ae23e676b543",
+    "executionAnchorCommit":  "25a3a0efe3915797238ad7f0dbd3b56424b642e9",
+    "executionAnchorDerivedByAncestry":  "25a3a0efe3915797238ad7f0dbd3b56424b642e9",
+    "executionAnchorDerivedByCertificate":  "25a3a0efe3915797238ad7f0dbd3b56424b642e9",
+    "executionAnchorParent":  "d745f4b9f4e4883708f83eeeb2d2ae23e676b543",
+    "executionCertificateBlob":  "253263f498e0b9fd97615d249bcb168fb2005e5e",
+    "executionAuthorityCertificate":  {
+                                          "schema":  "ET-109-execution-authority/v1",
+                                          "governanceAnchorCommit":  "d745f4b9f4e4883708f83eeeb2d2ae23e676b543",
+                                          "governanceAnchorRecord":  "tasks/IR-168-organization-independent-review-of-et-109-r1-per-commit-audit-allowlist-construction-and-regression-fidelity-correction.md",
+                                          "certificatePath":  "evidence/et-105/execution-authority-certificate-et-110.json",
+                                          "mainHelperPath":  "evidence/et-105/run-native-context-b-local-configuration-observation.ps1",
+                                          "diagnosticHelperPath":  "evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1",
+                                          "mainHelperBlob":  "898cff7a7f13b1c2d251b167afc30159eaa8a68c",
+                                          "diagnosticHelperBlob":  "13b83f3c218f209d7145bdb9122c3aa244578933",
+                                          "allowedSuccessorPaths":  [
+                                                                        "tasks/IR-169-organization-independent-review-of-et-110-observation-phase-process-runner-thread-safety-correction.md"
+                                                                    ],
+                                          "maxSuccessorCommits":  1,
+                                          "allowedSuccessorStatus":  "A",
+                                          "allowedSuccessorMode":  "100644",
+                                          "mergeCommitsAllowed":  false
+                                      },
+    "executionMainHelperBlob":  "898cff7a7f13b1c2d251b167afc30159eaa8a68c",
+    "executionDiagnosticHelperBlob":  "13b83f3c218f209d7145bdb9122c3aa244578933",
+    "currentMainHelperBlob":  "898cff7a7f13b1c2d251b167afc30159eaa8a68c",
+    "currentDiagnosticHelperBlob":  "13b83f3c218f209d7145bdb9122c3aa244578933",
+    "commitRangeAudit":  {
+                             "anchorCommit":  "25a3a0efe3915797238ad7f0dbd3b56424b642e9",
+                             "headCommit":  "d87b5ab27c996a3a0cdd88caa625317fc22706fe",
+                             "successorCommits":  [
+                                                      "d87b5ab27c996a3a0cdd88caa625317fc22706fe"
+                                                  ],
+                             "successorCommitCount":  1,
+                             "allReachableCommitCount":  1,
+                             "maxSuccessorCommits":  1,
+                             "allowedSuccessorPaths":  [
+                                                           "tasks/IR-169-organization-independent-review-of-et-110-observation-phase-process-runner-thread-safety-correction.md"
+                                                       ],
+                             "auditedTransitions":  [
+                                                        {
+                                                            "commit":  "d87b5ab27c996a3a0cdd88caa625317fc22706fe",
+                                                            "parent":  "25a3a0efe3915797238ad7f0dbd3b56424b642e9",
+                                                            "status":  "A",
+                                                            "sourceMode":  "000000",
+                                                            "destinationMode":  "100644",
+                                                            "path":  "tasks/IR-169-organization-independent-review-of-et-110-observation-phase-process-runner-thread-safety-correction.md"
+                                                        }
+                                                    ],
+                             "auditedTransitionCount":  1,
+                             "auditAllowlistEntryCount":  24,
+                             "auditAllowlist":  [
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git rev-parse --show-toplevel",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-parse",
+                                                                          "--show-toplevel"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git branch --show-current",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "branch",
+                                                                          "--show-current"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git rev-parse HEAD",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-parse",
+                                                                          "HEAD"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git rev-parse HEAD^",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-parse",
+                                                                          "HEAD^"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git rev-parse governance anchor commit",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-parse",
+                                                                          "d745f4b9f4e4883708f83eeeb2d2ae23e676b543^{commit}"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git merge-base --is-ancestor governance-anchor HEAD",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "merge-base",
+                                                                          "--is-ancestor",
+                                                                          "d745f4b9f4e4883708f83eeeb2d2ae23e676b543",
+                                                                          "HEAD"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git rev-list --ancestry-path governance-anchor..HEAD",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-list",
+                                                                          "--first-parent",
+                                                                          "--ancestry-path",
+                                                                          "--reverse",
+                                                                          "d745f4b9f4e4883708f83eeeb2d2ae23e676b543..HEAD"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git rev-list certificate-path introduction",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-list",
+                                                                          "--first-parent",
+                                                                          "--reverse",
+                                                                          "HEAD",
+                                                                          "--",
+                                                                          "evidence/et-105/execution-authority-certificate-et-110.json"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git hash-object current main-helper",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "hash-object",
+                                                                          "--path=evidence/et-105/run-native-context-b-local-configuration-observation.ps1",
+                                                                          "evidence/et-105/run-native-context-b-local-configuration-observation.ps1"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git hash-object current diagnostic-helper",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "hash-object",
+                                                                          "--path=evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1",
+                                                                          "evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git log -1 --format=%s",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "log",
+                                                                          "-1",
+                                                                          "--format=%s"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git status --short --branch",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "status",
+                                                                          "--short",
+                                                                          "--branch"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git diff --cached --name-status",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "diff",
+                                                                          "--cached",
+                                                                          "--name-status"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git diff --name-status",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "diff",
+                                                                          "--name-status"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/baseline",
+                                                        "name":  "git diff --check",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "diff",
+                                                                          "--check"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/anchor",
+                                                        "name":  "git rev-list --parents execution-anchor",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-list",
+                                                                          "--no-walk",
+                                                                          "--parents",
+                                                                          "25a3a0efe3915797238ad7f0dbd3b56424b642e9"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/anchor",
+                                                        "name":  "git show execution authority certificate",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "show",
+                                                                          "25a3a0efe3915797238ad7f0dbd3b56424b642e9:evidence/et-105/execution-authority-certificate-et-110.json"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/anchor",
+                                                        "name":  "git rev-parse execution certificate blob",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-parse",
+                                                                          "25a3a0efe3915797238ad7f0dbd3b56424b642e9:evidence/et-105/execution-authority-certificate-et-110.json"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/anchor",
+                                                        "name":  "git rev-parse execution main-helper blob",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-parse",
+                                                                          "25a3a0efe3915797238ad7f0dbd3b56424b642e9:evidence/et-105/run-native-context-b-local-configuration-observation.ps1"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/anchor",
+                                                        "name":  "git rev-parse execution diagnostic-helper blob",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-parse",
+                                                                          "25a3a0efe3915797238ad7f0dbd3b56424b642e9:evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/anchor",
+                                                        "name":  "git rev-list --first-parent execution-anchor..HEAD",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-list",
+                                                                          "--first-parent",
+                                                                          "--reverse",
+                                                                          "25a3a0efe3915797238ad7f0dbd3b56424b642e9..HEAD"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/anchor",
+                                                        "name":  "git rev-list --all-reachable execution-anchor..HEAD",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-list",
+                                                                          "25a3a0efe3915797238ad7f0dbd3b56424b642e9..HEAD"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/history-audit",
+                                                        "name":  "git rev-list --parents d87b5ab27c996a3a0cdd88caa625317fc22706fe",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "rev-list",
+                                                                          "--no-walk",
+                                                                          "--parents",
+                                                                          "d87b5ab27c996a3a0cdd88caa625317fc22706fe"
+                                                                      ]
+                                                    },
+                                                    {
+                                                        "scope":  "precondition/history-audit",
+                                                        "name":  "git diff-tree d87b5ab27c996a3a0cdd88caa625317fc22706fe",
+                                                        "executable":  "C:\\Program Files\\Git\\cmd\\git.exe",
+                                                        "arguments":  [
+                                                                          "diff-tree",
+                                                                          "-r",
+                                                                          "--no-renames",
+                                                                          "--no-commit-id",
+                                                                          "d87b5ab27c996a3a0cdd88caa625317fc22706fe"
+                                                                      ]
+                                                    }
+                                                ]
+                         },
+    "status":  "## main...origin/main [ahead 148]\n?? .et096/\n?? evidence/et-091/\n?? evidence/et-092/\n?? evidence/et-094/\n?? evidence/et-096/\n?? evidence/et-099/\n?? evidence/et-100/\n?? evidence/et-101/\n?? evidence/et-102/\n?? evidence/et-103/context-a-feasibility-20260813.md\n?? evidence/et-103/context-b-20260813-085515-440/\n?? evidence/et-103/context-b-20260813-085548-853/\n?? tasks/ET-091-external-native-windows-validation-context-qualification-execution-record.md\n?? tasks/ET-091-external-native-windows-validation-context-qualification-work-order.md\n?? tasks/ET-092-fresh-v0.3.0-release-preparation-execution-record.md\n?? tasks/ET-092-fresh-v0.3.0-release-preparation-work-order.md\n?? tasks/ET-094-v0.3.0-build-artifact-security-release-documentation-execution-record.md\n?? tasks/ET-094-v0.3.0-build-artifact-security-release-documentation-work-order.md\n?? tasks/ET-096-python-runtime-security-remediation-and-toolchain-qualification-execution-record.md\n?? tasks/ET-096-python-runtime-security-remediation-and-toolchain-qualification-work-order.md\n?? tasks/ET-099-python-3147-tcltk9-native-context-b-source-runtime-qualification-execution-record.md\n?? tasks/ET-099-python-3147-tcltk9-native-context-b-source-runtime-qualification-work-order.md\n?? tasks/ET-100-native-human-executed-context-b-tcltk-source-runtime-reproduction-execution-record.md\n?? tasks/ET-100-native-human-executed-context-b-tcltk-source-runtime-reproduction-work-order.md\n?? tasks/ET-101-cpython-3147-tcltk9-native-runtime-integrity-investigation-execution-record.md\n?? tasks/ET-101-cpython-3147-tcltk9-native-runtime-integrity-investigation-work-order.md\n?? tasks/ET-102-controlled-cpython-3147-tcltk9-runtime-reconstruction-execution-record.md\n?? tasks/ET-102-controlled-cpython-3147-tcltk9-runtime-reconstruction-work-order.md\n?? tasks/IR-147-organization-independent-review-of-et-090-qualified-execution-context-evaluation.md\n?? tasks/IR-156-review-of-et-098-ir-155-git-closure-sequencing-deviation.md\n?? wheelhouse/\n",
+    "staged":  "",
+    "unstaged":  "",
+    "diffCheckExitCode":  0,
+    "retainedManagerLogSha256":  "432106581BF63116C6535995FB89045865C99BAA944BA6E13F21D9789A56243E",
+    "gitExecutablePath":  "C:\\Program Files\\Git\\cmd\\git.exe",
+    "gitExecutableCandidatePaths":  [
+                                        "C:\\Program Files\\Git\\cmd\\git.exe"
+                                    ],
+    "gitExecutableCandidateCount":  1
+}
