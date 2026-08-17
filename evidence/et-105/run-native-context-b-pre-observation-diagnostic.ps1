@@ -3,12 +3,15 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $expectedRoot = 'C:\Users\林豐穎\Desktop\選股測試\wuzhi-invest-skill'
-$governanceAnchorCommit = 'd87b5ab27c996a3a0cdd88caa625317fc22706fe'
-$executionAuthorityCertificatePath = 'evidence/et-105/execution-authority-certificate-et-111.json'
+$governanceAnchorCommit = '31f83bf62c7ecbb5219e02f351888a7b49933d32'
+$executionAuthorityCertificatePath = 'evidence/et-105/execution-authority-certificate-et-112.json'
 $mainHelperPath = 'evidence/et-105/run-native-context-b-local-configuration-observation.ps1'
 $diagnosticHelperPath = 'evidence/et-105/run-native-context-b-pre-observation-diagnostic.ps1'
-$allowedGovernanceSuccessorPaths = @('tasks/IR-170-organization-independent-review-of-et-111-execution-authority-restoration.md')
-$maxGovernanceSuccessorCommits = 1
+$successorPolicyTemplates = @(
+    [pscustomobject]@{ ordinal = 1; paths = @('tasks/IR-171-organization-independent-review-of-et-112-successor-path-continuity-repair.md'); status = 'A'; mode = '100644'; requiredVerdict = 'Approved|Approved with Observation' },
+    [pscustomobject]@{ ordinal = 2; paths = @('tasks/ET-105-attempt-6-evidence-reconciliation.md', 'evidence/et-105/context-b-20260815-125528-959/context.json', 'evidence/et-105/context-b-20260815-125528-959/external-command-scope.json', 'evidence/et-105/context-b-20260815-125528-959/final-classification.json', 'evidence/et-105/context-b-20260815-125528-959/local-observations.json', 'evidence/et-105/context-b-20260815-125528-959/repository-baseline.json'); status = 'A'; mode = '100644'; requiredVerdict = $null },
+    [pscustomobject]@{ ordinal = 3; paths = @('tasks/IR-172-organization-independent-review-of-et-105-attempt-6-evidence-reconciliation.md'); status = 'A'; mode = '100644'; requiredVerdict = $null }
+)
 $expectedLogHash = '432106581BF63116C6535995FB89045865C99BAA944BA6E13F21D9789A56243E'
 $getFullPathTelemetry = New-Object System.Collections.Generic.List[object]
 $stageTelemetry = New-Object System.Collections.Generic.List[object]
@@ -190,8 +193,7 @@ function Assert-CompleteCommitRangeAudit {
         [string]$WorkingDirectory,
         [string]$AnchorCommit,
         [string]$HeadCommit,
-        [string[]]$AllowedSuccessorPaths,
-        [int]$MaxSuccessorCommits
+        [object[]]$SuccessorTemplates
     )
     Assert-FullCommitHexId -Value $AnchorCommit -Context 'audited execution anchor'
     Assert-FullCommitHexId -Value $HeadCommit -Context 'audited HEAD'
@@ -206,39 +208,50 @@ function Assert-CompleteCommitRangeAudit {
     if ($firstParentRange.Count -gt 0 -and $firstParentRange[$firstParentRange.Count - 1] -cne $HeadCommit) { throw 'BASELINE_GATE_FAILED: successor range does not terminate at HEAD.' }
     if ($firstParentRange.Count -eq 0 -and $AnchorCommit -cne $HeadCommit) { throw 'BASELINE_GATE_FAILED: empty successor range does not terminate at HEAD.' }
     $auditAllowlist = New-GitCommitAuditAllowlist -RangeAllowlist $RangeAllowlist -GitExecutablePath $GitExecutablePath -Commits $firstParentRange
-    $consumedPaths = New-Object System.Collections.Generic.List[string]
     $auditedTransitions = New-Object System.Collections.Generic.List[object]
     $expectedParent = $AnchorCommit
-    foreach ($commit in $firstParentRange) {
+    for ($ordinalIndex = 0; $ordinalIndex -lt $firstParentRange.Count; $ordinalIndex++) {
+        $commit = $firstParentRange[$ordinalIndex]
+        if ($ordinalIndex -ge $SuccessorTemplates.Count) { throw 'BASELINE_GATE_FAILED: successor commit count exceeds the authorized maximum.' }
+        $template = $SuccessorTemplates[$ordinalIndex]
+        if ($template.ordinal -ne ($ordinalIndex + 1) -or @($template.paths).Count -lt 1 -or $template.status -cne 'A' -or $template.mode -cne '100644') { throw 'BASELINE_GATE_FAILED: successor policy template is invalid.' }
+        $expectedPaths = @($template.paths)
         Assert-FullCommitHexId -Value $commit -Context 'audited successor commit'
         $parents = Get-GitCommitParents -Allowlist $auditAllowlist -Name ('git rev-list --parents ' + $commit) -GitExecutablePath $GitExecutablePath -Commit $commit -WorkingDirectory $WorkingDirectory
         if ($parents.Count -ne 1) { throw 'BASELINE_GATE_FAILED: successor commit is a merge or root commit.' }
         if ($parents[0] -cne $expectedParent) { throw 'BASELINE_GATE_FAILED: successor parent chain is discontinuous.' }
         $rawTransitions = Split-GitStdoutLines -Value (Get-AllowlistedGitBaselineStdout -Allowlist $auditAllowlist -Name ('git diff-tree ' + $commit) -GitExecutablePath $GitExecutablePath -Arguments @('diff-tree', '-r', '--no-renames', '--no-commit-id', $commit) -WorkingDirectory $WorkingDirectory)
-        if ($rawTransitions.Count -ne 1) { throw 'BASELINE_GATE_FAILED: successor commit changes an unauthorized number of tracked paths.' }
-        $transitionMatch = [regex]::Match($rawTransitions[0], '^:(?<sourceMode>[0-7]{6}) (?<destinationMode>[0-7]{6}) (?<sourceObject>[0-9a-f]+) (?<destinationObject>[0-9a-f]+) (?<status>[A-Z])\t(?<path>.+)$')
-        if (-not $transitionMatch.Success) { throw 'BASELINE_GATE_FAILED: successor tree transition is not parsable.' }
-        $transitionStatus = $transitionMatch.Groups['status'].Value
-        $transitionSourceMode = $transitionMatch.Groups['sourceMode'].Value
-        $transitionDestinationMode = $transitionMatch.Groups['destinationMode'].Value
-        $transitionPath = $transitionMatch.Groups['path'].Value
-        if ($transitionStatus -cne 'A') { throw 'BASELINE_GATE_FAILED: successor tree transition is not an authorized addition.' }
-        if ($transitionSourceMode -cne '000000' -or $transitionDestinationMode -cne '100644') { throw 'BASELINE_GATE_FAILED: successor tree transition has an unauthorized file mode.' }
-        if (@($AllowedSuccessorPaths | Where-Object { $_ -ceq $transitionPath }).Count -ne 1) { throw 'BASELINE_GATE_FAILED: successor commit changes an unauthorized path.' }
-        if ($consumedPaths.Contains($transitionPath)) { throw 'BASELINE_GATE_FAILED: an authorized successor path was changed more than once.' }
-        $consumedPaths.Add($transitionPath)
-        $auditedTransitions.Add([pscustomobject]@{ commit = $commit; parent = $parents[0]; status = $transitionStatus; sourceMode = $transitionSourceMode; destinationMode = $transitionDestinationMode; path = $transitionPath })
+        if ($rawTransitions.Count -ne $expectedPaths.Count) { throw 'BASELINE_GATE_FAILED: successor commit changes an unauthorized number of tracked paths.' }
+        $actualPaths = New-Object System.Collections.Generic.List[string]
+        foreach ($rawTransition in $rawTransitions) {
+            $transitionMatch = [regex]::Match($rawTransition, '^:(?<sourceMode>[0-7]{6}) (?<destinationMode>[0-7]{6}) (?<sourceObject>[0-9a-f]+) (?<destinationObject>[0-9a-f]+) (?<status>[A-Z])\t(?<path>.+)$')
+            if (-not $transitionMatch.Success) { throw 'BASELINE_GATE_FAILED: successor tree transition is not parsable.' }
+            $transitionPath = $transitionMatch.Groups['path'].Value
+            if ($transitionMatch.Groups['status'].Value -cne $template.status -or $transitionMatch.Groups['sourceMode'].Value -cne '000000' -or $transitionMatch.Groups['destinationMode'].Value -cne $template.mode) { throw 'BASELINE_GATE_FAILED: successor tree transition has an unauthorized status or file mode.' }
+            if (@($expectedPaths | Where-Object { $_ -ceq $transitionPath }).Count -ne 1 -or $actualPaths.Contains($transitionPath)) { throw 'BASELINE_GATE_FAILED: successor commit changes an unauthorized path.' }
+            $actualPaths.Add($transitionPath)
+            $auditedTransitions.Add([pscustomobject]@{ ordinal = $template.ordinal; commit = $commit; parent = $parents[0]; status = $template.status; destinationMode = $template.mode; path = $transitionPath })
+        }
+        foreach ($expectedPath in $expectedPaths) { if (-not $actualPaths.Contains($expectedPath)) { throw 'BASELINE_GATE_FAILED: successor commit is missing an authorized path.' } }
+        if (-not [string]::IsNullOrWhiteSpace([string]$template.requiredVerdict)) {
+            $reviewPath = $expectedPaths[0]
+            $verdictArguments = @('show', ($commit + ':' + $reviewPath))
+            $verdictAllowlist = @($auditAllowlist) + @([pscustomobject]@{ name = 'git show review verdict'; executable = $GitExecutablePath; arguments = $verdictArguments })
+            $reviewContent = Get-AllowlistedGitBaselineStdout -Allowlist $verdictAllowlist -Name 'git show review verdict' -GitExecutablePath $GitExecutablePath -Arguments $verdictArguments -WorkingDirectory $WorkingDirectory
+            $markers = [regex]::Matches($reviewContent, '<!-- successor-policy-verdict: (?<verdict>Approved|Approved with Observation) -->')
+            if ($markers.Count -ne 1 -or $markers[0].Groups['verdict'].Value -notmatch ('^(' + $template.requiredVerdict + ')$')) { throw 'BASELINE_GATE_FAILED: required predecessor review verdict is absent, ambiguous, or unacceptable.' }
+        }
         $expectedParent = $commit
     }
-    if ($firstParentRange.Count -gt $MaxSuccessorCommits) { throw 'BASELINE_GATE_FAILED: successor commit count exceeds the authorized maximum.' }
+    if ($firstParentRange.Count -gt $SuccessorTemplates.Count) { throw 'BASELINE_GATE_FAILED: successor commit count exceeds the authorized maximum.' }
     return [pscustomobject]@{
         anchorCommit = $AnchorCommit
         headCommit = $HeadCommit
         successorCommits = @($firstParentRange)
         successorCommitCount = $firstParentRange.Count
         allReachableCommitCount = $allReachableRange.Count
-        maxSuccessorCommits = $MaxSuccessorCommits
-        allowedSuccessorPaths = @($AllowedSuccessorPaths)
+        maxSuccessorCommits = $SuccessorTemplates.Count
+        successorTemplates = @($SuccessorTemplates)
         auditedTransitions = @($auditedTransitions.ToArray())
         auditedTransitionCount = $auditedTransitions.Count
         auditAllowlistEntryCount = $auditAllowlist.Count
@@ -423,16 +436,11 @@ $repositoryBaselineStage = Invoke-DiagnosticStage -StageName 'Git repository bas
     if ($executionAnchorParents.Count -ne 1) { throw 'BASELINE_GATE_FAILED: the execution anchor is a merge or root commit.' }
     if ($executionAnchorParents[0] -cne $governanceAnchorCommit) { throw 'BASELINE_GATE_FAILED: the execution anchor is not the immediate successor of the governance anchor.' }
     $authorityCertificate = (Get-AllowlistedGitBaselineStdout -Allowlist $anchorProcessAllowlist -Name 'git show execution authority certificate' -GitExecutablePath $gitExecutablePath -Arguments @('show', ($executionAnchorCommit + ':' + $executionAuthorityCertificatePath)) -WorkingDirectory $expectedCanonicalRoot) | ConvertFrom-Json
-    if ($authorityCertificate.schema -cne 'ET-109-execution-authority/v1') { throw 'BASELINE_GATE_FAILED: execution authority certificate schema is invalid.' }
+    if ($authorityCertificate.schema -cne 'ET-112-successor-policy/v1') { throw 'BASELINE_GATE_FAILED: execution authority certificate schema is invalid.' }
     if ($authorityCertificate.governanceAnchorCommit -cne $governanceAnchorCommit) { throw 'BASELINE_GATE_FAILED: execution authority certificate names a different governance anchor.' }
     if ($authorityCertificate.certificatePath -cne $executionAuthorityCertificatePath -or $authorityCertificate.mainHelperPath -cne $mainHelperPath -or $authorityCertificate.diagnosticHelperPath -cne $diagnosticHelperPath) { throw 'BASELINE_GATE_FAILED: execution authority certificate binds different paths.' }
-    if ($authorityCertificate.mergeCommitsAllowed -ne $false -or $authorityCertificate.allowedSuccessorStatus -cne 'A' -or $authorityCertificate.allowedSuccessorMode -cne '100644') { throw 'BASELINE_GATE_FAILED: execution authority certificate declares an unauthorized successor policy.' }
-    if ([int]$authorityCertificate.maxSuccessorCommits -ne $maxGovernanceSuccessorCommits) { throw 'BASELINE_GATE_FAILED: execution authority certificate declares an unauthorized successor commit count.' }
-    $certificateSuccessorPaths = @($authorityCertificate.allowedSuccessorPaths)
-    if ($certificateSuccessorPaths.Count -ne $allowedGovernanceSuccessorPaths.Count) { throw 'BASELINE_GATE_FAILED: execution authority certificate declares an unauthorized successor path set.' }
-    for ($successorPathIndex = 0; $successorPathIndex -lt $allowedGovernanceSuccessorPaths.Count; $successorPathIndex++) {
-        if ($certificateSuccessorPaths[$successorPathIndex] -cne $allowedGovernanceSuccessorPaths[$successorPathIndex]) { throw 'BASELINE_GATE_FAILED: execution authority certificate declares an unauthorized successor path set.' }
-    }
+    if ($authorityCertificate.mergeCommitsAllowed -ne $false) { throw 'BASELINE_GATE_FAILED: execution authority certificate declares an unauthorized successor policy.' }
+    if ((@($authorityCertificate.successorTemplates) | ConvertTo-Json -Compress -Depth 5) -cne ($successorPolicyTemplates | ConvertTo-Json -Compress -Depth 5)) { throw 'BASELINE_GATE_FAILED: execution authority certificate declares an unauthorized ordinal successor policy.' }
     Assert-FullCommitHexId -Value $authorityCertificate.mainHelperBlob -Context 'certificate main-helper blob'
     Assert-FullCommitHexId -Value $authorityCertificate.diagnosticHelperBlob -Context 'certificate diagnostic-helper blob'
     $executionCertificateBlob = (Get-AllowlistedGitBaselineStdout -Allowlist $anchorProcessAllowlist -Name 'git rev-parse execution certificate blob' -GitExecutablePath $gitExecutablePath -Arguments @('rev-parse', ($executionAnchorCommit + ':' + $executionAuthorityCertificatePath)) -WorkingDirectory $expectedCanonicalRoot).Trim()
@@ -442,7 +450,7 @@ $repositoryBaselineStage = Invoke-DiagnosticStage -StageName 'Git repository bas
     $currentMainHelperBlob = (Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git hash-object current main-helper' -GitExecutablePath $gitExecutablePath -Arguments @('hash-object', ('--path=' + $mainHelperPath), $mainHelperPath) -WorkingDirectory $expectedCanonicalRoot).Trim()
     $currentDiagnosticHelperBlob = (Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git hash-object current diagnostic-helper' -GitExecutablePath $gitExecutablePath -Arguments @('hash-object', ('--path=' + $diagnosticHelperPath), $diagnosticHelperPath) -WorkingDirectory $expectedCanonicalRoot).Trim()
     if ($executionMainHelperBlob -cne $currentMainHelperBlob -or $executionDiagnosticHelperBlob -cne $currentDiagnosticHelperBlob) { throw 'BASELINE_GATE_FAILED: current executing helper identity does not match the authorized execution anchor.' }
-    $commitRangeAudit = Assert-CompleteCommitRangeAudit -RangeAllowlist $anchorProcessAllowlist -GitExecutablePath $gitExecutablePath -WorkingDirectory $expectedCanonicalRoot -AnchorCommit $executionAnchorCommit -HeadCommit $head -AllowedSuccessorPaths $allowedGovernanceSuccessorPaths -MaxSuccessorCommits $maxGovernanceSuccessorCommits
+    $commitRangeAudit = Assert-CompleteCommitRangeAudit -RangeAllowlist $anchorProcessAllowlist -GitExecutablePath $gitExecutablePath -WorkingDirectory $expectedCanonicalRoot -AnchorCommit $executionAnchorCommit -HeadCommit $head -SuccessorTemplates $successorPolicyTemplates
     $status = Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git status --short --branch' -GitExecutablePath $gitExecutablePath -Arguments @('status', '--short', '--branch') -WorkingDirectory $expectedCanonicalRoot
     $staged = Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git diff --cached --name-status' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--cached', '--name-status') -WorkingDirectory $expectedCanonicalRoot
     $unstaged = Get-AllowlistedGitBaselineStdout -Allowlist $gitBaselineProcessAllowlist -Name 'git diff --name-status' -GitExecutablePath $gitExecutablePath -Arguments @('diff', '--name-status') -WorkingDirectory $expectedCanonicalRoot
