@@ -1,0 +1,83 @@
+{
+  "validation_type": "v0.3.0 Final Release Candidate Validation",
+  "scope_note": "Ordinary release engineering. Not an ET/IR/GOV task. Does not reference or continue ET-114-R5 as execution authority.",
+  "performed_utc": "2026-08-18",
+  "source": {
+    "repo_root": "C:\\Users\\\u6797\u8c50\u7a4e\\Desktop\\\u9078\u80a1\u6e2c\u8a66\\wuzhi-invest-skill",
+    "source_commit": "0e5a3e2fdef011ad2f4a60ecf16eafb5324db9a7",
+    "source_commit_subject": "docs(ir-182): organization-independent review of et-114-r5 decoy evidence-schema correction and target-only supplemental reattempt work order \u2014 Approved with Observation",
+    "note": "HEAD is a docs-only commit. The last commit to touch war_pro/, desktop_app/, tests/, schemas/, or desktop_app.spec is edc74af770ff8caa6371535fce778b0e0316c37e (2026-08-17, Tcl/Tk ZipFS runtime hook fix). Working tree confirmed clean (git status) for all tracked product files at time of build, so this build reflects the same product source as edc74af7 plus zero further product changes.",
+    "git_status_at_validation_time": "On branch main, ahead of origin/main by 172 commits, working tree clean except pre-existing untracked governance/evidence directories unrelated to this validation"
+  },
+  "toolchain": {
+    "python_interpreter": ".et103/candidate-a/python3147/python.exe",
+    "python_version": "3.14.7",
+    "note": "This is the CVE-2026-7210-remediated interpreter qualified under ET-096/ET-103 (candidate-a). Used for both running tests and building, so the shipped runtime and the test-verifying runtime are the same interpreter.",
+    "pyinstaller_version": "6.21.0",
+    "pytest_version": "9.1.1"
+  },
+  "regression_tests": {
+    "command": "python -m pytest -q",
+    "result": "565 passed, 7 skipped, 0 failed",
+    "skipped_reasons": [
+      "6 skips are the ET-062/ET-063 opt-in heavy build+launch tests, gated behind ET062_RUN_PYINSTALLER_BUILD=1 / ET063_RUN_WINDOWS_SMOKE_TEST=1 \u2014 run separately, see product_verification_tests below",
+      "1 skip is a symlink-creation test skipped due to environment permissions (tests/test_desktop_app_resource_locator.py:212), not release-blocking"
+    ]
+  },
+  "product_verification_tests": {
+    "command": "ET062_RUN_PYINSTALLER_BUILD=1 ET063_RUN_WINDOWS_SMOKE_TEST=1 python -m pytest tests/test_desktop_app_pyinstaller_packaging.py tests/test_desktop_app_windows_smoke.py -v -s",
+    "result": "6 passed, 0 failed, in 27.62s",
+    "note": "Uses the project's own existing, already-reviewed test code (ET-062 packaging validation, ET-063 windows smoke validation). No decoy process, no execution-authority choreography \u2014 this is exactly the mechanism the ET-114 remediation chain spent five revisions trying to instrument from the outside.",
+    "tests": [
+      "test_the_bundle_does_not_depend_on_the_repository_source_tree: PASSED",
+      "test_the_frozen_resource_locator_resolves_all_four_required_config_files: PASSED",
+      "test_the_four_frozen_config_files_are_byte_identical_to_the_repository_source: PASSED",
+      "test_the_bundle_contains_no_prohibited_repository_resource_directories: PASSED",
+      "test_the_onedir_bundle_contains_the_required_packaged_config_files: PASSED",
+      "test_the_frozen_executable_launches_reaches_gui_and_exits_cleanly: PASSED (pid=45092, hwnd=1182262, exit_code=0)"
+    ]
+  },
+  "canonical_frozen_build": {
+    "command": "python -m PyInstaller desktop_app.spec --noconfirm --clean --distpath release-build/v0.3.0-rc1/bundle --workpath release-build/v0.3.0-rc1/_pyinstaller-work",
+    "onefile_used": false,
+    "spec_file": "desktop_app.spec",
+    "build_result": "Build complete! The results are available in: release-build/v0.3.0-rc1/bundle",
+    "artifact_path_local_only": "release-build/v0.3.0-rc1/bundle/WAR Pro/WAR Pro.exe",
+    "artifact_path_note": "Not committed to git (this is a normal, large binary build output). This evidence file, its sibling markdown report, and the inventory are the committable release evidence.",
+    "artifact_size_bytes": 2307259,
+    "artifact_file_count_in_bundle": 24,
+    "artifact_bundle_total_size_bytes": 26243422,
+    "sha256_pre_launch": "2605F32DDAC706EE439F03DF1F84E8E73BAEEFBAE3068C55F912B2F5DFB69D83",
+    "sha256_post_smoke": "2605F32DDAC706EE439F03DF1F84E8E73BAEEFBAE3068C55F912B2F5DFB69D83",
+    "hash_identity_confirmed": true,
+    "cross_check_against_prior_candidate_c": {
+      "candidate_c_commit": "edc74af770ff8caa6371535fce778b0e0316c37e",
+      "candidate_c_exe_size_bytes": 2307259,
+      "candidate_c_file_count": 24,
+      "note": "Identical exe size and file count to the 2026-08-17 Candidate C build recorded in evidence/et-114/build-20260817-192841/, consistent with no product source changes between edc74af7 and this validation."
+    }
+  },
+  "dedicated_frozen_artifact_smoke_test": {
+    "method": "PowerShell + user32.dll P/Invoke (EnumWindows/GetWindowThreadProcessId/PostMessage), run against the canonical_frozen_build artifact directly, not a pytest tmp-path build",
+    "no_decoy_process": true,
+    "pre_launch_utc": "2026-08-18T02:50:14.4952738Z",
+    "pid": 26968,
+    "hwnd_found": true,
+    "hwnd": 1378878,
+    "window_title_exact_match": "WAR Pro",
+    "wm_close_posted": true,
+    "exited_within_timeout": true,
+    "exit_code": 0,
+    "window_gone_after_exit": true,
+    "residual_process": false,
+    "post_smoke_utc": "2026-08-18T02:50:16.4286192Z"
+  },
+  "event_log_check": {
+    "method": "Get-WinEvent -FilterHashtable (LogName=Application/System, Level=1,2,3 [Critical/Error/Warning]), StartTime = pre_launch_utc minus 5s",
+    "application_log_result": "No events were found that match the specified selection criteria.",
+    "system_log_result": "No events were found that match the specified selection criteria.",
+    "conclusion": "No crash, error, or warning events logged during the launch/close window."
+  },
+  "overall_result": "PASS",
+  "not_performed_this_session": ["git commit", "git push", "git tag", "GitHub Release", "new ET/IR/GOV documents", "continuation of ET-114-R5"]
+}
